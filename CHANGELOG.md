@@ -1,3 +1,19 @@
+## v10.98.0 - (2026-11-30)
+
+### Accounting API
+
+- [MYOB](connectors/myob) now supports [Expenses](apis/accounting/reference/expenses) (list, get, create, update, delete). An expense is a MYOB Spend Money transaction. `account` is the Bank or Credit Card account it was paid from, `supplier` the payee (any MYOB contact: supplier, customer, employee or personal), each line is coded to an account and a MYOB tax code, header `tracking_categories` is the MYOB category and line `tracking_categories` the MYOB job. `payment_type` is `credit_card` for an expense paid from a Credit Card account and null otherwise. An update keeps every field and line that is not sent: send a line's `id` to change it, leave `id` out to add a line, and omit a line to remove it. A refund, lines adding up to a negative total, a create without a pay-from account, or a new line (on create, or added on update without an `id`) without an account or tax code is rejected with a `400` and nothing is written; a line updated by its `id` keeps its account and tax code when they are not sent. `filter[updated_since]` is not supported, because MYOB does not record when a Spend Money transaction changed.
+
+## v10.97.2 - (2026-11-30)
+
+### Accounting API
+
+- [Sage Business Cloud Accounting](connectors/sage-business-cloud-accounting): uploading an [Attachment](apis/accounting/reference/attachments) now sends the file. Before, every upload failed with a `422` because Sage received no file. Sage refuses some file types, including plain text.
+- [Sage Business Cloud Accounting](connectors/sage-business-cloud-accounting): updating an [Expense](apis/accounting/reference/expenses) now works. Every update failed with a `405` before.
+- [Sage Business Cloud Accounting](connectors/sage-business-cloud-accounting): the [Balance Sheet](apis/accounting/reference/balance-sheet) without `filter[end_date]` now ends at today, as the trial balance does. It returned a `400` before.
+- [Sage Business Cloud Accounting](connectors/sage-business-cloud-accounting): creating or updating a [Bank Account](apis/accounting/reference/bank-accounts) now sends `bank_code` (the sort code) as it is, so a sort code that starts with `0` is no longer refused for its length, and an empty one is left out. `account_type` `cash` now creates a cash account; it was refused before.
+- [Sage Business Cloud Accounting](connectors/sage-business-cloud-accounting): a [Credit Note](apis/accounting/reference/credit-notes) `number` with a prefix, such as `SCN-12` as reads return it, is now accepted on create and update. It was refused with a `422` before. Getting one credit note now returns its `number`, as listing credit notes does; it was missing before.
+
 ## v10.97.1 - (2026-11-27)
 
 ### Vault API

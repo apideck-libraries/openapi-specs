@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  version: 10.97.1
+  version: 10.98.0
   title: Accounting API
   description: "Welcome to the Accounting API.\n\nYou can use this API to access all Accounting API endpoints.\n\n## Base URL\n\nThe base URL for all API requests is `https://unify.apideck.com`\n\n## Headers\n\nCustom headers that are expected as part of the request. Note that [RFC7230](https://tools.ietf.org/html/rfc7230) states header names are case insensitive.\n\n| Name                  | Type    | Required | Description                                                                                                                                                    |\n| --------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| x-apideck-consumer-id | String  | Yes      | The id of the customer stored inside Apideck Vault. This can be a user id, account id, device id or whatever entity that can have integration within your app. |\n| x-apideck-service-id  | String  | No       | Describe the service you want to call (e.g., pipedrive). Only needed when a customer has activated multiple integrations for the same Unified API.             |\n| x-apideck-app-id      | String  | Yes      | The application id of your Unify application. Available at https://app.apideck.com/unify/api-keys.                                                             |\n| Authorization         | String  | Yes      | Bearer <token> KEY                                                                                                                                                 |\n\n## Authorization\n\nYou can interact with the API through the authorization methods below.\n\n<!-- ReDoc-Inject: <security-definitions> -->\n\n## Pagination\n\nAll API resources have support for bulk retrieval via list APIs.  Apideck uses cursor-based pagination via the optional `cursor` and `limit` parameters.\n\nTo fetch the first page of results, call the list API without a `cursor` parameter. Afterwards you can fetch subsequent pages by providing a cursor parameter. You will find the next cursor in the response body in `meta.cursors.next`. If `meta.cursors.next` is `null` you're at the end of the list.\n\nIn the REST API you can also use the `links` from the response for added convenience. Simply call the URL in `links.next` to get the next page of results.\n\n### Query Parameters\n\n| Name   | Type   | Required | Description                                                                                                        |\n| ------ | ------ | -------- | ------------------------------------------------------------------------------------------------------------------ |\n| cursor | String | No       | Cursor to start from. You can find cursors for next & previous pages in the meta.cursors property of the response. |\n| limit  | Number | No       | Number of results to return. Minimum 1, Maximum 200, Default 20                                                    |\n\n### Response Body\n\n| Name                  | Type   | Description                                                        |\n| --------------------- | ------ | ------------------------------------------------------------------ |\n| meta.cursors.previous | String | Cursor to navigate to the previous page of results through the API |\n| meta.cursors.current  | String | Cursor to navigate to the current page of results through the API  |\n| meta.cursors.next     | String | Cursor to navigate to the next page of results through the API     |\n| meta.items_on_page    | Number | Number of items returned in the data property of the response      |\n| links.previous        | String | Link to navigate to the previous page of results through the API   |\n| links.current         | String | Link to navigate to the current page of results through the API    |\n| links.next            | String | Link to navigate to the next page of results through the API       |\n\n⚠️ `meta.cursors.previous`/`links.previous` is not available for all connectors.\n\n## SDKs and API Clients\n\nWe currently offer a [Node.js](https://developers.apideck.com/sdks/node), [PHP](https://developers.apideck.com/sdks/php), [Python](https://developers.apideck.com/sdks/python) and [.NET](https://developers.apideck.com/sdks/dot-net) SDK.\nNeed another SDK? [Request the SDK of your choice](https://requests.apideck.io/request).\n\n## Debugging\n\nBecause of the nature of the abstraction we do in Apideck Unify we still provide the option to the receive raw requests and responses being handled underlying. By including the raw flag `?raw=true` in your requests you can still receive the full request. Please note that this increases the response size and can introduce extra latency.\n\n## Errors\n\nThe API returns standard HTTP response codes to indicate success or failure of the API requests. For errors, we also return a customized error message inside the JSON response. You can see the returned HTTP status codes below.\n\n| Code | Title                | Description                                                                                                                                                                                              |\n| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| 200  | OK                   | The request message has been successfully processed, and it has produced a response. The response message varies, depending on the request method and the requested data.                                |\n| 201  | Created              | The request has been fulfilled and has resulted in one or more new resources being created.                                                                                                              |\n| 204  | No Content           | The server has successfully fulfilled the request and that there is no additional content to send in the response payload body.                                                                          |\n| 400  | Bad Request          | The receiving server cannot understand the request because of malformed syntax. Do not repeat the request without first modifying it; check the request for errors, fix them and then retry the request. |\n| 401  | Unauthorized         | The request has not been applied because it lacks valid authentication credentials for the target resource.                                                                                              |\n| 402  | Payment Required     | Subscription data is incomplete or out of date. You'll need to provide payment details to continue.                                                                                                      |\n| 403  | Forbidden            | You do not have the appropriate user rights to access the request. Do not repeat the request.                                                                                                            |\n| 404  | Not Found            | The origin server did not find a current representation for the target resource or is not willing to disclose that one exists.                                                                           |\n| 405  | Method Not Allowed   | The connector does not support this operation, so no request was sent to it. Do not retry. The `Allow` header lists the methods the connector does support on the same URL.                              |\n| 409  | Conflict             | The request could not be completed due to a conflict with the current state of the target resource.                                                                                                      |\n| 422  | Unprocessable Entity | The server understands the content type of the request entity, and the syntax of the request entity is correct but was unable to process the contained instructions.                                     |\n| 429  | Too Many Requests    | You sent too many requests in a given amount of time (\"rate limit\"). Try again later                                                                                                                     |\n| 5xx  | Server Errors        | Something went wrong with the Unify API. These errors are logged on our side. You can contact our team to resolve the issue.                                                                             |\n\n### Handling errors\n\nThe Unify API and SDKs can produce errors for many reasons, such as a failed requests due to misconfigured integrations, invalid parameters, authentication errors, and network unavailability.\n\n### Error Types\n\n#### RequestValidationError\n\nRequest is not valid for the current endpoint. The response body will include details on the validation error. Check the spelling and types of your attributes, and ensure you are not passing data that is outside of the specification.\n\n#### UnsupportedFiltersError\n\nFilters in the request are valid, but not supported by the connector. Remove the unsupported filter(s) to get a successful response.\n\n#### UnsupportedSortFieldError\n\nSort field (`sort[by]`) in the request is valid, but not supported by the connector. Replace or remove the sort field to get a successful response.\n\n#### InvalidCursorError\n\nPagination cursor in the request is not valid for the current connector. Make sure to use a cursor returned from the API, for the same connector.\n\n#### ConnectorExecutionError\n\nA Unified API request made via one of our downstream connectors returned an unexpected error. The `status_code` returned is proxied through to error response along with their original response via the error detail. An operation the connector does not support returns `ConnectorOperationUnsupportedError` instead.\n\n#### UnauthorizedError\n\nWe were unable to authorize the request as made. This can happen for a number of reasons, from missing header params to passing an incorrect authorization token. Verify your Api Key is being set correctly in the authorization header. ie: `Authorization: 'Bearer <API KEY>'`\n\n#### ConnectorCredentialsError\n\nA request using a given connector has not been authorized. Ensure the connector you are trying to use has been configured correctly and been authorized for use.\n\n#### ConnectorDisabledError\n\nA request has been made to a connector that has since been disabled. This may be temporary - You can contact our team to resolve the issue.\n\n#### ConnectorRateLimitError\n\nYou sent too many request to a connector. These rate limits vary from connector to connector. You will need to try again later.\n\n#### RequestLimitError\n\nYou have reached the number of requests included in your Free Tier Subscription. You will not be able to make further requests until you upgrade your subscription. Please reach out to sales@apideck.com to continue making requests.\n\n#### EntityNotFoundError\n\nYou've made a request for a resource or route that does not exist. Verify your path parameters or any identifiers used to fetch this resource.\n\n#### OAuthCredentialsNotFoundError\n\nWhen adding a connector integration that implements OAuth, both a `client_id` and `client_secret` must be provided before any authorizations can be performed. Verify the integration has been configured properly before continuing.\n\n#### IntegrationNotFoundError\n\nThe requested connector integration could not be found associated to your `application_id`. Verify your `application_id` is correct, and that this connector has been added and configured for your application.\n\n#### ConnectionNotFoundError\n\nA valid connection could not be found associated to your `application_id`. Something _may_ have interrupted the authorization flow. You may need to start the connector authorization process again.\n\n#### ConnectionSettingsError\n\nThe connector has required settings that were not supplied. Verify `connection.settings` contains all required settings for the connector to be callable.\n\n#### ConnectorNotFoundError\n\nA request was made for an unknown connector. Verify your `service_id` is spelled correctly, and that this connector is enabled for your provided `unified_api`.\n\n#### OAuthRedirectUriError\n\nA request was made either in a connector authorization flow, or attempting to revoke connector access without a valid `redirect_uri`. This is the url the user should be returned to on completion of process.\n\n#### OAuthInvalidStateError\n\nThe state param is required and is used to ensure the outgoing authorization state has not been altered before the user is redirected back. It also contains required params needed to identify the connector being used. If this has been altered, the authorization will not succeed.\n\n#### OAuthCodeExchangeError\n\nWhen attempting to exchange the authorization code for an `access_token` during an OAuth flow, an error occurred. This may be temporary. You can reattempt authorization or contact our team to resolve the issue.\n\n#### OAuthConnectorError\n\nIt seems something went wrong on the connector side. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### MappingError\n\nThere was an error attempting to retrieve the mapping for a given attribute. We've been notified and are working to fix this issue.\n\n#### ConnectorMappingNotFoundError\n\nIt seems the implementation for this connector is incomplete. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorResponseMappingNotFoundError\n\nWe were unable to retrieve the response mapping for this connector. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorOperationMappingNotFoundError\n\nConnector mapping has not been implemented for the requested operation. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorWorkflowMappingError\n\nThe composite api calls required for this operation have not been mapped entirely. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorOperationUnsupportedError\n\nYou're attempting a call that is not supported by the connector. It's likely this operation is supported by another connector, but we're unable to implement for this one. No request is sent to the connector, so retrying will not help.\n\nReturned with status `405 Method Not Allowed`. The `Allow` header lists the methods the connector does support on the same URL, and is empty when no other method is known to be served.\n\n#### PaginationNotSupportedError\n\nPagination is not yet supported for this connector, try removing limit and/or cursor from the query. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n## API Design\n\n### API Styles and data formats\n\n#### REST API\n\nThe API is organized around [REST](https://restfulapi.net/), providing simple and predictable URIs to access and modify objects. Requests support standard HTTP methods like GET, PUT, POST, and DELETE and standard status codes. JSON is returned by all API responses, including errors. In all API requests, you must set the content-type HTTP header to application/json. All API requests must be made over HTTPS. Calls made over HTTP will fail.\n\n##### Available HTTP methods\n\nThe Apideck API uses HTTP verbs to understand if you want to read (GET), delete (DELETE) or create (POST) an object. When your web application cannot do a POST or DELETE, we provide the ability to set the method through the query parameter \\_method.\n\n```\nPOST /messages\nGET /messages\nGET /messages/{messageId}\nPATCH /messages/{messageId}\nDELETE /messages/{messageId}\n```\n\nResponse bodies are always UTF-8 encoded JSON objects, unless explicitly documented otherwise. For some endpoints and use cases we divert from REST to provide a better developer experience.\n\n### Schema\n\nAll API requests and response bodies adhere to a common JSON format representing individual items, collections of items, links to related items and additional meta data.\n\n### Meta\n\nMeta data can be represented as a top level member named “meta”. Any information may be provided in the meta data. It’s most common use is to return the total number of records when requesting a collection of resources.\n\n### Request IDs\n\nApplication responses include the parent Apideck request identifier in the `x-apideck-request-id` response header, on both success and error responses. This value matches the parent request log ID in your Dashboard; it does not identify a child request to a downstream service. Include it when contacting support about a request. Errors generated by API Gateway before application code runs may omit this header.\n\n### Fixed field types\n\n#### Dates\n\nThe dates returned by the API are all represented in UTC (ISO8601 format).\n\nThis example\_`2019-11-14T00:55:31.820Z`\_is defined by the\_ISO 8601\_standard. The\_T\_in the middle separates the year-month-day portion from the hour-minute-second portion. The\_Z\_on the end means UTC, that is, an offset-from-UTC of zero hours-minutes-seconds. The\_Z\_is pronounced \"Zulu\" per military/aviation tradition.\n\nThe ISO 8601 standard is more modern. The formats are wisely designed to be easy to parse by machine as well as easy to read by humans across cultures.\n\n#### Currencies\n\nAll currency codes conform to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217).\n\n## Support\n\nIf you have problems or need help with your case, you can always reach out to our Support.\n\n## Static IP\n\nSome of the APIs you want to use can require a static IP. Apideck's static IP feature allows you to use Apideck with a fixed IP avoiding the need for you to set up your own infrastructure. This feature is currently available to all Apideck customers.\nTo use this feature, the API Vendor will need to whitelist the associated static IP addresses.\nThe provided static IP addresses are fixed to their specified region and shared by all customers who use this feature.\n\n- EU Central 1: **18.197.244.247**, **18.156.9.3**, **3.65.139.215**\n- Other: upcoming\n\n  More info about our data security can be found at [https://compliance.apideck.com/](https://compliance.apideck.com/)\n\n"
   contact:
@@ -27403,11 +27403,35 @@ paths:
             left a remainder open, or when only some of its instalments are paid. A cancelled bill reads
             `void`. Reading the status needs Communication Scenario `SAP_COM_0303`: without it a posted bill
             reads `authorised` and the response carries a warning. If SAP cannot be reached while the status
-            is read, the request returns a retryable error. Reading the status adds calls to SAP for each
-            page: if a page cannot be read in time, or has too many supplier lines, the error asks for a
-            smaller `limit`. A payment does not change `updated_at`, so `filter[updated_since]` does not
-            return a bill whose only change is that it was paid: to follow payments, read posted bills
-            again. `balance` is not returned.
+            or `payment_hold` is read, the request returns a retryable error. Reading the status adds calls
+            to SAP for each page: if a page cannot be read in time, or has too many supplier lines, the error
+            asks for a smaller `limit`.
+
+            For a posted bill that is not cancelled, `payment_hold` follows the block on the bill's accounting
+            document, so it shows a block released
+            or set after posting (for example with Unblock for Payment in Manage Supplier Line Items). When a
+            payment clears the bill and leaves the rest open as a new item (a residual item), a block on that
+            new item is not shown.
+
+            `updated_at` also moves when the bill's accounting document changes later than the supplier
+            invoice did, for example when its payment block is released, and `filter[updated_since]` returns
+            such a bill. SAP records that change as a date, so `updated_at` is then midnight UTC of that day
+            (from the moment that midnight has passed, and not when the supplier invoice changed later that
+            same day) and can be earlier than the
+            `updated_since` value, and the filter counts these changes from the day before its date: a bill
+            changed on that day can be returned again. Only supplier invoice changes count when the
+            accounting document cannot be read (for example without `SAP_COM_0303`), or when more than 1,000
+            supplier lines were posted or changed in that window (new postings count) or more than 100 bills
+            changed only on their accounting document; the response then carries a warning. Each request for
+            a page checks the window again, so a change made between two page requests can move bills
+            between pages, as any other change can. If that check fails for another reason (SAP does not
+            answer in time or returns an error), a page after the first returns a retryable error instead of
+            leaving those bills out, and a first page carries a warning that says to read the listing again
+            from the first page.
+
+            A payment does not change `updated_at`, so `filter[updated_since]` does not return a bill whose
+            only change is that it was paid: to follow payments, read posted bills again. `balance` is not
+            returned.
         - connector: xero
           description: |
             `filter[bill_number]` and `filter[reference]` are exact matches on Xero's `InvoiceNumber`
@@ -27459,6 +27483,23 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: fortnox
+          description: |
+            Fortnox has no bill status: a bill is either unbooked or booked, and booking locks it. A bill
+            created with `status` `draft` stays unbooked: it can still be updated, and a delete cancels it in
+            Fortnox. Without `status`, or with any other status, the bill is booked when it is created.
+
+            A booked bill cannot be cancelled (delete returns a `400`), and only some of its fields can be
+            updated. Updating a draft
+            with `status` `submitted`, `authorised` or `posted` books it; other statuses, such as `void`, do
+            not. Recording a bill payment against a draft first tries to book
+            the bill. When that booking succeeds, the bill stays booked even if Fortnox then rejects the
+            payment.
+
+            If booking a new bill fails, the bill was still created. With an explicit `status` the response is
+            a `502` that names the bill; without `status` it is a `201` with a `downstream_request_failed`
+            warning. Check the bill in Fortnox and book it there, or update it with `status` `authorised`,
+            rather than creating it again.
         - connector: sap-business-one
           description: |
             `reference` cannot be written: SAP Business One sets it to the document number. Use `bill_number` for the vendor's invoice number (*Vendor Ref. No.*). Bills are posted when created: `status` is not written, because SAP Business One keeps drafts in a separate Drafts object.
@@ -28142,10 +28183,18 @@ paths:
             `line_number` is not returned.
         - connector: sap-s4hana-cloud
           description: |
-            `payment_hold` is `true` whenever the supplier invoice has a payment block reason, whether set by
-            hand or automatically (for example a price or quantity variance block). Bill line items return
-            `purchase_order` only for lines posted against a purchase order; `line_id` is the purchase order
-            item number as SAP formats it (for example `00010`), matching `line_items[].id` on Purchase Orders.
+            `payment_hold` is `true` whenever the bill has a payment block reason, whether set by hand
+            or automatically (for example a price or quantity variance block). For a posted bill that is
+            not cancelled it follows the block on the bill's accounting document, so it shows a block
+            released or set after posting (for example with Unblock for Payment in Manage Supplier Line
+            Items); a bill paid in instalments is on hold while any open instalment is blocked. When a
+            payment clears the bill and leaves the rest open as a new item (a residual item), a block on
+            that new item is not shown. A bill that is not posted yet reads the block on the supplier
+            invoice, as does a posted bill when the accounting document cannot be read (for example
+            without Communication Scenario `SAP_COM_0303`, with a warning). Bill line items return
+            `purchase_order` only for lines posted against a purchase order; `line_id` is the purchase
+            order item number as SAP formats it (for example `00010`), matching `line_items[].id` on
+            Purchase Orders.
             `line_number` is not returned.
         - connector: lexware-office
           description: |
@@ -28168,8 +28217,13 @@ paths:
             left a remainder open, or when only some of its instalments are paid. A cancelled bill reads
             `void`. Reading the status needs Communication Scenario `SAP_COM_0303`: without it a posted bill
             reads `authorised` and the response carries a warning. If SAP cannot be reached while the status
-            is read, the request returns a retryable error. A payment does not change `updated_at`.
-            `balance` is not returned.
+            or `payment_hold` is read, the request returns a retryable error.
+
+            `updated_at` also moves when the bill's accounting document changes later than the supplier
+            invoice did, for example when its payment block is released on a later day. SAP records that change
+            as a date, so `updated_at` is then midnight UTC of that day, from the moment that midnight has
+            passed; a change on the same day as the supplier invoice's own last change keeps that later time.
+            A payment does not change `updated_at`. `balance` is not returned.
       responses:
         '200':
           $ref: '#/components/responses/GetBillResponse'
@@ -28208,6 +28262,13 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: fortnox
+          description: |
+            An unbooked bill (for example, one created with `status` `draft`) can be updated freely. Fortnox locks most
+            fields of a booked bill: `due_date` and `customer_memo` can still be changed, but a change to a locked
+            field such as `bill_date` or `reference` returns Fortnox's `400`. An update without `status`
+            leaves an unbooked bill unbooked; an update with `status` `submitted`, `authorised` or `posted`
+            books it.
         - connector: quickbooks-desktop
           description: |
             QuickBooks Desktop cannot modify bill line items: `line_items` sent on update are ignored and the response still returns the bill `id`. Only header fields change — `supplier`, `bill_date`, `due_date`, `bill_number`, `terms`, `notes`. `currency`, `currency_rate` and `tracking_categories` are also ignored on update. Delete and recreate the bill to change its lines.
@@ -28540,6 +28601,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: fortnox
+          description: |
+            Delete cancels the bill in Fortnox, which is only possible while it is unbooked (for example,
+            created with `status` `draft`). A booked bill returns a `400`.
         - connector: restaurant365
           description: |
             Bills cannot be deleted through this connector — R365's Public API exposes no delete
@@ -29372,6 +29437,24 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: fortnox
+          description: |
+            Fortnox has no invoice status: an invoice is either unbooked or booked, and booking locks it.
+            An invoice created with `status` `draft` stays unbooked: it can still be updated, and a delete
+            cancels it in Fortnox. Without `status`, or with any other status, the invoice is booked when it
+            is created. `paid` and `partially_paid` cannot be set: such an invoice reads `authorised` until a
+            payment is recorded.
+
+            A booked invoice cannot be cancelled (delete returns a `400`), and only some of its fields can
+            be updated; correct it with a credit note. Updating a draft with `status` `submitted`, `authorised`, `unpaid`
+            or `posted` books it; other statuses, such as `void`, do not. Recording a
+            payment against a draft, or creating a credit note for it, first tries to book it. When that
+            booking succeeds, the invoice stays booked even if Fortnox then rejects the payment.
+
+            If booking a new invoice fails, the invoice was still created. With an explicit `status` the
+            response is a `502` that names the invoice; without `status` it is a `201` with a
+            `downstream_request_failed` warning. Check the invoice in Fortnox and book it there, or update it
+            with `status` `authorised`, rather than creating it again.
         - connector: sap-business-one
           description: |
             `reference` cannot be written: SAP Business One sets it to the document number. Use `po_number` for the customer's reference (*Customer Ref. No.*). `number` is assigned by the document numbering series. Invoices are posted when created: `status` is not written, because SAP Business One keeps drafts in a separate Drafts object.
@@ -30291,6 +30374,14 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: fortnox
+          description: |
+            An unbooked invoice (for example, one created with `status` `draft`) can be updated freely. Fortnox locks most
+            fields of a booked invoice: `due_date`, `customer_memo` and `po_number` can still be changed,
+            but a change to a locked field such as `invoice_date` or an address returns Fortnox's `400`.
+            Correct a booked invoice with a credit note. An update without `status` leaves an unbooked
+            invoice unbooked; an update with `status` `submitted`, `authorised`, `unpaid` or `posted` books
+            it.
         - connector: quickbooks-desktop
           description: |
             Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.
@@ -30663,6 +30754,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: fortnox
+          description: |
+            Delete cancels the invoice in Fortnox, which is only possible while it is unbooked (for example,
+            created with `status` `draft`). A booked invoice returns a `400`: correct it with a credit note.
         - connector: freshbooks
           description: |
             Delete will set the invoice to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.
@@ -33838,6 +33933,9 @@ paths:
             read in time, or has too many supplier lines, the error asks for a smaller `limit`. Clearing a
             credit note does not change `updated_at`, so `filter[updated_since]` does not return a credit
             note whose only change is that it was cleared: to follow that, read posted credit notes again.
+            Bill credit notes have no `payment_hold`, and unlike bills their `updated_at` and
+            `filter[updated_since]` count only changes to the supplier invoice, not to its accounting
+            document.
         - connector: quickbooks-desktop
           description: |
             Bill credit notes are QuickBooks vendor credits. How much of a vendor credit is still unused is not available, so `balance` and `remaining_credit` are not returned and `status` is always `posted`. Supported filters: `number`, `updated_since` and `created_since`; `supplier_id` is not supported. `currency` and the tax fields are not returned.
@@ -37500,6 +37598,13 @@ paths:
             schema:
               $ref: '#/components/schemas/Payment'
       x-apideck-gotchas:
+        - connector: fortnox
+          description: |
+            Fortnox records payments only against booked invoices. Before the payment is sent, the connector
+            tries to book the invoice in `allocations` (for example, an invoice created with `status` `draft`
+            is unbooked). Booking is final: only some invoice fields remain editable, and the invoice can no
+            longer be cancelled. When that booking succeeds, the invoice stays booked even if Fortnox then
+            rejects the payment.
         - connector: fiken
           description: |
             Creates the payment on the invoice's sale (Fiken `POST /sales/{saleId}/payments`). Send exactly one
@@ -44798,6 +44903,13 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: fortnox
+          description: |
+            Fortnox has no separate bank accounts: they are ledger accounts with the cash and bank SRU code.
+            The list returns accounts with SRU code 7281, the code limited companies (aktiebolag) use. A sole
+            trader (enskild firma) codes these accounts 7280 on the NE form, so the list can return no
+            accounts for such a company. Get-one accepts both codes and returns a `404` for any other
+            ledger account.
         - connector: quickbooks-desktop
           description: |
             Bank accounts are the QuickBooks accounts of type Bank and Credit Card. `account_type` is `credit_card` for a credit card account and is not returned for a bank account, because QuickBooks has a single type for checking, savings and cash accounts. `ledger_account` is the account itself, with its chart-of-accounts number in `nominal_code`; the bank's own account number is not returned. Supported filters: `name` and `status` (`active` or `inactive`); `account_type` is not supported.
@@ -46461,6 +46573,12 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: fortnox
+          description: |
+            Fortnox records payments only against booked bills. Before the payment is sent, the connector
+            tries to book the bill (for example, a bill created with `status` `draft` is unbooked). Booking is
+            final: only some bill fields remain editable, and the bill can no longer be cancelled. When that
+            booking succeeds, the bill stays booked even if Fortnox then rejects the payment.
         - connector: quickbooks-desktop
           description: |
             Creates a bill payment by check from a bank account, or by credit card when `account` is a credit card account. An account QuickBooks knows to be of another type answers `400`. `supplier`, `account` (the bank or credit card account to pay from) and at least one `allocations[]` entry carrying the bill `id` and `amount` are required. QuickBooks sets the payment total to the sum of those amounts, so `total_amount` is not used. Only allocations of type `bill` are sent. `currency` and `payment_method` are not written.
@@ -47315,6 +47433,11 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: myob
+          description: |
+            MYOB expenses are Spend Money transactions (Banking > Spend Money). `type` is always `expense` (money received back is a Receive Money transaction in MYOB, which this resource does not return), so `filter[type]=refund` returns an empty list. `status` is not returned: MYOB has no draft or void state for Spend Money. `filter[updated_since]` and `filter[status]` are not supported: MYOB keeps no last-modified date on Spend Money, so a change-based filter cannot be honoured.
+            `account` is the pay-from account (`type: bank_account`). For an Electronic Payments transaction it is MYOB's Electronic Clearing Account. `payment_type` is `credit_card` when the expense was paid from a MYOB Credit Card account and null otherwise (a bank account does not say whether money left as cash, cheque or transfer). It is read from the account list, which costs one extra MYOB call per request. If that lookup fails, `payment_type` is null and `meta.warnings` says so.
+            `supplier` is the payee and can be any MYOB contact: a supplier, customer, employee or personal contact, so `supplier.id` is not always found by `GET /accounting/suppliers/{id}`. Header `tracking_categories` is the MYOB category and line `tracking_categories` is the MYOB job. `sub_total` is `total_amount - total_tax`; `total_amount` is always tax-inclusive.
         - connector: quickbooks-desktop
           description: |
             Expenses are QuickBooks checks, credit card charges and credit card credits, listed in that order. While a connection is synced for the first time the list can already hold the checks and not yet the credit card records. `payment_type` is `check` for a check and `credit_card` for the other two; `type` is `refund` for a credit card credit and `expense` otherwise. `account` is the bank or credit card account of the record: the one a check or a credit card charge was paid from, and the card a credit card credit was refunded to. QuickBooks does not say whether the payee is a supplier, a customer or an employee, so `supplier` is not returned. `status` is `voided` for a voided check, credit card charge or credit card credit (QuickBooks sets its amount to zero and starts its memo with `VOID:`) and `posted` otherwise. `currency` is not returned. Only `filter[updated_since]` is supported.
@@ -47418,6 +47541,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: myob
+          description: |
+            MYOB expenses are created as Spend Money transactions. `account.id` (or the deprecated `account_id`) is required and must be a MYOB Bank or Credit Card account (any other account returns `400 AccountIdNotBankType`). Every line needs `line_items[].account.id` (or the deprecated `line_items[].account_id`) and `line_items[].tax_rate.id` (a MYOB tax code); a line amount has at most 2 decimal places and a line `description` at most 1000 characters. `line_items[].total_amount` is gross when `tax_inclusive` is true and net when it is false or left out (MYOB's default). The lines must not add up to a negative total. Each of these is refused with `400` naming the field, as is `type: refund`: Spend Money records money paid out only.
+            `supplier` can be any MYOB contact (supplier, customer, employee or personal); MYOB fills the payee address from it. `number` is the payment number (max 13 characters) and is auto-numbered when left out; `memo` is at most 255 characters. Only the calendar date of `transaction_date` is used, as written (`2026-11-29T08:00:00+11:00` is 29 November). `currency` cannot be set (MYOB uses the pay-from account's currency) and reads as `AUD` unless the company file uses multi-currency. Electronic Payments transactions cannot be created. The first header `tracking_categories` id is sent as the MYOB category and needs category tracking switched on in the MYOB company file. These are ignored: the header `total_amount`, `total_tax` and `sub_total` (MYOB calculates them), `payment_type`, `reference`, and line `tax_amount` and `unit_price`.
         - connector: quickbooks-desktop
           description: |
             Creates a check, a credit card charge or a credit card credit. The `account`, sent as an object with `id` or `name` (`account_id` is not read), decides which: a credit card account makes a credit card charge, a bank account a check. An account QuickBooks knows to be of another type answers `400`; one that is not synced yet is left to QuickBooks. `type: refund` makes a credit card credit and needs a credit card account (a refund on any other account answers `400`); `payment_type` is not read for a refund. For an expense, a `payment_type` of `check` or `credit_card` must agree with the account, otherwise the create answers `400`; `cash`, `other` or none leave the choice to the account. `supplier` is sent as the payee. A `line_items[]` entry with an `item` becomes an item line (`quantity` and `unit_price`, or `total_amount` when no unit price is given); an entry without one becomes an expense line (`account`, `total_amount`, `description`, `customer` and the first of its `tracking_categories`). An item line's `description`, `customer` and first `tracking_categories` entry are written too, by qbd-connect builds that include apideck-io/qbd-connect#110; an older build takes the item, quantity and price only and QuickBooks fills the description from the item.
@@ -47744,6 +47871,11 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: myob
+          description: |
+            MYOB expenses are Spend Money transactions (Banking > Spend Money). `type` is always `expense` (money received back is a Receive Money transaction in MYOB, which this resource does not return), so `filter[type]=refund` returns an empty list. `status` is not returned: MYOB has no draft or void state for Spend Money. `filter[updated_since]` and `filter[status]` are not supported: MYOB keeps no last-modified date on Spend Money, so a change-based filter cannot be honoured.
+            `account` is the pay-from account (`type: bank_account`). For an Electronic Payments transaction it is MYOB's Electronic Clearing Account. `payment_type` is `credit_card` when the expense was paid from a MYOB Credit Card account and null otherwise (a bank account does not say whether money left as cash, cheque or transfer). It is read from the account list, which costs one extra MYOB call per request. If that lookup fails, `payment_type` is null and `meta.warnings` says so.
+            `supplier` is the payee and can be any MYOB contact: a supplier, customer, employee or personal contact, so `supplier.id` is not always found by `GET /accounting/suppliers/{id}`. Header `tracking_categories` is the MYOB category and line `tracking_categories` is the MYOB job. `sub_total` is `total_amount - total_tax`; `total_amount` is always tax-inclusive.
         - connector: xero
           description: In Xero, both suppliers (also used for employees) and customers are identified using the same contact ID, which maps to both `supplier_id` and `customer_id`. To accurately determine the contact type, use the suppliers and customers endpoints.
         - connector: zoho-books
@@ -47802,6 +47934,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: myob
+          description: |
+            MYOB replaces the whole transaction on update, so the connector reads the current expense first and keeps every field you do not send. Sending `null` clears `memo` and `supplier`. Changing `supplier` lets MYOB refill the payee address from the new contact; clearing it keeps the previous payee address, because MYOB does not update the address without a contact. `number` sent as `null` or `""` keeps the current payment number.
+            Sending `line_items` replaces all lines: include a line's `id` (from a read) to keep and change that line, leave `id` out to add a line, and omit a line to delete it. Fields you leave out of a kept line keep their current values; send a line's `tracking_categories: []` (or `null`) to remove its job (the same on the header removes the category), and `description: null` or `quantity: null` to clear them. Changing only `tax_inclusive` reinterprets the current line amounts as gross or net, so the amount paid changes. `row_version` is optional; a stale one returns MYOB's `409`. A line `id` that is not on the expense, or the same `id` twice, returns `400`, as do an empty `line_items`, `type: refund` and lines adding up to a negative total (summing the merged line amounts).
         - connector: quickbooks-desktop
           description: |
             Only `number`, `transaction_date` and `memo` change. `line_items`, `account` and `supplier` sent on update are ignored; delete and recreate the expense to change them.

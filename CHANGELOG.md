@@ -1,3 +1,10 @@
+## v10.99.0 - (2026-11-30)
+
+### Accounting API
+
+- [MYOB](connectors/myob) now supports [Purchase Orders](apis/accounting/reference/purchase-orders): list, get, create, update and delete. `status` is `open` or `billed` (converted to a bill). Create makes a Service order, or an Item order when any line has `item.id`; Professional and Miscellaneous orders cannot be created, but can be listed, read, updated and deleted. An update changes only the fields you send; sending `line_items` replaces the order's lines (send `row_id` to keep or edit an existing line). Orders with status `billed` cannot be updated or deleted. `filter[updated_since]` and sorting are not supported.
+- [MYOB](connectors/myob): on a tax-inclusive document (`tax_inclusive` is `true`), `sub_total` of an [Invoice](apis/accounting/reference/invoices), [Bill](apis/accounting/reference/bills), [Credit Note](apis/accounting/reference/credit-notes), [Bill Credit Note](apis/accounting/reference/bill-credit-notes) and [Purchase Order](apis/accounting/reference/purchase-orders) is now the amount before tax, as on tax-exclusive documents. It included tax before. Tax-exclusive documents are unchanged.
+
 ## v10.98.0 - (2026-11-30)
 
 ### Accounting API

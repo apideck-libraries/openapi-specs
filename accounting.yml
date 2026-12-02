@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  version: 10.101.3
+  version: 10.102.0
   title: Accounting API
   description: "Welcome to the Accounting API.\n\nYou can use this API to access all Accounting API endpoints.\n\n## Base URL\n\nThe base URL for all API requests is `https://unify.apideck.com`\n\n## Headers\n\nCustom headers that are expected as part of the request. Note that [RFC7230](https://tools.ietf.org/html/rfc7230) states header names are case insensitive.\n\n| Name                  | Type    | Required | Description                                                                                                                                                    |\n| --------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| x-apideck-consumer-id | String  | Yes      | The id of the customer stored inside Apideck Vault. This can be a user id, account id, device id or whatever entity that can have integration within your app. |\n| x-apideck-service-id  | String  | No       | Describe the service you want to call (e.g., pipedrive). Only needed when a customer has activated multiple integrations for the same Unified API.             |\n| x-apideck-app-id      | String  | Yes      | The application id of your Unify application. Available at https://app.apideck.com/unify/api-keys.                                                             |\n| Authorization         | String  | Yes      | Bearer <token> KEY                                                                                                                                                 |\n\n## Authorization\n\nYou can interact with the API through the authorization methods below.\n\n<!-- ReDoc-Inject: <security-definitions> -->\n\n## Pagination\n\nAll API resources have support for bulk retrieval via list APIs.  Apideck uses cursor-based pagination via the optional `cursor` and `limit` parameters.\n\nTo fetch the first page of results, call the list API without a `cursor` parameter. Afterwards you can fetch subsequent pages by providing a cursor parameter. You will find the next cursor in the response body in `meta.cursors.next`. If `meta.cursors.next` is `null` you're at the end of the list.\n\nIn the REST API you can also use the `links` from the response for added convenience. Simply call the URL in `links.next` to get the next page of results.\n\n### Query Parameters\n\n| Name   | Type   | Required | Description                                                                                                        |\n| ------ | ------ | -------- | ------------------------------------------------------------------------------------------------------------------ |\n| cursor | String | No       | Cursor to start from. You can find cursors for next & previous pages in the meta.cursors property of the response. |\n| limit  | Number | No       | Number of results to return. Minimum 1, Maximum 200, Default 20                                                    |\n\n### Response Body\n\n| Name                  | Type   | Description                                                        |\n| --------------------- | ------ | ------------------------------------------------------------------ |\n| meta.cursors.previous | String | Cursor to navigate to the previous page of results through the API |\n| meta.cursors.current  | String | Cursor to navigate to the current page of results through the API  |\n| meta.cursors.next     | String | Cursor to navigate to the next page of results through the API     |\n| meta.items_on_page    | Number | Number of items returned in the data property of the response      |\n| links.previous        | String | Link to navigate to the previous page of results through the API   |\n| links.current         | String | Link to navigate to the current page of results through the API    |\n| links.next            | String | Link to navigate to the next page of results through the API       |\n\n⚠️ `meta.cursors.previous`/`links.previous` is not available for all connectors.\n\n## SDKs and API Clients\n\nWe currently offer a [Node.js](https://developers.apideck.com/sdks/node), [PHP](https://developers.apideck.com/sdks/php), [Python](https://developers.apideck.com/sdks/python) and [.NET](https://developers.apideck.com/sdks/dot-net) SDK.\nNeed another SDK? [Request the SDK of your choice](https://requests.apideck.io/request).\n\n## Debugging\n\nBecause of the nature of the abstraction we do in Apideck Unify we still provide the option to the receive raw requests and responses being handled underlying. By including the raw flag `?raw=true` in your requests you can still receive the full request. Please note that this increases the response size and can introduce extra latency.\n\n## Errors\n\nThe API returns standard HTTP response codes to indicate success or failure of the API requests. For errors, we also return a customized error message inside the JSON response. You can see the returned HTTP status codes below.\n\n| Code | Title                | Description                                                                                                                                                                                              |\n| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| 200  | OK                   | The request message has been successfully processed, and it has produced a response. The response message varies, depending on the request method and the requested data.                                |\n| 201  | Created              | The request has been fulfilled and has resulted in one or more new resources being created.                                                                                                              |\n| 204  | No Content           | The server has successfully fulfilled the request and that there is no additional content to send in the response payload body.                                                                          |\n| 400  | Bad Request          | The receiving server cannot understand the request because of malformed syntax. Do not repeat the request without first modifying it; check the request for errors, fix them and then retry the request. |\n| 401  | Unauthorized         | The request has not been applied because it lacks valid authentication credentials for the target resource.                                                                                              |\n| 402  | Payment Required     | Subscription data is incomplete or out of date. You'll need to provide payment details to continue.                                                                                                      |\n| 403  | Forbidden            | You do not have the appropriate user rights to access the request. Do not repeat the request.                                                                                                            |\n| 404  | Not Found            | The origin server did not find a current representation for the target resource or is not willing to disclose that one exists.                                                                           |\n| 405  | Method Not Allowed   | The connector does not support this operation, so no request was sent to it. Do not retry. The `Allow` header lists the methods the connector does support on the same URL.                              |\n| 409  | Conflict             | The request could not be completed due to a conflict with the current state of the target resource.                                                                                                      |\n| 422  | Unprocessable Entity | The server understands the content type of the request entity, and the syntax of the request entity is correct but was unable to process the contained instructions.                                     |\n| 429  | Too Many Requests    | You sent too many requests in a given amount of time (\"rate limit\"). Try again later                                                                                                                     |\n| 5xx  | Server Errors        | Something went wrong with the Unify API. These errors are logged on our side. You can contact our team to resolve the issue.                                                                             |\n\n### Handling errors\n\nThe Unify API and SDKs can produce errors for many reasons, such as a failed requests due to misconfigured integrations, invalid parameters, authentication errors, and network unavailability.\n\n### Error Types\n\n#### RequestValidationError\n\nRequest is not valid for the current endpoint. The response body will include details on the validation error. Check the spelling and types of your attributes, and ensure you are not passing data that is outside of the specification.\n\n#### UnsupportedFiltersError\n\nFilters in the request are valid, but not supported by the connector. Remove the unsupported filter(s) to get a successful response.\n\n#### UnsupportedSortFieldError\n\nSort field (`sort[by]`) in the request is valid, but not supported by the connector. Replace or remove the sort field to get a successful response.\n\n#### InvalidCursorError\n\nPagination cursor in the request is not valid for the current connector. Make sure to use a cursor returned from the API, for the same connector.\n\n#### ConnectorExecutionError\n\nA Unified API request made via one of our downstream connectors returned an unexpected error. The `status_code` returned is proxied through to error response along with their original response via the error detail. An operation the connector does not support returns `ConnectorOperationUnsupportedError` instead.\n\n#### UnauthorizedError\n\nWe were unable to authorize the request as made. This can happen for a number of reasons, from missing header params to passing an incorrect authorization token. Verify your Api Key is being set correctly in the authorization header. ie: `Authorization: 'Bearer <API KEY>'`\n\n#### ConnectorCredentialsError\n\nA request using a given connector has not been authorized. Ensure the connector you are trying to use has been configured correctly and been authorized for use.\n\n#### ConnectorDisabledError\n\nA request has been made to a connector that has since been disabled. This may be temporary - You can contact our team to resolve the issue.\n\n#### ConnectorRateLimitError\n\nYou sent too many request to a connector. These rate limits vary from connector to connector. You will need to try again later.\n\n#### RequestLimitError\n\nYou have reached the number of requests included in your Free Tier Subscription. You will not be able to make further requests until you upgrade your subscription. Please reach out to sales@apideck.com to continue making requests.\n\n#### EntityNotFoundError\n\nYou've made a request for a resource or route that does not exist. Verify your path parameters or any identifiers used to fetch this resource.\n\n#### OAuthCredentialsNotFoundError\n\nWhen adding a connector integration that implements OAuth, both a `client_id` and `client_secret` must be provided before any authorizations can be performed. Verify the integration has been configured properly before continuing.\n\n#### IntegrationNotFoundError\n\nThe requested connector integration could not be found associated to your `application_id`. Verify your `application_id` is correct, and that this connector has been added and configured for your application.\n\n#### ConnectionNotFoundError\n\nA valid connection could not be found associated to your `application_id`. Something _may_ have interrupted the authorization flow. You may need to start the connector authorization process again.\n\n#### ConnectionSettingsError\n\nThe connector has required settings that were not supplied. Verify `connection.settings` contains all required settings for the connector to be callable.\n\n#### ConnectorNotFoundError\n\nA request was made for an unknown connector. Verify your `service_id` is spelled correctly, and that this connector is enabled for your provided `unified_api`.\n\n#### OAuthRedirectUriError\n\nA request was made either in a connector authorization flow, or attempting to revoke connector access without a valid `redirect_uri`. This is the url the user should be returned to on completion of process.\n\n#### OAuthInvalidStateError\n\nThe state param is required and is used to ensure the outgoing authorization state has not been altered before the user is redirected back. It also contains required params needed to identify the connector being used. If this has been altered, the authorization will not succeed.\n\n#### OAuthCodeExchangeError\n\nWhen attempting to exchange the authorization code for an `access_token` during an OAuth flow, an error occurred. This may be temporary. You can reattempt authorization or contact our team to resolve the issue.\n\n#### OAuthConnectorError\n\nIt seems something went wrong on the connector side. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### MappingError\n\nThere was an error attempting to retrieve the mapping for a given attribute. We've been notified and are working to fix this issue.\n\n#### ConnectorMappingNotFoundError\n\nIt seems the implementation for this connector is incomplete. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorResponseMappingNotFoundError\n\nWe were unable to retrieve the response mapping for this connector. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorOperationMappingNotFoundError\n\nConnector mapping has not been implemented for the requested operation. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorWorkflowMappingError\n\nThe composite api calls required for this operation have not been mapped entirely. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorOperationUnsupportedError\n\nYou're attempting a call that is not supported by the connector. It's likely this operation is supported by another connector, but we're unable to implement for this one. No request is sent to the connector, so retrying will not help.\n\nReturned with status `405 Method Not Allowed`. The `Allow` header lists the methods the connector does support on the same URL, and is empty when no other method is known to be served.\n\n#### PaginationNotSupportedError\n\nPagination is not yet supported for this connector, try removing limit and/or cursor from the query. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n## API Design\n\n### API Styles and data formats\n\n#### REST API\n\nThe API is organized around [REST](https://restfulapi.net/), providing simple and predictable URIs to access and modify objects. Requests support standard HTTP methods like GET, PUT, POST, and DELETE and standard status codes. JSON is returned by all API responses, including errors. In all API requests, you must set the content-type HTTP header to application/json. All API requests must be made over HTTPS. Calls made over HTTP will fail.\n\n##### Available HTTP methods\n\nThe Apideck API uses HTTP verbs to understand if you want to read (GET), delete (DELETE) or create (POST) an object. When your web application cannot do a POST or DELETE, we provide the ability to set the method through the query parameter \\_method.\n\n```\nPOST /messages\nGET /messages\nGET /messages/{messageId}\nPATCH /messages/{messageId}\nDELETE /messages/{messageId}\n```\n\nResponse bodies are always UTF-8 encoded JSON objects, unless explicitly documented otherwise. For some endpoints and use cases we divert from REST to provide a better developer experience.\n\n### Schema\n\nAll API requests and response bodies adhere to a common JSON format representing individual items, collections of items, links to related items and additional meta data.\n\n### Meta\n\nMeta data can be represented as a top level member named “meta”. Any information may be provided in the meta data. It’s most common use is to return the total number of records when requesting a collection of resources.\n\n### Request IDs\n\nApplication responses include the parent Apideck request identifier in the `x-apideck-request-id` response header, on both success and error responses. This value matches the parent request log ID in your Dashboard; it does not identify a child request to a downstream service. Include it when contacting support about a request. Errors generated by API Gateway before application code runs may omit this header.\n\n### Fixed field types\n\n#### Dates\n\nThe dates returned by the API are all represented in UTC (ISO8601 format).\n\nThis example\_`2019-11-14T00:55:31.820Z`\_is defined by the\_ISO 8601\_standard. The\_T\_in the middle separates the year-month-day portion from the hour-minute-second portion. The\_Z\_on the end means UTC, that is, an offset-from-UTC of zero hours-minutes-seconds. The\_Z\_is pronounced \"Zulu\" per military/aviation tradition.\n\nThe ISO 8601 standard is more modern. The formats are wisely designed to be easy to parse by machine as well as easy to read by humans across cultures.\n\n#### Currencies\n\nAll currency codes conform to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217).\n\n## Support\n\nIf you have problems or need help with your case, you can always reach out to our Support.\n\n## Static IP\n\nSome of the APIs you want to use can require a static IP. Apideck's static IP feature allows you to use Apideck with a fixed IP avoiding the need for you to set up your own infrastructure. This feature is currently available to all Apideck customers.\nTo use this feature, the API Vendor will need to whitelist the associated static IP addresses.\nThe provided static IP addresses are fixed to their specified region and shared by all customers who use this feature.\n\n- EU Central 1: **18.197.244.247**, **18.156.9.3**, **3.65.139.215**\n- Other: upcoming\n\n  More info about our data security can be found at [https://compliance.apideck.com/](https://compliance.apideck.com/)\n\n"
   contact:
@@ -3204,6 +3204,15 @@ components:
         - accounting.refund.created
         - accounting.refund.updated
         - accounting.refund.deleted
+        - accounting.journal_entry.created
+        - accounting.journal_entry.updated
+        - accounting.journal_entry.deleted
+        - accounting.employee.created
+        - accounting.employee.updated
+        - accounting.employee.deleted
+        - accounting.sales_order.created
+        - accounting.sales_order.updated
+        - accounting.sales_order.deleted
     AccountingWebhookEvent:
       x-sdk-exclude: true
       allOf:
@@ -27135,6 +27144,48 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Bills are Tripletex supplier invoices as booked in the ledger. A bill's `id` is the id of its
+            Tripletex voucher. Bills are not listed among journal entries; general ledger transactions include
+            them. Supplier credit notes are not bills: they are listed as bill credit notes. Only
+            `filter[billed_since]` is supported. Bills are journal entries of the Tripletex journal type named
+            `Leverandørfaktura`; a supplier invoice booked under another journal type is a journal entry, not a
+            bill.
+
+            Page through the list with the `next` cursor. `previous` is not returned: the cursor holds a position in
+            Tripletex's journal, not a count of records.
+
+            `status` and `balance` follow the supplier's open items: `paid` when Tripletex has matched the
+            bill to payments that settle it, `partially_paid` when payments with the same supplier and bill
+            number cover part of it, and `posted` otherwise. A reversed bill and its reversal are both `void`;
+            the reversal has a negative `total`. When the open items cannot be read, open bills come back
+            without `status` and `balance`, with a warning.
+
+            A bill line is one posting with an amount and no quantity, so each line reads back with `quantity` 1 and
+            `unit_price` equal to `total_amount`, the line amount including VAT (`tax_inclusive` is always
+            `true`). A line written as 3 at 10 reads back as 1 at 30.
+
+            `payment_allocations` lists the bill payments that paid the bill, with the amount each paid on
+            it. A credit note that settled the bill is not listed: it is in the credit note's `allocations`.
+
+            Bill webhooks are native for created and updated. A change to the bill itself sends
+            `accounting.bill.created` or `accounting.bill.updated`, and no journal entry event. A payment or
+            credit note that Tripletex matches to the bill sends `accounting.bill.updated` for the bill,
+            together with `accounting.bill_payment.updated` for a matched payment. Two changes to `status`
+            and `balance` send no event: a part payment that is not matched to the bill, and a match that
+            is removed. A journal entry that becomes a bill when it is changed later sends
+            `accounting.bill.updated`, with no `accounting.bill.created` before it. No
+            `accounting.bill.deleted` event is sent: Tripletex does not say what kind of record was deleted.
+
+            When two open bills or bill credit notes have the same supplier, invoice number and currency, Tripletex
+            cannot tell which of them a payment settles. Such a bill is returned without `balance`, `status` and
+            `payment_allocations`, with a warning, rather than with the other's payments.
+
+            Tripletex lists bills among its other vouchers, so a page can hold fewer than `limit` records, or none,
+            while `meta.cursors.next` is set: one page reads a bounded number of vouchers, and when the bills are few
+            among them, the page returns what it found and the next page goes on from there. Keep paging until
+            `next` is null.
         - connector: minox
           description: |
             Lists the bills of every fiscal year in the administration; `filter[billed_since]`
@@ -27484,6 +27535,22 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `supplier.id`, `bill_number` and at least one line item with `ledger_account.id` and an amount
+            are required: Tripletex matches payments to a bill by supplier and bill number. A `bill_number` that the
+            supplier already has on a bill that is not reversed is rejected with a 422.
+
+            Line amounts include VAT and Tripletex books the VAT from the line's `tax_rate`, unless `tax_inclusive` is
+            `false`: then the amount is grossed up by the VAT rate. A line `tax_amount` must match the VAT of its
+            `tax_rate` (a one-cent rounding difference is allowed) and needs a `tax_rate.id`; otherwise the bill is
+            rejected with a 422. A `total` that does not match the line items is rejected with a 400. A bill in a
+            currency other than NOK is converted at Tripletex's exchange rate for the bill date. Bill payments are
+            in NOK only, so a bill in another currency cannot be paid through Unify: record its payment in Tripletex.
+
+            A line without `total_amount` has the amount `unit_price` x `quantity`. Tripletex books each line as one
+            amount, so it reads back with `quantity` 1. `status`, `paid_date` and `payment_allocations` are not
+            written: a new bill is `posted`, and a bill is paid by creating a bill payment.
         - connector: freshbooks
           description: |
             A line's FreshBooks expense category is named by its `ledger_account`: by name, matched against the names of the FreshBooks expense categories (see Expense Categories) ignoring case, or by an id: the expense category's id (see Expense Categories), or the id of the ledger account FreshBooks links to a category on plans with a chart of accounts. A `ledger_account` whose name matches no category or several, or whose id matches none or a ledger account linked to several categories, is rejected with `400`. A line without a `ledger_account` is sent without a category, and FreshBooks' answer is returned.
@@ -28104,6 +28171,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            The id must be a Tripletex supplier invoice. The id of another kind of journal entry, such as a
+            bill payment, returns a 404.
         - connector: twinfield
           description: |
             `line_items` are the bill's net lines. A line's VAT code, when it has one, is returned as
@@ -28611,6 +28682,11 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tripletex deletes only the newest journal entry of its number series, so deleting an older bill
+            is rejected with Tripletex's validation error. The id of another kind of journal entry returns a
+            404.
         - connector: fortnox
           description: |
             Delete cancels the bill in Fortnox, which is only possible while it is unbooked (for example,
@@ -28979,6 +29055,26 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            The list holds invoices only. Credit notes are returned by the credit notes endpoints, and a credit note
+            requested by id as an invoice returns `404`. The last page of the list can hold fewer records than `limit`, or
+            none.
+
+            `reference` is the free-text reference of the invoice. When the invoice has a KID (the customer payment
+            reference), it is in `custom_fields` as the entry with `id` `kid`, never in `reference`. Without a KID,
+            `custom_fields` is left out.
+
+            An invoice credited with one full credit note has `status` `void`. An invoice credited with credit notes
+            that have `line_items` keeps the status of its open amount, also when the credit notes add up to the
+            invoice total. An invoice with nothing left to pay is `paid`, also when it is overpaid or credited for
+            more than its open amount: `balance` is then negative.
+
+            `tax_inclusive` is `true` for an invoice priced including VAT. Its `line_items[].unit_price` and
+            `line_items[].total_amount` then include VAT; otherwise they exclude it.
+
+            The list covers records dated from 1 January 2000 up to 1 January 2100; a record dated outside that range is
+            not returned. No date filter is supported.
         - connector: sap-business-one
           description: |
             Supported filters: `updated_since`, `created_since`, `number`, `customer_id` and `po_number`. `number` is the SAP Business One document number: a whole number from 0 to 2,147,483,647, and any other value returns a 400. `po_number` matches the customer's reference (*Customer Ref. No.*) exactly and can match more than one invoice: send your own order number as `po_number` on create to find the invoice again. A deleted invoice is cancelled, and SAP Business One then adds a cancellation document with the same `po_number` and `status` `void`, so the filter returns both: an invoice whose `status` is not `void` is still in effect.
@@ -29447,6 +29543,23 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `reference` is free text: any value, such as `INV-001`, is saved and read back as `reference`. It is never
+            the invoice's KID (the Norwegian customer payment reference). The KID is in `custom_fields`, as the entry
+            with `id` `kid`, on invoices and credit notes alike. To set a KID, send that entry
+            (`{"id": "kid", "value": "000012310001"}`) or `pass_through` `kid`; Tripletex refuses a KID that is not
+            valid for the company's KID settings.
+
+            `currency` sets the invoice currency. A currency code that Tripletex does not know returns `422`. Tripletex
+            sets the exchange rate of the invoice; `currency_rate` is not used.
+
+            Line prices: send `line_items[].unit_price`, or `line_items[].total_amount` alone and the unit price is
+            `total_amount` divided by `quantity` (after `discount_percentage`). Prices follow `tax_inclusive`: with
+            `tax_inclusive: true` they include VAT, otherwise they exclude it. A line that sends both and they disagree
+            by more than rounding is refused with a `422`. A new line with neither a price, a total nor `item.id` is
+            refused with a `422`; a line with only `item.id` takes the product's price. A new line without `quantity`
+            gets the quantity 1.
         - connector: fortnox
           description: |
             Fortnox has no invoice status: an invoice is either unbooked or booked, and booking locks it.
@@ -30240,6 +30353,13 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            A credit note requested by id returns `404`; read it through the credit notes endpoints.
+
+            An invoice credited with one full credit note has `status` `void`. An invoice credited with credit notes
+            that have `line_items` keeps the status of its open amount, also when the credit notes add up to the
+            invoice total.
         - connector: sap-s4hana-cloud
           description: |
             For an invoice that comes from a billing document, `line_items` are the billing items (`item`, `quantity`, `unit_price`, `unit_of_measure`, `total_amount`, `tax_amount`) with ids `<billing document>:<item>` and no `ledger_account`, as when listing invoices. This needs the **SAP_COM_0120** communication scenario; without it the lines are G/L account lines and the response carries a warning in `meta.warnings`. Invoices posted directly in financial accounting have G/L account lines only.
@@ -31136,6 +31256,17 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `type` comes from the account's sub-ledger and number: the customer ledger account (1500 by default) is
+            `accounts_receivable`, the supplier ledger account (2400 by default) is `accounts_payable`, and a bank
+            account is `bank`. Other accounts follow the Norwegian standard chart of accounts (NS 4102): assets
+            numbered 1000-1399 are `non_current_asset` and 1400-1999 `current_asset`, liabilities numbered
+            2100-2299 are `non_current_liability` and 2300-2999 `current_liability`, and expenses numbered
+            4000-4999 are `costs_of_sales`. Other accounts take `type` from their `classification`.
+
+            Tripletex sets an account's `type` and `classification` from its number: both are ignored on create
+            and update, except `type` `bank`, which is sent as Tripletex's bank account flag.
         - connector: sap-s4hana-cloud
           description: |
             `classification` and `type` are derived: SAP has no asset, liability, equity, revenue or expense attribute on a G/L account. Cash accounts return `asset` / `bank` and secondary cost accounts return `expense` on every chart of accounts.
@@ -31731,6 +31862,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            A ledger account that has postings, or that a product uses as its income or cost account, cannot be
+            deleted: the request returns a `422`.
         - connector: quickbooks
           description: |
             This connector does not support deleting ledger accounts. Instead, it will update the ledger account to inactive.
@@ -31962,6 +32097,14 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat
+            the result as a set of records to upsert: compare each record with your copy, and do not read a returned
+            record as a change.
+
+            `type` is `inventory` for a stock item and `other` for every other product: Tripletex does not store
+            `service` or `non_inventory`.
         - connector: sap-s4hana-cloud
           description: |
             `unit_price` and `purchase_details.unit_price` are the product's valuation price in SAP (the standard or moving average price per base unit): a cost price, not a sales price. When a product is valued per plant, the first non-zero valuation found is used. `currency` is the currency of that valuation. `sales_details.unit_price` is not returned.
@@ -32122,6 +32265,18 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `sales_details.unit_price` sent with `sales_details.tax_inclusive: true` is stored as the price including VAT,
+            and Tripletex calculates the price excluding VAT from the tax rate. A read always returns the price excluding
+            VAT, with `tax_inclusive: false`.
+
+            Tripletex stores the purchase price only excluding VAT. A `purchase_details.unit_price` sent with
+            `purchase_details.tax_inclusive: true` is refused with a `422`. `currency` must be a currency code that
+            Tripletex has; an unknown code is refused with a `422`.
+
+            Tripletex only knows whether a product is a stock item. `type: inventory` makes a stock item; any other
+            `type` makes a product that is not, and it reads back as `type: other`.
         - connector: quickbooks-desktop
           description: |
             A service item needs its posting account by name: send `income_account.name` (the QuickBooks account name). An account `id` alone is not resolved, and QuickBooks rejects the item without a posting account ("A posting account must be specified", error 3180).
@@ -32374,6 +32529,15 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `sales_details.unit_price` sent with `sales_details.tax_inclusive: true` is stored as the price including VAT,
+            and Tripletex calculates the price excluding VAT from the tax rate. A read always returns the price excluding
+            VAT, with `tax_inclusive: false`.
+
+            Tripletex stores the purchase price only excluding VAT. A `purchase_details.unit_price` sent with
+            `purchase_details.tax_inclusive: true` is refused with a `422`. `currency` must be a currency code that
+            Tripletex has; an unknown code is refused with a `422`.
         - connector: quickbooks-desktop
           description: |
             Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.
@@ -32544,6 +32708,9 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            A product that is used on an order or invoice cannot be deleted: the request returns a `422`.
         - connector: freshbooks
           description: |
             Delete will set the invoice item to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.
@@ -32592,6 +32759,24 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            The list holds credit notes only; invoices are not included. The last page of the list can hold fewer
+            records than `limit`, or none. `allocations` holds the credited invoice and the credited amount.
+
+            `reference` is not returned. When the credit note has a KID (the customer payment reference), it is in
+            `custom_fields` as the entry with `id` `kid`, as on invoices. Without a KID, `custom_fields` is left out.
+
+            Amounts and quantities are returned as positive values, the same as they are sent on create.
+
+            Tripletex applies a credit note to the invoice it credits, and reports only the open amount of that
+            invoice. When the invoice still has an amount open (or none), the credit was used up: `status` is `paid`,
+            and `balance` and `remaining_credit` are `0`. When the invoice is overpaid or credited for more than it
+            was open, Tripletex does not say how much of this credit note is left, so `status`, `balance` and
+            `remaining_credit` are not returned.
+
+            The list covers records dated from 1 January 2000 up to 1 January 2100; a record dated outside that range is
+            not returned. No date filter is supported.
         - connector: sap-business-one
           description: |
             Supported filters: `updated_since`, `created_since`, `number` and `customer_id`. `number` is the SAP Business One document number: a whole number from 0 to 2,147,483,647, and any other value returns a 400.
@@ -32807,6 +32992,28 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            A credit note credits one invoice: send exactly one allocation, of type `invoice`. Other allocations return
+            `422`, and so does an allocation `amount` that is not `total_amount`.
+
+            Without `line_items`, the whole invoice is credited. A `total_amount` that is not the invoice total then
+            returns `422`.
+
+            With `line_items`, only those lines are credited. Send each line with a positive `quantity` and `unit_price`
+            (or `total_amount`, the line total before tax after `discount_percentage`; a line that sends both and they
+            disagree by more than rounding returns `422`). Tripletex calculates the credit note total from the lines and their tax rates.
+            `total_amount` must be that total including tax (a difference of one cent per line is allowed); a
+            `total_amount` that is different returns `422`. Lines that credit more than the invoice amount before tax
+            return `422`. A line without `tax_rate` gets the tax rate of the invoice when all invoice lines have the
+            same one; when they do not, send `tax_rate` (otherwise `422`).
+
+            If Tripletex does not confirm the credit note, the connector checks whether it was created anyway and returns
+            it when it was. When that check also fails, the response is a `502` that says the credit note may exist:
+            read the credit notes of the invoice before you retry.
+
+            The credit note has the customer and the currency of the invoice. A `customer` or `currency` that is
+            different returns `422`.
         - connector: sap-business-one
           description: |
             `reference` is stored as the customer reference number (*Customer Ref. No.*, `NumAtCard`). `total_amount` is required by the API but SAP Business One computes the document total from the lines, including tax, so the value sent is not stored. Credit notes are posted when created: `status` is not written, because SAP Business One keeps drafts in a separate Drafts object.
@@ -33255,6 +33462,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            An invoice requested by id as a credit note returns `404`. `allocations` holds the credited invoice and
+            the credited amount.
         - connector: sage-business-cloud-accounting
           description: |
             The `allocations` field is not returned in responses. To retrieve allocation details, use the proxy API to call `/contact_allocations?contact_id={customer_id}`.
@@ -33947,6 +34158,38 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Bill credit notes are Tripletex supplier credit notes as booked in the ledger. An `id` is the id
+            of its Tripletex voucher. Credit notes are not listed among journal entries; general ledger
+            transactions include them. Bills and credit
+            notes are separate lists: a credit note never appears among the bills. Filters and sorting are
+            not supported. Bill credit notes are journal entries of the Tripletex journal type named
+            `Leverandørfaktura`, the same as bills; a supplier credit note booked under another journal type is
+            not returned.
+
+            Page through the list with the `next` cursor. `previous` is not returned: the cursor holds a position in
+            Tripletex's journal, not a count of records. The list covers records dated from 1 January 2000 up to 1 January
+            2100; a record dated outside that range is not returned.
+
+            `status`, `balance` and `remaining_credit` follow the supplier's open items: `paid` (balance
+            0) once Tripletex has settled the credit note against bills or a refund, `posted` while it
+            is an open credit, and `voided` when it is reversed. `allocations` are the bills it settled,
+            with the amount it covered of each. Amounts are positive. A line is one posting with an amount
+            and no quantity, so each line reads back with `quantity` 1 and `unit_price` equal to `total_amount`, the
+            line amount including VAT (`tax_inclusive` is always `true`).
+
+            There are no bill credit note webhook events, and a credit note sends no journal entry events.
+            When Tripletex settles a bill with the credit note, the bill sends `accounting.bill.updated`.
+
+            When two open bills or bill credit notes have the same supplier, invoice number and currency, Tripletex
+            cannot tell which of them a payment settles. Such a bill credit note is returned without `balance`, `status` and
+            `payment_allocations`, with a warning, rather than with the other's payments.
+
+            Tripletex lists bill credit notes among its other vouchers, so a page can hold fewer than `limit` records, or none,
+            while `meta.cursors.next` is set: one page reads a bounded number of vouchers, and when the bill credit notes are few
+            among them, the page returns what it found and the next page goes on from there. Keep paging until
+            `next` is null.
         - connector: sap-s4hana-cloud
           description: |
             `status` follows the credit note's accounting document. A posted credit note reads `paid` once
@@ -34078,6 +34321,21 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `supplier.id`, `number` and at least one line item with `ledger_account.id` and an amount are
+            required. Bills and bill credit notes share one number series per supplier: a `number` the
+            supplier already has on a bill or credit note that is not reversed is rejected with a 422.
+            Line amounts are positive, include VAT unless `tax_inclusive` is `false`, and Tripletex books
+            the VAT from the line's `tax_rate`, as for bills. The total must be positive.
+
+            `allocations` settle bills of the same supplier in full: Tripletex settles a credit note
+            against a bill only when they cancel each other out. Each allocation (`type: bill`) must be
+            what is still open on that bill, and the allocations must add up to the credit note total;
+            a part allocation, a bill of another supplier, a settled or reversed bill, or an amount in
+            another currency than NOK is rejected with a 422 before anything is booked. Without
+            allocations the credit note stays an open credit on the supplier. When Tripletex refuses to
+            settle, the credit note is deleted again and the request fails.
         - connector: quickbooks-desktop
           description: |
             Creates a vendor credit; `supplier` is required. A `line_items[]` entry with an `item` becomes an item line (`quantity` and `unit_price`, or `total_amount` when no unit price is given); an entry without one becomes an expense line (`ledger_account`, `total_amount`, `description` and the first of its `tracking_categories`). An item line's `description`, `customer` and first `tracking_categories` entry are written too, by qbd-connect builds that include apideck-io/qbd-connect#110; an older build takes the item, quantity and price only and QuickBooks fills the description from the item. `currency`, `line_items[].tax_rate` and the credit note's own `tracking_categories` are not written either.
@@ -34433,6 +34691,9 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            An id that is a bill, bill payment or other journal entry returns a `404`.
         - connector: sap-s4hana-cloud
           description: |
             `status` follows the credit note's accounting document. A posted credit note reads `paid` once
@@ -34685,6 +34946,11 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            An id that is not a bill credit note returns a `404`. Tripletex deletes only the newest
+            voucher of its number series and refuses any other. Deleting a credit note that settled a
+            bill opens that bill again.
         - connector: quickbooks-desktop
           description: |
             A delete can return a `504` timeout after 28 seconds while QuickBooks still deletes the credit note. Read it back before retrying: a `404` means it is gone.
@@ -34992,6 +35258,21 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat
+            the result as a set of records to upsert: compare each record with your copy, and do not read a returned
+            record as a change.
+
+            The list returns active and inactive customers: the active ones first, then the inactive ones. Tripletex lists
+            them separately, so without `filter[status]` a page that reaches the inactive ones takes two Tripletex requests. `filter[status]` `active` returns the active ones only, and `inactive` or `archived` the inactive ones only.
+
+            `accounting.customer.deleted` webhooks are native. `created` and `updated` come from polling and arrive some time
+            after the change. They are polled because Tripletex sends no update event when only an address changes.
+
+            `filter[display_name]` and `filter[company_name]` both search the customer name (a partial, case-insensitive
+            match). A customer number in parentheses at the end of `display_name`, for example `Acme AS (10001)`, is
+            ignored. When you send both filters, only `company_name` is used.
         - connector: sap-s4hana-cloud
           description: |
             `filter[updated_since]` compares on whole days: SAP keeps only the date of the last change, so the time
@@ -35216,6 +35497,19 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `emails` are written by type: the `primary` email (or else the first email that is not `billing` or `other`) is
+            the main email, `billing` is the invoice email and `other` is the overdue notice email. Phone numbers work the
+            same way: `mobile` is the mobile number and `primary` (or else the first other number) is the main number.
+
+            `bank_accounts` take a Norwegian account number in `account_number`, or an `iban` (with `bic` for an account
+            outside Norway). `currency` must be a currency code that Tripletex has; an unknown code is refused with a `422`.
+
+            Tripletex has three addresses. The first `addresses` entry of type `primary`, `office` or `work` is the main
+            address, the first `billing` entry the postal address and the first `shipping` entry the delivery address;
+            other entries are not saved. An address `country` must be an ISO 3166-1 alpha-2 code that Tripletex has; an
+            unknown code is refused with a `422`. Only the first entry of `websites` is saved.
         - connector: quickbooks-desktop
           description: |
             `currency` is written only when multi-currency is turned on in the company file. On a single-currency file QuickBooks rejects a create that carries `currency` (error 3250, "This feature is not enabled"), so leave `currency` out unless the file uses multi-currency.
@@ -35625,6 +35919,16 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            An update changes only the email and phone number types that you send. For example, an update with only a
+            `billing` email changes the invoice email and keeps the main email.
+
+            `bank_accounts` sent in an update are added to the bank accounts that the record already has. Tripletex does
+            not remove a bank account through the API, so an account that you leave out of the list is kept.
+
+            Every field of an update takes the same values as on create, with the same limits: see the create gotcha for
+            emails, phone numbers, bank account numbers, currency codes and addresses.
         - connector: quickbooks-desktop
           description: |
             Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.
@@ -35865,6 +36169,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            A customer that has orders, invoices or ledger postings cannot be deleted: the request returns a
+            `422`. Set the customer to inactive instead.
         - connector: freshbooks
           description: |
             Delete will set the customer to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.
@@ -36140,6 +36448,17 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat
+            the result as a set of records to upsert: compare each record with your copy, and do not read a returned
+            record as a change.
+
+            The list returns active and inactive suppliers: the active ones first, then the inactive ones. Tripletex lists
+            them separately, so without `filter[status]` a page that reaches the inactive ones takes two Tripletex requests.
+
+            `accounting.supplier.deleted` webhooks are native. `created` and `updated` come from polling and arrive some time
+            after the change. They are polled because Tripletex sends no update event when only an address changes.
         - connector: sap-s4hana-cloud
           description: |
             `filter[updated_since]` compares on whole days: SAP keeps only the date of the last change, so the time
@@ -36337,6 +36656,19 @@ paths:
             schema:
               $ref: '#/components/schemas/Supplier'
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `emails` are written by type: the `primary` email (or else the first email that is not `billing` or `other`) is
+            the main email, `billing` is the invoice email and `other` is the overdue notice email. Phone numbers work the
+            same way: `mobile` is the mobile number and `primary` (or else the first other number) is the main number.
+
+            `bank_accounts` take a Norwegian account number in `account_number`, or an `iban` (with `bic` for an account
+            outside Norway). `currency` must be a currency code that Tripletex has; an unknown code is refused with a `422`.
+
+            Tripletex has three addresses. The first `addresses` entry of type `primary`, `office` or `work` is the main
+            address, the first `billing` entry the postal address and the first `shipping` entry the delivery address;
+            other entries are not saved. An address `country` must be an ISO 3166-1 alpha-2 code that Tripletex has; an
+            unknown code is refused with a `422`. Only the first entry of `websites` is saved.
         - connector: e-conomic
           description: |
             `company_name` (or `display_name`) and `currency` are required. e-conomic also requires a supplier group, a VAT zone and payment terms on every supplier: a create uses supplier group 1 and VAT zone 1, the domestic defaults of a new e-conomic agreement, and payment terms 1 unless you send `terms_id`. To use another group or VAT zone, send `pass_through` with `supplierGroup.supplierGroupNumber` or `vatZone.vatZoneNumber`. An update changes only the fields you send. e-conomic suppliers have no VAT number or website field, so `tax_number` and `websites` are not stored. e-conomic has one bank account field: it stores the first bank account's `account_number`, or its `iban` when no account number is sent, and either reads back as `account_number`. Other bank account fields are not stored.
@@ -36816,6 +37148,16 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            An update changes only the email and phone number types that you send. For example, an update with only a
+            `billing` email changes the invoice email and keeps the main email.
+
+            `bank_accounts` sent in an update are added to the bank accounts that the record already has. Tripletex does
+            not remove a bank account through the API, so an account that you leave out of the list is kept.
+
+            Every field of an update takes the same values as on create, with the same limits: see the create gotcha for
+            emails, phone numbers, bank account numbers, currency codes and addresses.
         - connector: quickbooks-desktop
           description: |
             Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.
@@ -37119,6 +37461,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            A supplier that has ledger postings, such as bills or bill payments, cannot be deleted: the
+            request returns a `422`. Set the supplier to inactive instead.
         - connector: freshbooks
           description: |
             Delete will set the supplier to inactive and will soft delete it, meaning it will stop appearing in the list API call.
@@ -37626,6 +37972,27 @@ paths:
             schema:
               $ref: '#/components/schemas/Payment'
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            A payment pays one invoice: send exactly one allocation, of type `invoice`. More allocations return `422`;
+            send one payment for each invoice. An allocation `amount` that is not `total_amount` returns `422`.
+
+            `total_amount` is in the invoice currency. A `currency` that is not the invoice currency returns `422`. For an
+            invoice in another currency than NOK, the NOK amount is `total_amount` multiplied by `currency_rate` (NOK for
+            one unit of the invoice currency). When `currency_rate` is not sent, the exchange rate of the invoice is used.
+            A `total_amount` of 0 or less, or more than what is still open on the invoice, returns `422`.
+
+            `payment_method_id` is required: the id of a Tripletex payment type (see payment methods). A payment type
+            whose account is not in NOK returns `422`. `customer` is not written: the payment belongs to the customer of
+            the invoice.
+
+            The `id` of a new payment is the id of the journal entry that books it. Tripletex does not return that id
+            with the payment, so it is read after the payment is saved. When that read fails, the response is still a
+            success, because the payment is saved, but it has no `id`. Find the payment among the invoice's journal
+            entries before you send it again.
+
+            `reference` and `note` are not saved. The returned `id` is the id of the journal entry that records the
+            payment. Payments cannot be listed or read back; read that journal entry instead.
         - connector: freshbooks
           description: |
             FreshBooks does not accept a payment on a credit note. A payment with an allocation of
@@ -39218,6 +39585,33 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            The list depends on the kind of token on the connection:
+
+            - A regular employee token: the first company is the company of the token owner. A login of an accountant or
+              auditor also lists the client companies that it has login access to.
+            - An accountant token: the list holds only the client companies that the token can access. It does not hold
+              the accounting office, because an accountant token has no access to the office's own data.
+
+            To work in a client company, send its `id` in the `x-apideck-company-id` header, or set **Client company
+            ID** on the connection; the header wins. This list itself is not filtered by the header.
+
+            - A regular employee token without either uses the company of the token owner.
+            - An accountant token must name a client company. Without one, the request fails with `400`. Only this
+              list and the company of the connection work without a client company. If Tripletex does not answer
+              when the connection is first used, the request is sent and Tripletex itself refuses it. Naming the
+              accounting office fails with `403`.
+
+            The id must be a positive whole number (else `400`). A company that the connection cannot access is
+            rejected with `403`: Tripletex itself would silently answer for the token owner's company. Access to a
+            client is checked again before every write. A read can still reach a client up to 60 seconds after its
+            access was removed in Tripletex.
+
+            Webhook events cover one company per connection: the **Client company ID** of the connection, or the
+            company of the token owner when it is empty. A company named only in the `x-apideck-company-id` header
+            gets no webhook events. After a change to **Client company ID**, events can still arrive for the earlier
+            company until the webhook subscriptions of the connection are created again.
         - connector: sage-intacct-rest
           description: |
             `companiesAll` lists Sage **entities** (`company-config/entity`), which exist only in a
@@ -39318,7 +39712,7 @@ paths:
             `currency` is not reported.
         - connector: minox
           description: |
-            Balances are kept per accounting period: `filter[end_date]` returns the position at the end of the period that date falls in. With monthly periods (most administrations) the report's `end_date` is that month's last day. Minox does not expose the dates of other period layouts (quarters, 13 periods), so there the report covers the whole fiscal year: `filter[end_date]` must be the fiscal year end or left out, and any other date is rejected with a `400`. Without it, the report is as of the end of the current period or of the latest fiscal year. A date after the last fiscal year returns that year's closing position. `filter[period_count]` is not supported.
+            Balances are kept per accounting period: `filter[end_date]` returns the position at the end of the period that date falls in. With monthly periods (most administrations) the report's `end_date` is that month's last day. Minox does not expose the dates of other period layouts (quarters, 13 periods), so there the report covers the whole fiscal year: `filter[end_date]` must be the fiscal year end or left out, and any other date is rejected with a `400`. Without it, the report is as of the end of the current period or of the latest fiscal year. A date after the last fiscal year returns that year's closing position. `filter[start_date]` is accepted and ignored, because a balance sheet is as at `filter[end_date]`. `filter[period_count]` is not supported.
 
             Accounts are classified by their RGS code (the Dutch reference chart of accounts), as Minox's RGS trial balance assigns it, which includes accounts created through the API. An account without one is placed by its profit/loss/balance group in Minox: in a balance-sheet group it is listed under `uncategorized_items`; in a profit-and-loss group it counts towards the result of the open fiscal year, shown as an equity item; without a group it is listed under `uncategorized_items` and counted in neither result. The year result equals the net income of a profit and loss report over the same fiscal year from its first period.
         - connector: quickbooks
@@ -39352,6 +39746,20 @@ paths:
         - connector: wave
           description: |
             Wave only exposes balances as of today, so the report is always as of today (`end_date` is today's date), and `filter[end_date]` or any other filter is rejected with a `400` (Unsupported Filters). Wave does not close income and expenses into an equity account, so their difference is added to equity as a computed net income line, keeping assets equal to liabilities plus equity. Archived accounts are left out.
+        - connector: tripletex
+          description: |
+            The balance sheet is returned as at `filter[end_date]`, or today when it is omitted. `filter[start_date]` is accepted and ignored, because a balance sheet is a position on one date. `filter[location_id]` and `filter[accounting_method]` are not supported and return a `400`: Tripletex has no locations, and it reports on the accrual basis only. Amounts are in the company currency, NOK, and accounts with a zero balance are left out. Items are the ledger accounts, grouped by their Tripletex account type. Sections (`assets`, `liabilities`, `equity`) have no `account_id` or `code`, and reports have no `id`.
+
+            `filter[period_count]` (1 to 12) adds the earlier periods as more reports, newest first. The first report is at `filter[end_date]`; each earlier one is at the last day of the calendar month before it, or of the quarter or year with `filter[period_type]` (`month` by default).
+
+            Every request reads the whole ledger more than once: one read per earlier period, plus one read of all earlier years for every calendar year the reports fall in (also with a single period). `filter[period_type]=year` with `filter[period_count]=12` makes 23 reads besides the main request. The reads run four at a time, so a request for many periods on a company with a large ledger can take much longer than a single period.
+
+            Tripletex moves the result to equity only when a year is closed. Until then, equity includes two lines without an `account_id`: "Current year result" (the result from 1 January to the report's end date; `start_date` is that 1 January) and, when earlier years were not closed, "Result of previous years not closed", computed from the income and expense accounts of those years. With these lines, assets equal liabilities plus equity to the cent. When any one period is off by a cent or more (an account missing from Tripletex's report), the whole request returns a `502` and no period is returned: a report with a missing account is not returned as if complete.
+
+            A `502` is returned when Tripletex has 10,000 or more account rows for the report: one read returns at most 10,000, and a report built from part of them would be wrong.
+        - connector: sage-intacct
+          description: |
+            `filter[start_date]` adds a second report. With it, the response holds two balance sheets: the first as at `filter[start_date]` (the opening balances), the second as at `filter[end_date]`. Without it, only the report as at `filter[end_date]` is returned. When `filter[end_date]` is omitted, it is today.
       responses:
         '200':
           $ref: '#/components/responses/GetBalanceSheetResponse'
@@ -39447,6 +39855,15 @@ paths:
         - connector: wave
           description: |
             Wave exposes no period-bounded balances, so the report covers the business's lifetime up to today: `start_date` is `null`, `end_date` is today, and `filter[start_date]`, `filter[end_date]` and any other filter are rejected with a `400` (Unsupported Filters). Amounts are the accounts' current balances in the business currency, grouped by Wave account type and subtype. Archived accounts are left out.
+        - connector: tripletex
+          description: |
+            The report covers `filter[start_date]` to `filter[end_date]`. Without `filter[end_date]` it runs to today; without `filter[start_date]` it starts on 1 January of the end date's year. `filter[location_id]` and `filter[accounting_method]` are not supported and return a `400`: Tripletex has no locations and reports on the accrual basis only. Amounts are in the company currency, NOK. Sections have no `id` or `code`, and the report has no `id`.
+
+            `filter[customer_id]` limits the report to the postings booked with that customer (its invoice and credit note lines), and `customer` is then that id.
+
+            Sections follow the Tripletex account type and the Norwegian standard chart of accounts: operating revenues are `income`, accounts 4000-4999 are `cost_of_goods_sold`, the other operating expenses are `expenses`, investment and extraordinary income are `other_income`, and cost of capital, extraordinary costs and taxes are `other_expenses`. The year-end closing accounts (8800 and 8900-8999) come after the result and are not included, so `net_income` is the result before allocations. Accounts with no movement in the period are left out.
+
+            A `502` is returned when Tripletex has 10,000 or more account rows for the report: one read returns at most 10,000, and a report built from part of them would be wrong.
       responses:
         '200':
           $ref: '#/components/responses/GetProfitAndLossResponse'
@@ -39491,6 +39908,36 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `currency` and the line amounts are in the currency of the journal entry's lines. When the lines are in more
+            than one currency, `currency` is `NOK` and every line amount is in NOK, so the lines balance.
+
+            Bills, bill credit notes and bill payments are not journal entries here: list them at `/accounting/bills`,
+            `/accounting/bill-credit-notes` and `/accounting/bill-payments`. Reading or deleting one of them by `id` as a
+            journal entry returns `404`. General ledger transactions include them, so the ledger there is complete.
+
+            Only those three are left out. Every other Tripletex journal entry is listed here, including the entries
+            behind sales invoices, sales credit notes, customer payments and payroll. Their `id` is the journal entry id,
+            not the invoice or credit note id. A sync of both `/accounting/invoices` and `/accounting/journal-entries`
+            therefore gets each sales invoice twice: once as an invoice and once as the journal entry that books it.
+
+            Page through the list with the `next` cursor. `previous` is not returned: the cursor holds a position in
+            Tripletex's journal, not a count of records.
+
+            Tripletex keeps one description for each journal entry. It is returned as `memo`; `title` is not returned.
+
+            Journal entry webhooks are native for created and updated, for the same records as the list.
+            Bills, bill payments and bill credit notes send no journal entry events: bills and bill payments
+            send their own `accounting.bill` and `accounting.bill_payment` events, and bill credit notes
+            send none. A journal entry that later becomes a bill sends bill events from then on. No
+            `accounting.journal_entry.deleted` event is sent: Tripletex does not say what kind of record was
+            deleted.
+
+            Tripletex lists journal entries among its other vouchers, so a page can hold fewer than `limit` records, or none,
+            while `meta.cursors.next` is set: one page reads a bounded number of vouchers, and when the journal entries are few
+            among them, the page returns what it found and the next page goes on from there. Keep paging until
+            `next` is null.
         - connector: sap-s4hana-cloud
           description: |
             `filter[updated_since]` compares on whole days: SAP keeps only the date of the last change, so the time
@@ -39888,6 +40335,26 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tripletex keeps one description for each journal entry, and it reads back as `memo` only. When `title` and
+            `memo` are both sent and are different, they are saved together as `<title> - <memo>`; when one of them is
+            sent, it is saved as the description. A line without `description` gets `memo`, or `title` without `memo`.
+
+            `journal_symbol` is the name of a Tripletex voucher type: the `code` of a journal at `/accounting/journals`.
+            A name that the company does not have returns `422`, and Tripletex refuses with a `422` the types it keeps
+            for its own documents, such as `Utgående faktura`. A `Leverandørfaktura` or `Betaling` entry with a supplier
+            line returns `422`: create it as a bill, bill credit note or bill payment. Without `journal_symbol`, the
+            entry has no voucher type.
+
+            For a journal entry in another currency than NOK, `currency_rate` (NOK for one unit of `currency`) is
+            required; without it the request returns `422`. The line amounts are in `currency`. The NOK amounts are
+            rounded for each line, and a rounding difference goes to the largest line, so the entry balances in NOK.
+
+            A line takes at most one tracking category for each dimension; two return `422`. A `parent_id` of `1`, `2`
+            or `3` that is not the dimension of the tracking category returns `422`. Tracking categories on read lines
+            carry no `parent_id`. Tracking categories sent on the journal
+            entry apply to the lines that have none of their own.
         - connector: quickbooks-desktop
           description: |
             Each line needs its account by name: send `line_items[].ledger_account.name` (the QuickBooks account name); an account `id` alone is not resolved and the entry is rejected. Only the date part of `posted_at` is stored. `memo` is not stored: QuickBooks keeps a memo per line (`line_items[].description`), not on the entry.
@@ -40930,6 +41397,14 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tripletex only deletes the newest journal entry of a year. Deleting an older one returns a `422`
+            ("kan ikke slettes", cannot be deleted). To cancel an older journal entry, reverse it in Tripletex or
+            post a correcting journal entry.
+
+            The id of a bill, a bill credit note or a bill payment returns `404` and nothing is deleted: delete it
+            at `/accounting/bills`, `/accounting/bill-credit-notes` or `/accounting/bill-payments`.
         - connector: minox
           description: |
             Only entries identified by the id returned on create can be deleted. Journal page ids (`JOURNAL:fiscal_year:page`) are rejected with a `400`, and an unknown id with a `404`.
@@ -41287,6 +41762,13 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `currency` and `net_amount` are in the currency of the transaction's lines. When the lines are in more than
+            one currency, `currency` is `NOK` and every `net_amount` is in NOK, so the lines sum to zero.
+
+            The list covers records dated from 1 January 2000 up to 1 January 2100; a record dated outside that range is
+            not returned. No date filter is supported.
         - connector: fiken
           description: |
             Each Fiken transaction is one record, and it can hold several journal entries: an invoice and the payments registered against it share one transaction. `line_items` combines the lines of all its entries, with the VAT of a sale or purchase on its own line against the VAT account, so `net_amount` is excluding VAT and the lines of a transaction sum to zero. `posted_at` and `number` come from the transaction's first entry.
@@ -42322,6 +42804,16 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tripletex's purchase order API needs its Logistics Basic module. This connector does not write
+            `line_items`: Tripletex adds purchase order lines with a separate request (`POST /purchaseOrder/orderline`).
+            A request with `line_items` is refused with a `422` and nothing is written. Send the purchase order without
+            `line_items` and add the lines in Tripletex.
+
+            `po_number` is the number Tripletex gives the order and cannot be chosen. `currency` and `status` are not
+            written. Tripletex requires our contact on the order; it defaults to the employee the API token acts as (the
+            employee who made the token), as the Tripletex UI pre-fills it, and `pass_through` can set another.
         - connector: myob
           description: |
             Creates a Service-layout order, or an Item-layout order when any line has `item.id`; on an Item-layout order every line needs `item.id` (`400` otherwise), and a line's `ledger_account` is ignored. Every line needs `tax_rate.id` (`400` otherwise). Without `issued_date`, MYOB uses today's date. Professional and Miscellaneous orders cannot be created through the API; they can be listed, read, updated and deleted.
@@ -42719,6 +43211,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `line_items` cannot be written: a request with `line_items` is refused with a `422` and nothing is
+            written. Send the purchase order without `line_items` and add the lines in Tripletex.
         - connector: myob
           description: |
             Fields you do not send are kept. Sending `line_items` replaces the order's lines (send a line's `row_id` to keep or edit that line); omitted or empty `line_items` keep the existing lines. A field cannot be cleared by sending `null`.
@@ -44231,7 +44727,11 @@ paths:
         - $ref: '#/components/parameters/companyId'
       security:
         - apiKey: []
-      x-apideck-gotchas: null
+      x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Creating and updating departments needs the Department module in the Tripletex company. Without it,
+            Tripletex refuses the write with a `422` on `name` and `code`.
       requestBody:
         required: true
         content:
@@ -44601,6 +45101,13 @@ paths:
             the list returns all of them in one page. An attachment `id` is `{entry}-{line}` (for
             example `4-2`). `size`, `created_by` and `updated_at` are not available, and `created_at`
             carries the date only.
+        - connector: tripletex
+          description: |
+            Only `journal-entry`, `bill`, `bill-credit-note`, `invoice`, `credit-note` and `expense-report` are
+            supported as a `reference_type`; any other value returns `422`.
+            A Tripletex record holds at most one attachment, so the list returns zero or one item.
+            Files uploaded to the same record are combined into that one attachment as extra pages.
+            For an expense report, `size` is returned as `0`.
       responses:
         '200':
           $ref: '#/components/responses/GetAttachmentsResponse'
@@ -44770,6 +45277,16 @@ paths:
             Files are limited to 50 MB, and `description` is not stored. When two uploads reach a
             document without attachments at the same moment, the second returns `409` naming the
             attachment entry its file was stored in; that entry is not attached to the document.
+        - connector: tripletex
+          description: |
+            Only `journal-entry`, `bill`, `bill-credit-note`, `invoice`, `credit-note` and `expense-report` are
+            supported as a `reference_type`; any other value returns `422`. With `bill` or `bill-credit-note`, a
+            `reference_id` that is not of that kind (for example a payment) returns `404`; every journal entry
+            id is accepted as a `journal-entry`.
+            Tripletex accepts PDF, PNG, JPEG and TIFF files and stores each upload as a PDF. Other files
+            return `422`. A record holds at most one attachment: an upload to a record that already
+            has one adds the file to it as new pages. The response then returns the existing attachment
+            `id`, and the attachment keeps the name of the first file.
       responses:
         '201':
           $ref: '#/components/responses/CreateAttachmentResponse'
@@ -44831,6 +45348,10 @@ paths:
           description: |
             The `id` (`{entry}-{line}`) must belong to the document named by
             `reference_type`/`reference_id`. An id from another document's attachments returns `404`.
+        - connector: tripletex
+          description: |
+            The `id` must be the attachment of the record named by `reference_type`/`reference_id`. An
+            id of another record returns `404`.
       security:
         - apiKey: []
       responses:
@@ -44906,6 +45427,11 @@ paths:
           description: |
             Not supported. SAP Business One does not allow an attachment, or a single file of one, to
             be removed.
+        - connector: tripletex
+          description: |
+            The `id` must be the attachment of the record named by `reference_type`/`reference_id`; an
+            id of another record returns `404`. A delete removes the whole attachment, including every
+            file that was added to it as extra pages.
       security:
         - apiKey: []
       responses:
@@ -44951,6 +45477,13 @@ paths:
         - $ref: '#/components/parameters/fields'
         - $ref: '#/components/parameters/followRedirects'
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tripletex stores every uploaded file as a PDF that it writes itself. A download returns that
+            stored PDF, so it is not byte-for-byte the file that was uploaded, even when the upload was a PDF.
+            When several files were uploaded to the same record, the download is one PDF with all of
+            them as pages. The `id` must be the attachment of the record named by
+            `reference_type`/`reference_id`; an id of another record returns `404`.
         - connector: fiken
           description: |
             Returns the file itself with Fiken's content type and file name. The `id` must belong to the
@@ -45440,6 +45973,9 @@ paths:
         - connector: afas
           description: |
             `type` may return `bank` for a journal that is actually a cash account, or vice versa — AFAS does not expose a distinct category for these two types at the API level. `allow_vat` and `currency` are not exposed and are always absent.
+        - connector: tripletex
+          description: |
+            Journals are the company's Tripletex voucher types (for example "Utgående faktura", "Leverandørfaktura", "Betaling"). The list is read-only. `code` and `name` are the voucher type name, the same value journal entries return as `journal_symbol`. `type` is derived from the name: sales invoices are `sales`, supplier invoices `purchase`, payment, remittance and bank reconciliation types `bank`, the opening balance `general`, and the others (payroll, VAT returns, travel and employee expenses, reminders) `other`. Tripletex has no description, VAT setting, currency, bank account or blocked flag on a voucher type.
       responses:
         '200':
           $ref: '#/components/responses/GetJournalsResponse'
@@ -45895,6 +46431,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |-
+            Built from Tripletex's balance sheet report as of `filter[end_date]` (today when left out). Balance sheet accounts are cumulative to `end_date`; income and expense accounts run from 1 January of the year of `end_date`. Amounts are in the company currency, NOK, and accounts with a zero balance are left out. Every ledger account line has `line_type` `account`. Tripletex moves a year's result to equity only when the year is closed: while an earlier year is not closed, its result is returned as one extra line, "Result of previous years not closed", with `line_type` `unappropriated_result` and no `account_id` or `code`. Its amount is computed from the income and expense accounts of the earlier years (one extra request), not taken as the difference. When the lines then do not balance to the cent (an account missing from Tripletex's report), the request returns a `502`.
+            A `502` is returned when Tripletex has 10,000 or more account rows for the report: one read returns at most 10,000, and a report built from part of them would be wrong.
         - connector: xero
           description: 'Built from Xero''s `GET /Reports/TrialBalance`, using its YTD Debit and YTD Credit columns: balance sheet accounts are cumulative to `end_date`, income and expense accounts run from the start of the financial year that contains `end_date`. Xero''s separate Debit and Credit columns (that month''s movement only) are not used. `filter[end_date]` maps to Xero''s `date` (today in UTC when left out, since Xero''s own default is not today) and `filter[accounting_method]=cash` to `paymentsOnly=true`. Accounts whose YTD debit and credit net to zero are left out. `account_id` is Xero''s AccountID, the id `GET /accounting/ledger-accounts/{id}` takes; a balance row without an AccountID has `line_type: unmapped` and a null `account_id`. `code` and the full account `name` come from Xero''s accounts list (one extra request), because the report''s "Name (Code)" label cannot tell a code from a name that ends in parentheses; `code` is absent for accounts that have none. `currency` and `start_date` come from the organisation''s base currency and financial year end (one extra request), and are null if that lookup fails. Both extra requests are made for the organisation named by `x-apideck-company-id`, like the report itself. A report whose debits and credits differ by half a cent or more returns a `502`.'
         - connector: quickbooks
@@ -45995,6 +46535,11 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tracking categories are the values of Tripletex's three free accounting dimensions. `parent_name` is the
+            name of the value's dimension; `parent_id` is not returned, because the dimensions are not tracking
+            categories of their own and cannot be read by id.
         - connector: quickbooks-desktop
           description: |
             Tracking categories are QuickBooks classes. `name` is the class's own name; a sub-class carries its parent in `parent_id` and `parent_name`.
@@ -46147,6 +46692,12 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Send the value's dimension as `parent_name` (the dimension name, matched without regard to case) or as
+            `parent_id` `1`, `2` or `3` (the dimension number). Without either, or with a name or number the company
+            does not have, the request is refused with a `422` and nothing is written. When both are sent, they must
+            name the same dimension; otherwise the request is refused with a `422`.
         - connector: quickbooks-desktop
           description: |
             To create a sub-class send `parent_name` with the parent class's full name (for example `Remodel`, or `Remodel:Kitchen` for a class two levels down). `parent_id` on its own is not used.
@@ -46479,6 +47030,30 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Bill payments are Tripletex payment journal entries that pay a supplier. Customer payments share
+            the same journal type and are left out of the list. Bill payments are not listed among journal
+            entries; general ledger transactions include them. A bill payment is a journal entry of the
+            Tripletex journal type named `Betaling`; a supplier payment booked under another journal type, or as
+            a plain journal entry against the supplier ledger, is not returned. `allocations[].id` is the id of
+            the bill that the payment pays. No filters are supported.
+
+            Page through the list with the `next` cursor. `previous` is not returned: the cursor holds a position in
+            Tripletex's journal, not a count of records. The list covers records dated from 1 January 2000 up to 1 January
+            2100; a record dated outside that range is not returned.
+
+            Bill payment webhooks are native for created and updated. A change to the payment itself sends
+            `accounting.bill_payment.created` or `accounting.bill_payment.updated`, and no journal entry
+            event. When Tripletex matches the payment to a bill, `accounting.bill_payment.updated` is sent
+            together with `accounting.bill.updated` for the bill. When a match is removed, no event is sent.
+            No `accounting.bill_payment.deleted` event is sent: Tripletex does not say what kind of record
+            was deleted. A payment booked as a plain journal entry sends journal entry events only.
+
+            Tripletex lists bill payments among its other vouchers, so a page can hold fewer than `limit` records, or none,
+            while `meta.cursors.next` is set: one page reads a bounded number of vouchers, and when the bill payments are few
+            among them, the page returns what it found and the next page goes on from there. Keep paging until
+            `next` is null.
         - connector: sap-s4hana-cloud
           description: |
             `filter[updated_since]` compares on whole days: SAP keeps only the date of the last change, so the time
@@ -46688,6 +47263,20 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Every allocation must be `type: bill` with the bill `id`. One allocation can leave out `amount`
+            and then takes `total_amount`; several allocations each need an `amount` and must add up to
+            `total_amount`. The payment is booked from `account.id` (a ledger account id) or from the
+            account of `payment_method_id`; one of the two is required. Payments are in NOK only: a bill in
+            another currency, a reversed or already paid bill, and an amount above what is still open are
+            rejected with a 422. A bill whose supplier and bill number are the same as another open bill's is also
+            rejected with a 422: Tripletex could not tell the payments of the two bills apart.
+
+            A part payment leaves the bill `partially_paid`. The payment that settles the rest marks the bill
+            `paid`. If Tripletex books the payment but does not mark the bill paid, the payment is deleted
+            again and the request fails. If that delete also fails, a 409 says that the payment is booked and
+            the bill still shows as open in Tripletex.
         - connector: fortnox
           description: |
             Fortnox records payments only against booked bills. Before the payment is sent, the connector
@@ -47025,6 +47614,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            The id must be a Tripletex supplier payment. A customer payment or another kind of journal entry
+            returns a 404.
         - connector: sap-s4hana-cloud
           description: |
             `allocations` and `reconciled` are read as when listing bill payments: `allocations` lists the
@@ -47287,6 +47880,12 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tripletex deletes only the newest journal entry of its number series, so deleting an older
+            payment is rejected with Tripletex's validation error. Deleting the payment that settled a bill
+            opens the bill again (`partially_paid` or `posted`). A customer payment or another kind of
+            journal entry returns a 404.
         - connector: quickbooks-desktop
           description: |
             A delete can return a `504` timeout after 28 seconds while QuickBooks still deletes the bill payment. Read it back before retrying: a `404` means it is gone.
@@ -48383,6 +48982,11 @@ paths:
           description: |
             Items are aged by due date, or by transaction date when an item has none; an item entered
             by journal has no `due_date` and no `transaction_number`.
+        - connector: tripletex
+          description: |
+            Built from the open items on the supplier ledger. `filter[report_as_of_date]` (today when omitted) leaves out items dated after it and ages the rest as of that date. A past date reports the items that were open on that date, including bills paid or credited since. Items are aged by due date (the posting date when there is no due date). Open postings for the same supplier with the same invoice number are netted into one item; a posting without an invoice number (for example an unapplied payment or credit) is its own item, with a negative `outstanding_balance` when it reduces the balance. Amounts are in the currency of the posting.
+
+            `transaction_id` is the id of the Tripletex voucher that holds the item's largest posting: for a bill, the bill id (`/accounting/bills/{id}`); for a supplier credit note, the bill credit note id; for an unapplied payment, the bill payment id. `transaction_type` names that record: `bill`, `credit_note` (a bill credit note) or `bill_payment`. An item on any other voucher, such as a manual journal entry, has no `transaction_type`; its `transaction_id` is then a journal entry id. `transaction_number` is the supplier's invoice number.
       responses:
         '200':
           $ref: '#/components/responses/GetAgedCreditorsResponse'
@@ -48472,6 +49076,11 @@ paths:
           description: |
             Items are aged by due date, or by transaction date when an item has none; an item entered
             by journal has no `due_date` and no `transaction_number`.
+        - connector: tripletex
+          description: |
+            Built from the open items on the customer ledger. `filter[report_as_of_date]` (today when omitted) leaves out items dated after it and ages the rest as of that date. A past date reports the items that were open on that date, including invoices paid or credited since. Items are aged by due date (the posting date when there is no due date). Open postings for the same customer with the same invoice number are netted into one item; a posting without an invoice number (for example an unapplied payment or credit) is its own item, with a negative `outstanding_balance` when it reduces the balance. A credit note is netted into the item of the invoice it credits while that invoice is open; otherwise it is an item of its own, under its own number. An invoice credited or paid for more than its amount has a negative `outstanding_balance` and `transaction_type` `credit_note`. Amounts are in the currency of the posting.
+
+            `transaction_id` is the invoice id (the credit note id for a credit note of its own), so it can be read at `/accounting/invoices/{id}` or `/accounting/credit-notes/{id}`; `transaction_number` is the invoice number. An unapplied payment has `transaction_type` `payment` and the id of its journal entry as `transaction_id`. Any other item without an invoice, such as a manual journal entry on the customer ledger, has its journal entry id as `transaction_id` and no `transaction_type`. When Tripletex does not return the invoices of the open items, the request fails with a status you can retry.
       responses:
         '200':
           $ref: '#/components/responses/GetAgedDebtorsResponse'
@@ -49096,6 +49705,15 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Statements are the bank statements imported into Tripletex. Tripletex has no bank feed
+            accounts: `bank_feed_account_id` is the id of the ledger bank account (see `bank-accounts`)
+            the statement belongs to, and `filter[bank_feed_account_id]` is the only filter.
+            `status` is always `success` (an imported statement). Balances and amounts are positive,
+            with `credit` for money in or a balance in funds and `debit` for money out or an overdrawn
+            balance. `source_transaction_id`, `counterparty` and `reference` are kept by Tripletex but
+            not returned.
         - connector: quickbooks-desktop
           description: |
             QuickBooks Desktop has no bank-feed review screen: lines are posted to the register as
@@ -49238,6 +49856,22 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            In Tripletex, every statement created through the API shows "Transferwise" as its bank,
+            whatever bank the transactions come from. Tripletex only accepts bank statements as bank
+            export files, and the Wise (TransferWise) format is the one it takes for any bank account.
+            Tell users who reconcile in Tripletex that these statements come from your application.
+            `bank_feed_account_id` must be a ledger account marked as a bank account in Tripletex (a
+            `422` otherwise), and `start_balance` and at least one transaction are required.
+            `start_date` and `end_date` default to the first and last transaction date, and every
+            transaction must fall between them. `end_balance`, when sent, must be `start_balance` plus
+            the transactions. A positive `amount` with `credit_or_debit` sets the direction; a signed
+            `amount` without it is taken as it is, and a negative `amount` marked `credit` is rejected.
+
+            Tripletex keeps one statement per bank account and period: sending the same statement again
+            returns the statement already imported, and a different statement for an overlapping period
+            is rejected with a `422`. `transaction_type` and `merchant_category_code` are not stored.
         - connector: quickbooks-desktop
           description: |
             Each transaction is written to the register as a native Deposit, Check, Credit Card
@@ -49593,6 +50227,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `bank_feed_account_id` is read from the statement's transactions, and `status` is always
+            `success`.
         - connector: freeagent
           description: |
             Returns every transaction FreeAgent imported into the bank account between the two dates in
@@ -49751,6 +50389,9 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Deletes the imported statement and its transactions from Tripletex.
         - connector: freeagent
           description: |
             Deletes every transaction FreeAgent imported into the bank account between the two dates in
@@ -49933,6 +50574,17 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Quotes are Tripletex offers. `status` is `draft` for an open offer. Tripletex keeps no sent,
+            accepted or rejected state, so a closed offer has no `status`. Only `filter[number]` and
+            `filter[customer_id]` are supported. Line `unit_price` and `total_amount` exclude VAT.
+
+            Quote webhooks are native for created and updated. A change to the quote's line items sends
+            `accounting.quote.updated`. No `accounting.quote.deleted` event is sent: Tripletex does not say
+            whether a deleted record was a quote or a project. When an offer becomes a project in Tripletex,
+            it keeps its id: it leaves the quotes list without an event, and it sends
+            `accounting.project.updated` with no `accounting.project.created` before it.
         - connector: quickbooks-desktop
           description: |
             Quotes are QuickBooks estimates. `status` is not returned: QuickBooks only marks an estimate active or inactive, which does not tell a sent, an accepted and a rejected quote apart. `expiry_date` and `currency` are not returned. Supported filters: `number`, `updated_since` and `created_since`; `customer_id` is not supported.
@@ -50024,6 +50676,21 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Line `unit_price` excludes VAT; Tripletex computes the VAT from the line's `tax_rate`. Tripletex stores
+            no quote prices including VAT, so `tax_inclusive: true` is refused with a `422`. Tripletex
+            requires a name for an offer, so the quote takes `reference` as its name. If Tripletex refuses a
+            line item, the quote is deleted again and the request fails. Updating a quote is not supported. The
+            quote's project manager defaults to the employee the API token acts as (the employee who made the
+            token); `pass_through` can set another.
+
+            `currency` sets the quote currency. A currency code that Tripletex does not know returns `422`.
+            `discount_percentage` is the quote's discount; `line_items[].discount_percentage` is the line discount.
+
+            Line prices: send `line_items[].unit_price`, or `line_items[].total_amount` alone and the unit price is
+            `total_amount` divided by `quantity` (after `discount_percentage`). A line that sends both and they
+            disagree by more than rounding is refused with a `422`.
         - connector: quickbooks-desktop
           description: |
             A `line_items[]` entry sends `unit_price`, or `total_amount` when no unit price is given. `status`, `expiry_date`, `line_items[].tax_rate` and `currency` are not written. `customer_memo` is not written either: QuickBooks holds it as a reference to its Customer Message list and refuses the document for any other text.
@@ -50295,6 +50962,10 @@ paths:
         - $ref: '#/components/parameters/raw'
       security:
         - apiKey: []
+      x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            The id must be a Tripletex offer. The id of a project returns a 404.
       responses:
         '200':
           $ref: '#/components/responses/GetQuoteResponse'
@@ -50587,6 +51258,9 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Deleting a quote also deletes its line items. The id of a project returns a 404.
         - connector: quickbooks-desktop
           description: |
             A delete can return a `504` timeout after 28 seconds while QuickBooks still deletes the quote. Read it back before retrying: a `404` means it is gone.
@@ -50650,6 +51324,15 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tripletex keeps quotes (offers) as projects, and the list leaves them out. Project webhooks are
+            native for created and updated. No `accounting.project.deleted` event is sent: Tripletex does not
+            say whether a deleted record was a project or a quote. An offer that becomes a project keeps its
+            id, so its first project event is `accounting.project.updated`, not `accounting.project.created`.
+
+            `status` is `active` or `completed` (a closed project). `filter[status]` takes these two values; any other
+            status matches no project.
         - connector: quickbooks-desktop
           description: |
             Projects are QuickBooks jobs: the customers that belong to another customer (`Customer:Job`), at any depth. `customer` is the customer the job belongs to, with its `id` when the job sits directly under it; a job under another job has `parent_project` and the customer's name only. `status` follows the QuickBooks job status: `approved` (Awarded), `in_progress` (In progress), `completed` (Closed), `draft` (Pending) and `cancelled` (Not awarded); a job without a job status has none. `start_date`, `end_date` and `completion_date` are the job's start date, projected end date and end date. Budgets, amounts, hours and billing settings are not returned. Supported filters: `name`, `status` and `updated_since`; `customer_id` is not supported. `filter[status]` takes the statuses the list returns; `active` is read as `in_progress`, and `on_hold` and `other`, which QuickBooks does not have, match nothing. Supported sort keys: `name`, `start_date`, `end_date`, `created_at` and `updated_at`; `status` is not, because QuickBooks orders by its own status names.
@@ -50718,6 +51401,10 @@ paths:
       summary: Create project
       description: Create project
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tripletex requires a project manager. Without `owner_id`, the project manager is the employee the API
+            token acts as (the employee who made the token), as the Tripletex UI pre-fills it.
         - connector: quickbooks-desktop
           description: |
             Creates a QuickBooks job under `parent_project` when one is given, otherwise under `customer`. Either is named by its `id`, or by name (`parent_project.name`, the full `Customer:Job` path, or `customer.display_name`) when no id is sent. One of the two is required: without it the create answers `400`. Written: `name`, `description`, `status`, `active`, `start_date`, `end_date` (the projected end date) and `completion_date`. `status` is written as the QuickBooks job status: `approved` as Awarded, `in_progress` and `active` as In progress, `completed` as Closed, `draft` as Pending and `cancelled` as Not awarded; `on_hold` and `other` have no QuickBooks equivalent and are not written. Budgets, amounts, hours and billing settings are not written.
@@ -51066,6 +51753,14 @@ paths:
         - Projects
       operationId: projectsDelete
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            A project that has sub-projects, orders or quotes cannot be deleted: the request returns a `422`.
+            Close the project instead.
+
+            Tripletex stores quotes and projects in the same endpoint, but the project list leaves quotes out. The id
+            of a quote returns a `404` on project get, update and delete; list quotes to find their ids, and use the
+            quote endpoints for them.
         - connector: quickbooks-desktop
           description: |
             Writes are applied on the Web Connector's next run, so a delete can return a `504` timeout after 28 seconds while QuickBooks still deletes the job. Read it back before retrying: a `404` means it is gone.
@@ -51123,6 +51818,16 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `status` is `closed` for a closed order and `open` for any other order. `cancelled` and `invoiced` are
+            returned only when the company uses the logistics module of Tripletex.
+
+            `tax_inclusive` is `true` for an order priced including VAT. Its `line_items[].unit_price` and
+            `line_items[].total_amount` then include VAT; otherwise they exclude it.
+
+            The list covers records dated from 1 January 2000 up to 1 January 2100; a record dated outside that range is
+            not returned. No date filter is supported.
         - connector: quickbooks-desktop
           description: |
             `status` is `closed` when the order was closed by hand in QuickBooks, `invoiced` when it is fully invoiced, otherwise `open`. `delivery_date` and `currency` are not returned. Supported filters: `number`, `updated_since` and `created_since`; `customer_id` is not supported.
@@ -51191,6 +51896,16 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `currency` sets the order currency. A currency code that Tripletex does not know returns `422`.
+
+            Line prices: send `line_items[].unit_price`, or `line_items[].total_amount` alone and the unit price is
+            `total_amount` divided by `quantity` (after `discount_percentage`). Prices follow `tax_inclusive`: with
+            `tax_inclusive: true` they include VAT, otherwise they exclude it. A line that sends both and they disagree
+            by more than rounding is refused with a `422`. A new line with neither a price, a total nor `item.id` is
+            refused with a `422`; a line with only `item.id` takes the product's price. A new line without `quantity`
+            gets the quantity 1.
         - connector: quickbooks-desktop
           description: |
             A `line_items[]` entry sends `unit_price`, or `total_amount` when no unit price is given. `status`, `line_items[].tax_rate` and `currency` are not written. `customer_memo` is not written either: QuickBooks holds it as a reference to its Customer Message list and refuses the document for any other text.
@@ -51472,6 +52187,10 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `status` is `closed` for a closed order and `open` for any other order. `cancelled` and `invoiced` are
+            returned only when the company uses the logistics module of Tripletex.
         - connector: sage-intacct-rest
           description: |
             Sage keeps sales orders, quotes, shippers, invoices and credit memos in one order-entry object. An id that is not an order-class document (or is a system `SYS-` fulfilment order) returns 404 rather than being rendered as a sales order.
@@ -51517,6 +52236,16 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            `line_items` replaces the lines of the order: a line with the `id` of an existing line updates it, a line
+            without `id` is added, and every existing line that is left out is deleted. Leave out `line_items` to keep
+            the lines as they are. A line `id` that is not a line of the order returns `422`, and nothing is changed.
+
+            A currency code that Tripletex does not know returns `422`.
+
+            Line prices follow the create rules (see the create notes). A changed line without a price keeps its price,
+            and without `quantity` keeps its quantity.
         - connector: quickbooks-desktop
           description: |
             Only `customer`, `number`, `order_date` and `notes` change. `line_items` sent on update are ignored; delete and recreate the sales order to change its lines.
@@ -51860,6 +52589,10 @@ paths:
             schema:
               $ref: '#/components/schemas/AccountingEmployee'
       x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            A new employee gets Tripletex user type `NO_ACCESS` by default: the employee is not a Tripletex user and
+            cannot log in. Give access in Tripletex, or set another user type with `pass_through`.
         - connector: quickbooks-desktop
           description: |
             An employee needs `display_name` or `first_name`; `display_name` defaults to the first and last name. One address (`line1`, `line2`, `city`, `state`, `postal_code`, `country`), the `primary` and `mobile` phone numbers and one email are written. `notes`, a fax number and further address lines are not written. Social security numbers are never written.
@@ -52282,6 +53015,11 @@ paths:
         - connector: netsuite
           description: |
             A **Default Subsidiary** on the connection scopes this list, and this list does not follow the same rule transactions do: a record marked "include children" in NetSuite **is** returned for every descendant subsidiary, whereas filtering transactions by a parent subsidiary is **not**.
+        - connector: tripletex
+          description: |
+            Expense categories are Tripletex travel expense cost categories and are read-only. `filter[status]` maps
+            to the category's active flag. Some categories are intended for travel reports and others for employee
+            expenses; Tripletex accepts any of them on a created expense report.
       responses:
         '200':
           $ref: '#/components/responses/GetExpenseCategoriesResponse'
@@ -52576,6 +53314,11 @@ paths:
 
             `name` is read from a Dutch-language field key. Verified only against a Dutch-language
             office; a non-Dutch office may return this field empty.
+        - connector: tripletex
+          description: |
+            Only the payment types for customer payments (incoming) are returned. The payment types Tripletex uses
+            for supplier payments (outgoing) are not in the list. A bill payment's `payment_method_id` takes one of
+            the listed types, and the payment is booked from that type's bank account.
       responses:
         '200':
           $ref: '#/components/responses/GetPaymentMethodsResponse'
@@ -52836,6 +53579,18 @@ paths:
         - connector: netsuite
           description: |
             `filter[subsidiary_id]` scopes results to a single subsidiary and is only supported on NetSuite OneWorld accounts; on standard (single-entity) accounts it is ignored.
+        - connector: tripletex
+          description: |
+            Tripletex returns both travel reports and employee expenses as expense reports. `filter[status]=reversed`
+            and `filter[status]=voided` return no records, because Tripletex has no equivalent state.
+
+            `line_items` holds the cost lines only. Per diem, mileage and accommodation allowances on a travel report
+            are included in `total_amount` but are not returned as line items.
+
+            Amounts include VAT (`tax_inclusive` is `true`). The report totals (`total_amount`, `sub_total`, `total_tax`,
+            `reimbursable_amount`) are in the report `currency`; each line's amounts are in that line's `currency`.
+            `transaction_date` is derived by Tripletex from the lines (or the travel dates) and `posting_date` is set
+            only after the report is posted to the ledger.
       responses:
         '200':
           $ref: '#/components/responses/GetExpenseReportsResponse'
@@ -52924,6 +53679,28 @@ paths:
             late.
 
             This applies to every NetSuite date-only write field across the accounting resources.
+        - connector: tripletex
+          description: |
+            Line amounts include VAT. Send the VAT-inclusive amount in `line_items[].total_amount` (or in `amount`
+            when `total_amount` is absent). Tripletex calculates the VAT from `line_items[].tax_rate.id`, or from the
+            expense category's default tax rate when no tax rate is sent. Each line needs `line_items[].expense_category.id`;
+            a line without it is refused with a `422`.
+
+            `transaction_date` is used as the date of every line without its own `line_items[].transaction_date`;
+            Tripletex derives the report date from its lines.
+
+            On create, `currency` is the currency of every line without its own `line_items[].currency`. The report
+            itself is paid out in NOK: it reads back with `currency` `NOK`, and its totals are in NOK.
+
+            `currency_rate` is the rate of that `currency` (NOK per unit of it). It applies to the lines in that
+            currency (a line without its own `line_items[].currency` is in the report currency). Lines in NOK get the
+            rate 1. With `currency_rate`, a line in another foreign currency is refused with a `422`: send it in a
+            report of its own. A line in a foreign currency without `currency_rate` is refused with a `422`:
+            Tripletex does not look up a rate for it and would record it at a rate of 1.
+
+            Created reports are employee expenses (no travel details), with status `draft`. `status`, `memo`
+            (the travel purpose) and `line_items[].account` (taken from the expense category) are read-only.
+            Every line is recorded as an employee outlay with the company's first active travel expense payment type.
       requestBody:
         required: true
         content:
@@ -53082,6 +53859,18 @@ paths:
         - connector: netsuite
           description: |
             `tracking_categories[].name` is normalized to the leaf class name at both the expense-report header and each line item: a NetSuite hierarchical class path such as `"Fruit : Apple"` returns `name: "Apple"` and `parent_name: "Fruit"` (deeper paths return the deepest leaf). `department.name` and `location.name` (header and line items) are likewise normalized to the leaf segment.
+        - connector: tripletex
+          description: |
+            Tripletex returns both travel reports and employee expenses as expense reports. `filter[status]=reversed`
+            and `filter[status]=voided` return no records, because Tripletex has no equivalent state.
+
+            `line_items` holds the cost lines only. Per diem, mileage and accommodation allowances on a travel report
+            are included in `total_amount` but are not returned as line items.
+
+            Amounts include VAT (`tax_inclusive` is `true`). The report totals (`total_amount`, `sub_total`, `total_tax`,
+            `reimbursable_amount`) are in the report `currency`; each line's amounts are in that line's `currency`.
+            `transaction_date` is derived by Tripletex from the lines (or the travel dates) and `posting_date` is set
+            only after the report is posted to the ledger.
       responses:
         '200':
           $ref: '#/components/responses/GetExpenseReportResponse'
@@ -53172,6 +53961,27 @@ paths:
             late.
 
             This applies to every NetSuite date-only write field across the accounting resources.
+        - connector: tripletex
+          description: |
+            `line_items` replaces the cost lines of the report: a line with the `id` of an existing line updates it,
+            a line without `id` is added, and every existing line that is left out is deleted. Leave out `line_items`
+            to keep the lines as they are. A line `id` that does not belong to the report is refused before
+            anything is changed.
+
+            Tripletex saves each line change separately. When one fails part-way, the response is a `409` that lists
+            the changes that were applied, the one that failed and the ones that were not tried.
+
+            Tripletex derives the report date from its lines (the latest line date). `transaction_date` is used as
+            the date of every line in `line_items` without its own `line_items[].transaction_date`. A line that is added
+            without a date, in an update without `transaction_date`, gets the current report date. An update that
+            sends `transaction_date` without `line_items` is refused with a `422` when the date differs from the
+            current report date.
+
+            A line that is added needs `line_items[].expense_category.id`; without it the update is refused with a `422`
+            before anything is changed. `currency_rate` applies to the lines as on create (see the create notes). A changed line without its own
+            `line_items[].currency` keeps its currency and exchange rate.
+
+            Line amounts include VAT; see the create notes. `status` cannot be changed through the API.
       requestBody:
         required: true
         content:
@@ -53325,6 +54135,10 @@ paths:
         - $ref: '#/components/parameters/raw'
       security:
         - apiKey: []
+      x-apideck-gotchas:
+        - connector: tripletex
+          description: |
+            Tripletex refuses to delete an expense report that is already posted to the ledger.
       responses:
         '200':
           $ref: '#/components/responses/DeleteExpenseReportResponse'
@@ -54872,3 +55686,471 @@ x-webhooks:
           description: Return a 200 status to indicate that the data was received successfully
       parameters: []
       security: []
+  JournalEntryCreated:
+    post:
+      summary: Journal Entry Created
+      operationId: journalEntryCreated
+      x-apideck-event-type: accounting.journal_entry.created
+      parameters:
+        - name: x-apideck-event-type
+          in: header
+          required: true
+          description: The type of event that was triggered
+          schema:
+            $ref: '#/components/schemas/AccountingEventType'
+        - name: x-apideck-signature
+          in: header
+          required: true
+          description: HMAC SHA-256 signature of the request body, used to verify the webhook came from Apideck
+          schema:
+            type: string
+          example: 2c3b38f1a9b3349afe38829713dcd9722f47dec3ce8906ad93ce803a33f2a8a3
+        - name: x-apideck-idempotency-key
+          in: header
+          required: true
+          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          schema:
+            type: string
+          example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
+      tags:
+        - Webhook Events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  $ref: '#/components/schemas/AccountingWebhookEvent'
+            example:
+              payload:
+                event_type: accounting.journal_entry.created
+                unified_api: accounting
+                service_id: xero
+                consumer_id: test_user_id
+                event_id: d290f1ee-6c54-4b01-90e6-d701748f0851
+                entity_id: 123456ASDF
+                entity_url: https://unify.apideck.com/accounting/journal_entries/123456ASDF
+                entity_type: journal_entry
+                occurred_at: '2020-01-01T00:00:00.000Z'
+      responses:
+        '200':
+          description: Return a 200 status to indicate that the data was received successfully.
+      security: []
+      description: Event broadcast when a journal has been entry created.
+  JournalEntryUpdated:
+    post:
+      summary: Journal Entry Updated
+      operationId: journalEntryUpdated
+      x-apideck-event-type: accounting.journal_entry.updated
+      parameters:
+        - name: x-apideck-event-type
+          in: header
+          required: true
+          description: The type of event that was triggered
+          schema:
+            $ref: '#/components/schemas/AccountingEventType'
+        - name: x-apideck-signature
+          in: header
+          required: true
+          description: HMAC SHA-256 signature of the request body, used to verify the webhook came from Apideck
+          schema:
+            type: string
+          example: 2c3b38f1a9b3349afe38829713dcd9722f47dec3ce8906ad93ce803a33f2a8a3
+        - name: x-apideck-idempotency-key
+          in: header
+          required: true
+          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          schema:
+            type: string
+          example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
+      tags:
+        - Webhook Events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  $ref: '#/components/schemas/AccountingWebhookEvent'
+            example:
+              payload:
+                event_type: accounting.journal_entry.updated
+                unified_api: accounting
+                service_id: xero
+                consumer_id: test_user_id
+                event_id: d290f1ee-6c54-4b01-90e6-d701748f0851
+                entity_id: 123456ASDF
+                entity_url: https://unify.apideck.com/accounting/journal_entries/123456ASDF
+                entity_type: journal_entry
+                occurred_at: '2020-01-01T00:00:00.000Z'
+      responses:
+        '200':
+          description: Return a 200 status to indicate that the data was received successfully.
+      security: []
+      description: Event broadcast when a journal has been entry updated.
+  JournalEntryDeleted:
+    post:
+      summary: Journal Entry Deleted
+      operationId: journalEntryDeleted
+      x-apideck-event-type: accounting.journal_entry.deleted
+      parameters:
+        - name: x-apideck-event-type
+          in: header
+          required: true
+          description: The type of event that was triggered
+          schema:
+            $ref: '#/components/schemas/AccountingEventType'
+        - name: x-apideck-signature
+          in: header
+          required: true
+          description: HMAC SHA-256 signature of the request body, used to verify the webhook came from Apideck
+          schema:
+            type: string
+          example: 2c3b38f1a9b3349afe38829713dcd9722f47dec3ce8906ad93ce803a33f2a8a3
+        - name: x-apideck-idempotency-key
+          in: header
+          required: true
+          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          schema:
+            type: string
+          example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
+      tags:
+        - Webhook Events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  $ref: '#/components/schemas/AccountingWebhookEvent'
+            example:
+              payload:
+                event_type: accounting.journal_entry.deleted
+                unified_api: accounting
+                service_id: xero
+                consumer_id: test_user_id
+                event_id: d290f1ee-6c54-4b01-90e6-d701748f0851
+                entity_id: 123456ASDF
+                entity_url: https://unify.apideck.com/accounting/journal_entries/123456ASDF
+                entity_type: journal_entry
+                occurred_at: '2020-01-01T00:00:00.000Z'
+      responses:
+        '200':
+          description: Return a 200 status to indicate that the data was received successfully.
+      security: []
+      description: Event broadcast when a journal has been entry deleted.
+  EmployeeCreated:
+    post:
+      summary: Employee Created
+      operationId: employeeCreated
+      x-apideck-event-type: accounting.employee.created
+      parameters:
+        - name: x-apideck-event-type
+          in: header
+          required: true
+          description: The type of event that was triggered
+          schema:
+            $ref: '#/components/schemas/AccountingEventType'
+        - name: x-apideck-signature
+          in: header
+          required: true
+          description: HMAC SHA-256 signature of the request body, used to verify the webhook came from Apideck
+          schema:
+            type: string
+          example: 2c3b38f1a9b3349afe38829713dcd9722f47dec3ce8906ad93ce803a33f2a8a3
+        - name: x-apideck-idempotency-key
+          in: header
+          required: true
+          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          schema:
+            type: string
+          example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
+      tags:
+        - Webhook Events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  $ref: '#/components/schemas/AccountingWebhookEvent'
+            example:
+              payload:
+                event_type: accounting.employee.created
+                unified_api: accounting
+                service_id: xero
+                consumer_id: test_user_id
+                event_id: d290f1ee-6c54-4b01-90e6-d701748f0851
+                entity_id: 123456ASDF
+                entity_url: https://unify.apideck.com/accounting/employees/123456ASDF
+                entity_type: employee
+                occurred_at: '2020-01-01T00:00:00.000Z'
+      responses:
+        '200':
+          description: Return a 200 status to indicate that the data was received successfully.
+      security: []
+      description: Event broadcast when an employee has been created.
+  EmployeeUpdated:
+    post:
+      summary: Employee Updated
+      operationId: employeeUpdated
+      x-apideck-event-type: accounting.employee.updated
+      parameters:
+        - name: x-apideck-event-type
+          in: header
+          required: true
+          description: The type of event that was triggered
+          schema:
+            $ref: '#/components/schemas/AccountingEventType'
+        - name: x-apideck-signature
+          in: header
+          required: true
+          description: HMAC SHA-256 signature of the request body, used to verify the webhook came from Apideck
+          schema:
+            type: string
+          example: 2c3b38f1a9b3349afe38829713dcd9722f47dec3ce8906ad93ce803a33f2a8a3
+        - name: x-apideck-idempotency-key
+          in: header
+          required: true
+          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          schema:
+            type: string
+          example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
+      tags:
+        - Webhook Events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  $ref: '#/components/schemas/AccountingWebhookEvent'
+            example:
+              payload:
+                event_type: accounting.employee.updated
+                unified_api: accounting
+                service_id: xero
+                consumer_id: test_user_id
+                event_id: d290f1ee-6c54-4b01-90e6-d701748f0851
+                entity_id: 123456ASDF
+                entity_url: https://unify.apideck.com/accounting/employees/123456ASDF
+                entity_type: employee
+                occurred_at: '2020-01-01T00:00:00.000Z'
+      responses:
+        '200':
+          description: Return a 200 status to indicate that the data was received successfully.
+      security: []
+      description: Event broadcast when an employee has been updated.
+  EmployeeDeleted:
+    post:
+      summary: Employee Deleted
+      operationId: employeeDeleted
+      x-apideck-event-type: accounting.employee.deleted
+      parameters:
+        - name: x-apideck-event-type
+          in: header
+          required: true
+          description: The type of event that was triggered
+          schema:
+            $ref: '#/components/schemas/AccountingEventType'
+        - name: x-apideck-signature
+          in: header
+          required: true
+          description: HMAC SHA-256 signature of the request body, used to verify the webhook came from Apideck
+          schema:
+            type: string
+          example: 2c3b38f1a9b3349afe38829713dcd9722f47dec3ce8906ad93ce803a33f2a8a3
+        - name: x-apideck-idempotency-key
+          in: header
+          required: true
+          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          schema:
+            type: string
+          example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
+      tags:
+        - Webhook Events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  $ref: '#/components/schemas/AccountingWebhookEvent'
+            example:
+              payload:
+                event_type: accounting.employee.deleted
+                unified_api: accounting
+                service_id: xero
+                consumer_id: test_user_id
+                event_id: d290f1ee-6c54-4b01-90e6-d701748f0851
+                entity_id: 123456ASDF
+                entity_url: https://unify.apideck.com/accounting/employees/123456ASDF
+                entity_type: employee
+                occurred_at: '2020-01-01T00:00:00.000Z'
+      responses:
+        '200':
+          description: Return a 200 status to indicate that the data was received successfully.
+      security: []
+      description: Event broadcast when an employee has been deleted.
+  SalesOrderCreated:
+    post:
+      summary: Sales Order Created
+      operationId: salesOrderCreated
+      x-apideck-event-type: accounting.sales_order.created
+      parameters:
+        - name: x-apideck-event-type
+          in: header
+          required: true
+          description: The type of event that was triggered
+          schema:
+            $ref: '#/components/schemas/AccountingEventType'
+        - name: x-apideck-signature
+          in: header
+          required: true
+          description: HMAC SHA-256 signature of the request body, used to verify the webhook came from Apideck
+          schema:
+            type: string
+          example: 2c3b38f1a9b3349afe38829713dcd9722f47dec3ce8906ad93ce803a33f2a8a3
+        - name: x-apideck-idempotency-key
+          in: header
+          required: true
+          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          schema:
+            type: string
+          example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
+      tags:
+        - Webhook Events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  $ref: '#/components/schemas/AccountingWebhookEvent'
+            example:
+              payload:
+                event_type: accounting.sales_order.created
+                unified_api: accounting
+                service_id: xero
+                consumer_id: test_user_id
+                event_id: d290f1ee-6c54-4b01-90e6-d701748f0851
+                entity_id: 123456ASDF
+                entity_url: https://unify.apideck.com/accounting/sales_orders/123456ASDF
+                entity_type: sales_order
+                occurred_at: '2020-01-01T00:00:00.000Z'
+      responses:
+        '200':
+          description: Return a 200 status to indicate that the data was received successfully.
+      security: []
+      description: Event broadcast when a sales has been order created.
+  SalesOrderUpdated:
+    post:
+      summary: Sales Order Updated
+      operationId: salesOrderUpdated
+      x-apideck-event-type: accounting.sales_order.updated
+      parameters:
+        - name: x-apideck-event-type
+          in: header
+          required: true
+          description: The type of event that was triggered
+          schema:
+            $ref: '#/components/schemas/AccountingEventType'
+        - name: x-apideck-signature
+          in: header
+          required: true
+          description: HMAC SHA-256 signature of the request body, used to verify the webhook came from Apideck
+          schema:
+            type: string
+          example: 2c3b38f1a9b3349afe38829713dcd9722f47dec3ce8906ad93ce803a33f2a8a3
+        - name: x-apideck-idempotency-key
+          in: header
+          required: true
+          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          schema:
+            type: string
+          example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
+      tags:
+        - Webhook Events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  $ref: '#/components/schemas/AccountingWebhookEvent'
+            example:
+              payload:
+                event_type: accounting.sales_order.updated
+                unified_api: accounting
+                service_id: xero
+                consumer_id: test_user_id
+                event_id: d290f1ee-6c54-4b01-90e6-d701748f0851
+                entity_id: 123456ASDF
+                entity_url: https://unify.apideck.com/accounting/sales_orders/123456ASDF
+                entity_type: sales_order
+                occurred_at: '2020-01-01T00:00:00.000Z'
+      responses:
+        '200':
+          description: Return a 200 status to indicate that the data was received successfully.
+      security: []
+      description: Event broadcast when a sales has been order updated.
+  SalesOrderDeleted:
+    post:
+      summary: Sales Order Deleted
+      operationId: salesOrderDeleted
+      x-apideck-event-type: accounting.sales_order.deleted
+      parameters:
+        - name: x-apideck-event-type
+          in: header
+          required: true
+          description: The type of event that was triggered
+          schema:
+            $ref: '#/components/schemas/AccountingEventType'
+        - name: x-apideck-signature
+          in: header
+          required: true
+          description: HMAC SHA-256 signature of the request body, used to verify the webhook came from Apideck
+          schema:
+            type: string
+          example: 2c3b38f1a9b3349afe38829713dcd9722f47dec3ce8906ad93ce803a33f2a8a3
+        - name: x-apideck-idempotency-key
+          in: header
+          required: true
+          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          schema:
+            type: string
+          example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
+      tags:
+        - Webhook Events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  $ref: '#/components/schemas/AccountingWebhookEvent'
+            example:
+              payload:
+                event_type: accounting.sales_order.deleted
+                unified_api: accounting
+                service_id: xero
+                consumer_id: test_user_id
+                event_id: d290f1ee-6c54-4b01-90e6-d701748f0851
+                entity_id: 123456ASDF
+                entity_url: https://unify.apideck.com/accounting/sales_orders/123456ASDF
+                entity_type: sales_order
+                occurred_at: '2020-01-01T00:00:00.000Z'
+      responses:
+        '200':
+          description: Return a 200 status to indicate that the data was received successfully.
+      security: []
+      description: Event broadcast when a sales has been order deleted.

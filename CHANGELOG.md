@@ -1,3 +1,17 @@
+## v10.101.3 - (2026-12-02)
+
+### Accounting API
+
+- [Sage Intacct](connectors/sage-intacct): listing [Expenses](apis/accounting/reference/expenses) and [Expense Reports](apis/accounting/reference/expense-reports) now returns each record's `line_items`, as getting one record does. The list returned no `line_items` before, which the expense and expense report schemas require. The lines of a whole page are read in one more request to Sage (more when the page has over 2,000 lines); if Sage does not return them, the list answers `502`. The lines are read with the list's entity (`x-apideck-company-id`) and `pass_through[show_private]`, so records of a private entity get their lines too. Line `department.downstream_id` and `location.downstream_id` are not returned on lists.
+- [Sage Intacct](connectors/sage-intacct): updating an [Invoice Item](apis/accounting/reference/invoice-items) now updates the item in the path. It identified the item by the `code` in the body before, so an update without `code` failed. Sage does not allow changing an item's `code`. An update without `active` now keeps the item's status; it set the item inactive before. Updating an item that is not of type Inventory (a Non-Inventory item, for example) now works; Sage refused it before, because the update always sent the type Inventory.
+- [Sage Intacct](connectors/sage-intacct): updating a [Bank Account](apis/accounting/reference/bank-accounts) with an `account_number` now works. Sage refused it before because of the order of the fields sent.
+- [Sage Intacct](connectors/sage-intacct): creating an [Invoice](apis/accounting/reference/invoices) with a `tax_code` and a `number` now reaches Sage's tax check. Sage refused every such invoice before because of the order of the fields sent.
+- [Sage Intacct](connectors/sage-intacct): a [Project](apis/accounting/reference/projects) with `billing_method` `time_and_materials` can now be created. It was refused before. A project billed as Fixed Fee & Expenses now reads as `fixed_price`; it read as `time_and_materials` before.
+- [Sage Intacct](connectors/sage-intacct): creating a [Bill Credit Note](apis/accounting/reference/bill-credit-notes) without `date_issued` now dates it today (UTC). It was refused before.
+- [Sage Intacct](connectors/sage-intacct): updating an [Expense Report](apis/accounting/reference/expense-reports) with a line `currency` now works. Sage refused it before because of the order of the fields sent.
+- [Sage Intacct](connectors/sage-intacct): updating an [Expense](apis/accounting/reference/expenses) that carries `account` now works. Sage refused it before, because a card transaction's card cannot change; `account` is now only sent on create.
+- [Sage Intacct](connectors/sage-intacct): getting a draft [Payment](apis/accounting/reference/payments) now returns `status` `draft`. It returned `Draft`, which is not a valid status.
+
 ## v10.101.2 - (2026-12-02)
 
 ### Accounting API

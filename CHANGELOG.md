@@ -1,3 +1,10 @@
+## v10.101.1 - (2026-12-01)
+
+### Connector API
+
+- `settings[].type` on [Connectors](apis/connector/reference/connectors) now lists `copy` and `info`, the display-only setting types. The response is unchanged.
+- `webhook_support.virtual_webhooks` returns only `request_rate` and `resources`, as the schema lists, and a blank `overview` value is left out instead of returned as `null`.
+
 ## v10.101.0 - (2026-12-01)
 
 ### Accounting API

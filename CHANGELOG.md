@@ -1,3 +1,14 @@
+## v10.101.2 - (2026-12-02)
+
+### Accounting API
+
+- [FreshBooks](connectors/freshbooks): listing [Journal Entries](apis/accounting/reference/journal-entries) now returns every journal entry, each one whole. Before, the list stopped after the first page, and an entry could come back with only part of its lines. Entries are now returned in the order FreshBooks recorded them, oldest first, where before the first page held the newest. A page can hold fewer entries than `limit` while `meta.cursors.next` is set, so keep following `next` until it is null.
+- [FreshBooks](connectors/freshbooks): on a journal entry line, `ledger_account.name` and `ledger_account.nominal_code` are now the name and number of the account for accounts created in the FreshBooks chart of accounts. Before, `name` held an id and `nominal_code` a different number.
+- [FreshBooks](connectors/freshbooks): on a [Payment](apis/accounting/reference/payments) that settles a credit note, `allocations[].type` is now `credit_memo`. It was `credit`, which is not a value of the unified API. On create and update, a `credit_memo` allocation is now sent to FreshBooks, which does not accept a payment on a credit note and answers with a `422`. Before, that allocation was left out without notice and the payment was recorded on the invoice alone.
+- [FreshBooks](connectors/freshbooks): getting one [Payment](apis/accounting/reference/payments) now returns the payment date in `transaction_date` and the last change in `updated_at`, as the list does. Before, `transaction_date` held the time of the last change and `updated_at` was missing.
+- [FreshBooks](connectors/freshbooks): deleting a [Tax Rate](apis/accounting/reference/tax-rates) now returns the `id` of the deleted tax rate. The response was empty before.
+- [FreshBooks](connectors/freshbooks): the [Balance Sheet](apis/accounting/reference/balance-sheet) without `filter[end_date]` is now as of today, and the [Profit and Loss](apis/accounting/reference/profit-and-loss) without dates now covers 1 January of the year of the end date up to the end date (today by default). Both returned a `400` before.
+
 ## v10.101.1 - (2026-12-01)
 
 ### Connector API

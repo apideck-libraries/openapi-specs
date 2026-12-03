@@ -1,3 +1,9 @@
+## v10.102.1 - (2026-12-03)
+
+### Accounting API
+
+- [Tripletex](connectors/tripletex): a connection can now have its own consumer token. When it is set, it is used instead of the consumer token of the integration. Tripletex issues separate consumer tokens for its test and production environments, so a test connection can keep a test token after the integration has the production token. The field does not show in Vault: set `settings.consumer_token` with the Vault API. Connections without it use the consumer token of the integration, as before.
+
 ## v10.102.0 - (2026-12-02)
 
 ### Accounting API

@@ -35529,6 +35529,11 @@ paths:
           description: |
             Moneybird rejects an email address on a domain that cannot receive mail (for example `example.com`)
             with a `422`.
+
+            Only the first email address is written. It becomes the address Moneybird sends both invoices
+            and quotes to. Moneybird can hold several invoice addresses separated by commas; they are
+            returned as separate `emails`, the first as `primary` and the rest as `secondary`. `notes` is
+            returned but not written.
         - connector: netsuite
           description: |
             How much of each array is written depends on whether the customer is a company or an
@@ -35934,6 +35939,12 @@ paths:
             Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.
 
             Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it. Read the record back before retrying.
+        - connector: moneybird
+          description: |
+            Only the first email address is written, and only as the address Moneybird sends invoices to.
+            The quotes address is not changed, so a separate quotes address set in Moneybird is kept, and
+            one that matched the old email keeps the old email. Change it in Moneybird when quotes should
+            follow. `notes` is not written.
         - connector: minox
           description: |
             A customer in a currency other than the administration's (set up in Minox) cannot be
@@ -36683,6 +36694,11 @@ paths:
           description: |
             Moneybird rejects an email address on a domain that cannot receive mail (for example `example.com`)
             with a `422`.
+
+            Only the first email address is written. It becomes the address Moneybird sends both invoices
+            and quotes to. Moneybird can hold several invoice addresses separated by commas; they are
+            returned as separate `emails`, the first as `primary` and the rest as `secondary`. `notes` is
+            returned but not written.
         - connector: snelstart
           description: |
             `addresses[].country` is not written. SnelStart requires a country as a reference to an
@@ -37163,6 +37179,12 @@ paths:
             Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.
 
             Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it. Read the record back before retrying.
+        - connector: moneybird
+          description: |
+            Only the first email address is written, and only as the address Moneybird sends invoices to.
+            The quotes address is not changed, so a separate quotes address set in Moneybird is kept, and
+            one that matched the old email keeps the old email. Change it in Moneybird when quotes should
+            follow. `notes` is not written.
         - connector: minox
           description: |
             A supplier in a currency other than the administration's (set up in Minox) cannot be

@@ -28,7 +28,7 @@
 
 ### Accounting API
 
-- Added [Tripletex](connectors/tripletex) as an Accounting API connector (beta), for Norwegian businesses on Tripletex. It supports [Customers](apis/accounting/reference/customers), [Suppliers](apis/accounting/reference/suppliers), [Products](apis/accounting/reference/invoice-items), [Ledger Accounts](apis/accounting/reference/ledger-accounts), [Departments](apis/accounting/reference/departments), [Projects](apis/accounting/reference/projects), [Sales Orders](apis/accounting/reference/sales-orders), [Purchase Orders](apis/accounting/reference/purchase-orders) and [Expense Reports](apis/accounting/reference/expense-reports) (read and write), [Employees](apis/accounting/reference/employees) (create, read and update), [Bills](apis/accounting/reference/bills), [Bill Credit Notes](apis/accounting/reference/bill-credit-notes), [Bill Payments](apis/accounting/reference/bill-payments), [Quotes](apis/accounting/reference/quotes), [Journal Entries](apis/accounting/reference/journal-entries), [Tracking Categories](apis/accounting/reference/tracking-categories) and [Bank Feed Statements](apis/accounting/reference/bank-feed-statements) (create, read and delete), [Invoices](apis/accounting/reference/invoices) and [Credit Notes](apis/accounting/reference/credit-notes) (create and read, including partial credit notes), [Payments](apis/accounting/reference/payments) (create), [Attachments](apis/accounting/reference/attachments) on journal entries, bills, bill credit notes, invoices, credit notes and expense reports (upload, read, download and delete), and [General Ledger Transactions](apis/accounting/reference/general-ledger-transactions), [Fiscal Periods](apis/accounting/reference/fiscal-periods), [Journals](apis/accounting/reference/journals), [Trial Balance](apis/accounting/reference/trial-balance), [Balance Sheet](apis/accounting/reference/balance-sheet), [Profit and Loss](apis/accounting/reference/profit-and-loss), [Aged Debtors](apis/accounting/reference/aged-debtors), [Aged Creditors](apis/accounting/reference/aged-creditors), [Bank Accounts](apis/accounting/reference/bank-accounts), [Tax Rates](apis/accounting/reference/tax-rates), [Payment Methods](apis/accounting/reference/payment-methods), [Expense Categories](apis/accounting/reference/expense-categories), [Companies](apis/accounting/reference/companies) and [Company Info](apis/accounting/reference/company-info) (read). A bill credit note can settle whole bills of its supplier. Bank feed statements are imported into Tripletex as Wise (TransferWise) CSV files. The balance sheet can include up to 12 earlier periods, and the profit and loss can be filtered by customer. Tripletex sends `created`, `updated` and `deleted` webhook events for products, ledger accounts, employees and sales orders, `created` and `updated` events for projects, journal entries, quotes, bills and bill payments (a bill and its payment also send `updated` when Tripletex matches the payment to the bill), and `deleted` events for customers and suppliers; Unify verifies the signature of every Tripletex delivery and subscribes again every day. `created` and `updated` events for customers, suppliers, invoices, credit notes, purchase orders, tax rates and tracking categories are delivered by polling. A connection takes your Tripletex consumer token and the customer's employee token. An accounting office can connect with an accountant token: it selects a client company with the `x-apideck-company-id` header or the connection's **Client company ID** setting, and [Companies](apis/accounting/reference/companies) lists the client companies it can access.
+- Added new [Tripletex](connectors/tripletex) Accounting API connector (beta), for Norwegian businesses on Tripletex. It supports [Customers](apis/accounting/reference/customers), [Suppliers](apis/accounting/reference/suppliers), [Products](apis/accounting/reference/invoice-items), [Ledger Accounts](apis/accounting/reference/ledger-accounts), [Departments](apis/accounting/reference/departments), [Projects](apis/accounting/reference/projects), [Sales Orders](apis/accounting/reference/sales-orders), [Purchase Orders](apis/accounting/reference/purchase-orders) and [Expense Reports](apis/accounting/reference/expense-reports) (read and write), [Employees](apis/accounting/reference/employees) (create, read and update), [Bills](apis/accounting/reference/bills), [Bill Credit Notes](apis/accounting/reference/bill-credit-notes), [Bill Payments](apis/accounting/reference/bill-payments), [Quotes](apis/accounting/reference/quotes), [Journal Entries](apis/accounting/reference/journal-entries), [Tracking Categories](apis/accounting/reference/tracking-categories) and [Bank Feed Statements](apis/accounting/reference/bank-feed-statements) (create, read and delete), [Invoices](apis/accounting/reference/invoices) and [Credit Notes](apis/accounting/reference/credit-notes) (create and read, including partial credit notes), [Payments](apis/accounting/reference/payments) (create), [Attachments](apis/accounting/reference/attachments) on journal entries, bills, bill credit notes, invoices, credit notes and expense reports (upload, read, download and delete), and [General Ledger Transactions](apis/accounting/reference/general-ledger-transactions), [Fiscal Periods](apis/accounting/reference/fiscal-periods), [Journals](apis/accounting/reference/journals), [Trial Balance](apis/accounting/reference/trial-balance), [Balance Sheet](apis/accounting/reference/balance-sheet), [Profit and Loss](apis/accounting/reference/profit-and-loss), [Aged Debtors](apis/accounting/reference/aged-debtors), [Aged Creditors](apis/accounting/reference/aged-creditors), [Bank Accounts](apis/accounting/reference/bank-accounts), [Tax Rates](apis/accounting/reference/tax-rates), [Payment Methods](apis/accounting/reference/payment-methods), [Expense Categories](apis/accounting/reference/expense-categories), [Companies](apis/accounting/reference/companies) and [Company Info](apis/accounting/reference/company-info) (read). A bill credit note can settle whole bills of its supplier. Bank feed statements are imported into Tripletex as Wise (TransferWise) CSV files. The balance sheet can include up to 12 earlier periods, and the profit and loss can be filtered by customer. Tripletex sends `created`, `updated` and `deleted` webhook events for products, ledger accounts, employees and sales orders, `created` and `updated` events for projects, journal entries, quotes, bills and bill payments (a bill and its payment also send `updated` when Tripletex matches the payment to the bill), and `deleted` events for customers and suppliers; Unify verifies the signature of every Tripletex delivery and subscribes again every day. `created` and `updated` events for customers, suppliers, invoices, credit notes, purchase orders, tax rates and tracking categories are delivered by polling. A connection takes your Tripletex consumer token and the customer's employee token. An accounting office can connect with an accountant token: it selects a client company with the `x-apideck-company-id` header or the connection's **Client company ID** setting, and [Companies](apis/accounting/reference/companies) lists the client companies it can access.
 
 - Added `accounting.journal_entry.created`, `accounting.journal_entry.updated`, `accounting.journal_entry.deleted`, `accounting.employee.created`, `accounting.employee.updated`, `accounting.employee.deleted`, `accounting.sales_order.created`, `accounting.sales_order.updated` and `accounting.sales_order.deleted` webhook events for [Journal Entries](apis/accounting/reference/journal-entries), [Employees](apis/accounting/reference/employees) and [Sales Orders](apis/accounting/reference/sales-orders). [Tripletex](connectors/tripletex) delivers them natively, except `accounting.journal_entry.deleted`: Tripletex sends no event when a journal entry is deleted.
 
@@ -400,7 +400,7 @@ Users should note the following breaking change that may affect existing integra
 
 ### Accounting API
 
-- Added [SAP Business One](connectors/sap-business-one) as an Accounting API connector (beta), through the SAP Business One Service Layer. It supports [Customers](apis/accounting/reference/customers), [Suppliers](apis/accounting/reference/suppliers), [Products](apis/accounting/reference/invoice-items), [Invoices](apis/accounting/reference/invoices), [Bills](apis/accounting/reference/bills), [Credit Notes](apis/accounting/reference/credit-notes), [Payments](apis/accounting/reference/payments), [Quotes](apis/accounting/reference/quotes), [Sales Orders](apis/accounting/reference/sales-orders), [Purchase Orders](apis/accounting/reference/purchase-orders), [Bank Accounts](apis/accounting/reference/bank-accounts), [Departments](apis/accounting/reference/departments) and [Employees](apis/accounting/reference/employees) (read and write), [Expense Categories](apis/accounting/reference/expense-categories) (create, read and delete), [Tracking Categories](apis/accounting/reference/tracking-categories) and [Journal Entries](apis/accounting/reference/journal-entries) (create and read), [Ledger Accounts](apis/accounting/reference/ledger-accounts) and [Tax Rates](apis/accounting/reference/tax-rates) (read), and [Attachments](apis/accounting/reference/attachments) on invoices, bills, credit notes and quotes (list, get, upload and download). Bank accounts return the bank name, and the currency and balance of the linked G/L account. SAP Business One cannot delete quotes or sales orders, so a delete cancels them. Uploads need the company's attachments folder to be set up in SAP Business One, a file name can be used only once per company, and attachments cannot be deleted. Webhooks are not supported. A connection logs in to the customer's Service Layer with an SAP Business One user name and password, so the Service Layer must be reachable over HTTPS with a CA-signed certificate.
+- Added new [SAP Business One](connectors/sap-business-one) Accounting API connector (beta), through the SAP Business One Service Layer. It supports [Customers](apis/accounting/reference/customers), [Suppliers](apis/accounting/reference/suppliers), [Products](apis/accounting/reference/invoice-items), [Invoices](apis/accounting/reference/invoices), [Bills](apis/accounting/reference/bills), [Credit Notes](apis/accounting/reference/credit-notes), [Payments](apis/accounting/reference/payments), [Quotes](apis/accounting/reference/quotes), [Sales Orders](apis/accounting/reference/sales-orders), [Purchase Orders](apis/accounting/reference/purchase-orders), [Bank Accounts](apis/accounting/reference/bank-accounts), [Departments](apis/accounting/reference/departments) and [Employees](apis/accounting/reference/employees) (read and write), [Expense Categories](apis/accounting/reference/expense-categories) (create, read and delete), [Tracking Categories](apis/accounting/reference/tracking-categories) and [Journal Entries](apis/accounting/reference/journal-entries) (create and read), [Ledger Accounts](apis/accounting/reference/ledger-accounts) and [Tax Rates](apis/accounting/reference/tax-rates) (read), and [Attachments](apis/accounting/reference/attachments) on invoices, bills, credit notes and quotes (list, get, upload and download). Bank accounts return the bank name, and the currency and balance of the linked G/L account. SAP Business One cannot delete quotes or sales orders, so a delete cancels them. Uploads need the company's attachments folder to be set up in SAP Business One, a file name can be used only once per company, and attachments cannot be deleted. Webhooks are not supported. A connection logs in to the customer's Service Layer with an SAP Business One user name and password, so the Service Layer must be reachable over HTTPS with a CA-signed certificate.
 
 ## v10.79.0 - (2026-11-09)
 
@@ -622,7 +622,7 @@ Users should note the following breaking change that may affect existing integra
 
 ### Accounting API
 
-- Added [Fiken](connectors/fiken) as an Accounting API connector (beta), for Norwegian small businesses on Fiken. It supports [Customers](apis/accounting/reference/customers), [Suppliers](apis/accounting/reference/suppliers), [Products](apis/accounting/reference/invoice-items) and [Projects](apis/accounting/reference/projects) / [Tracking Categories](apis/accounting/reference/tracking-categories) (read and write), [Invoices](apis/accounting/reference/invoices) (create, read, and update of the due date), [Credit Notes](apis/accounting/reference/credit-notes), [Quotes](apis/accounting/reference/quotes), [Sales Orders](apis/accounting/reference/sales-orders), [Journal Entries](apis/accounting/reference/journal-entries) and [Bank Accounts](apis/accounting/reference/bank-accounts) (create and read), [Bills](apis/accounting/reference/bills), [Payments](apis/accounting/reference/payments), [Bill Payments](apis/accounting/reference/bill-payments) and [Sales Receipts](apis/accounting/reference/sales-receipts) (create, read and delete), [Attachments](apis/accounting/reference/attachments) on invoices, bills and journal entries, and [Ledger Accounts](apis/accounting/reference/ledger-accounts) with current balances, [Tax Rates](apis/accounting/reference/tax-rates), [Payment Methods](apis/accounting/reference/payment-methods), [General Ledger Transactions](apis/accounting/reference/general-ledger-transactions), [Companies](apis/accounting/reference/companies), [Company Info](apis/accounting/reference/company-info) and [Trial Balance](apis/accounting/reference/trial-balance) (read). Fiken has no webhook API, so `created` and `updated` events for customers, suppliers, invoices, credit notes, products and bills are delivered by polling. A connection is authorized with OAuth, and the customer picks the Fiken company to connect.
+- Added new [Fiken](connectors/fiken) Accounting API connector (beta), for Norwegian small businesses on Fiken. It supports [Customers](apis/accounting/reference/customers), [Suppliers](apis/accounting/reference/suppliers), [Products](apis/accounting/reference/invoice-items) and [Projects](apis/accounting/reference/projects) / [Tracking Categories](apis/accounting/reference/tracking-categories) (read and write), [Invoices](apis/accounting/reference/invoices) (create, read, and update of the due date), [Credit Notes](apis/accounting/reference/credit-notes), [Quotes](apis/accounting/reference/quotes), [Sales Orders](apis/accounting/reference/sales-orders), [Journal Entries](apis/accounting/reference/journal-entries) and [Bank Accounts](apis/accounting/reference/bank-accounts) (create and read), [Bills](apis/accounting/reference/bills), [Payments](apis/accounting/reference/payments), [Bill Payments](apis/accounting/reference/bill-payments) and [Sales Receipts](apis/accounting/reference/sales-receipts) (create, read and delete), [Attachments](apis/accounting/reference/attachments) on invoices, bills and journal entries, and [Ledger Accounts](apis/accounting/reference/ledger-accounts) with current balances, [Tax Rates](apis/accounting/reference/tax-rates), [Payment Methods](apis/accounting/reference/payment-methods), [General Ledger Transactions](apis/accounting/reference/general-ledger-transactions), [Companies](apis/accounting/reference/companies), [Company Info](apis/accounting/reference/company-info) and [Trial Balance](apis/accounting/reference/trial-balance) (read). Fiken has no webhook API, so `created` and `updated` events for customers, suppliers, invoices, credit notes, products and bills are delivered by polling. A connection is authorized with OAuth, and the customer picks the Fiken company to connect.
 
 ## v10.68.1 - (2026-10-13)
 
@@ -636,7 +636,7 @@ Users should note the following breaking change that may affect existing integra
 
 ### Accounting API
 
-- Added [e-conomic](connectors/e-conomic) as an Accounting API connector (beta), for Danish businesses on e-conomic. It supports [Customers](apis/accounting/reference/customers), [Suppliers](apis/accounting/reference/suppliers), [Products](apis/accounting/reference/invoice-items), [Quotes](apis/accounting/reference/quotes) and [Sales Orders](apis/accounting/reference/sales-orders) (read and write), [Invoices](apis/accounting/reference/invoices) and [Credit Notes](apis/accounting/reference/credit-notes) (booked records to read; drafts to create, update and delete), [Journal Entries](apis/accounting/reference/journal-entries), [Bills](apis/accounting/reference/bills) and [Bill Payments](apis/accounting/reference/bill-payments) (create and read), and [Ledger Accounts](apis/accounting/reference/ledger-accounts), [Tax Rates](apis/accounting/reference/tax-rates), [Journals](apis/accounting/reference/journals), [Payment Methods](apis/accounting/reference/payment-methods), [Departments](apis/accounting/reference/departments), [Fiscal Periods](apis/accounting/reference/fiscal-periods), [Trial Balance](apis/accounting/reference/trial-balance) and [Company Info](apis/accounting/reference/company-info) (read). Webhooks are delivered natively for customers, suppliers, products, invoices, quotes, ledger accounts and tax rates; credit notes arrive as invoice events. A connection takes the Agreement Grant Token the customer receives when they approve your e-conomic app.
+- Added new [e-conomic](connectors/e-conomic) Accounting API connector (beta), for Danish businesses on e-conomic. It supports [Customers](apis/accounting/reference/customers), [Suppliers](apis/accounting/reference/suppliers), [Products](apis/accounting/reference/invoice-items), [Quotes](apis/accounting/reference/quotes) and [Sales Orders](apis/accounting/reference/sales-orders) (read and write), [Invoices](apis/accounting/reference/invoices) and [Credit Notes](apis/accounting/reference/credit-notes) (booked records to read; drafts to create, update and delete), [Journal Entries](apis/accounting/reference/journal-entries), [Bills](apis/accounting/reference/bills) and [Bill Payments](apis/accounting/reference/bill-payments) (create and read), and [Ledger Accounts](apis/accounting/reference/ledger-accounts), [Tax Rates](apis/accounting/reference/tax-rates), [Journals](apis/accounting/reference/journals), [Payment Methods](apis/accounting/reference/payment-methods), [Departments](apis/accounting/reference/departments), [Fiscal Periods](apis/accounting/reference/fiscal-periods), [Trial Balance](apis/accounting/reference/trial-balance) and [Company Info](apis/accounting/reference/company-info) (read). Webhooks are delivered natively for customers, suppliers, products, invoices, quotes, ledger accounts and tax rates; credit notes arrive as invoice events. A connection takes the Agreement Grant Token the customer receives when they approve your e-conomic app.
 
 ## v10.67.2 - (2026-10-13)
 
@@ -696,7 +696,7 @@ Users should note the following breaking change that may affect existing integra
 
 ### Accounting API
 
-- Added the [Minox](connectors/minox) connector. Supported: [Invoices](apis/accounting/reference/invoices), [Bills](apis/accounting/reference/bills), [Credit Notes](apis/accounting/reference/credit-notes) and [Bill Credit Notes](apis/accounting/reference/bill-credit-notes) (list, get, create, delete), [Journal Entries](apis/accounting/reference/journal-entries) (list, get, create, delete), [Ledger Accounts](apis/accounting/reference/ledger-accounts) and [Invoice Items](apis/accounting/reference/invoice-items) (list, get, create, update, delete), [Journals](apis/accounting/reference/journals) and [Tracking Categories](apis/accounting/reference/tracking-categories) (list, get, create, update), [Customers](apis/accounting/reference/customers) and [Suppliers](apis/accounting/reference/suppliers) (list, get, create, update), [Tax Rates](apis/accounting/reference/tax-rates) and [Categories](apis/accounting/reference/categories) (read), [Balance Sheet](apis/accounting/reference/balance-sheet), [Profit and Loss](apis/accounting/reference/profit-and-loss), [Aged Debtors](apis/accounting/reference/aged-debtors), [Aged Creditors](apis/accounting/reference/aged-creditors), and [Attachments](apis/accounting/reference/attachments) on journal entries, invoices, bills and both credit-note types.
+- Added new [Minox](connectors/minox) connector. Supported: [Invoices](apis/accounting/reference/invoices), [Bills](apis/accounting/reference/bills), [Credit Notes](apis/accounting/reference/credit-notes) and [Bill Credit Notes](apis/accounting/reference/bill-credit-notes) (list, get, create, delete), [Journal Entries](apis/accounting/reference/journal-entries) (list, get, create, delete), [Ledger Accounts](apis/accounting/reference/ledger-accounts) and [Invoice Items](apis/accounting/reference/invoice-items) (list, get, create, update, delete), [Journals](apis/accounting/reference/journals) and [Tracking Categories](apis/accounting/reference/tracking-categories) (list, get, create, update), [Customers](apis/accounting/reference/customers) and [Suppliers](apis/accounting/reference/suppliers) (list, get, create, update), [Tax Rates](apis/accounting/reference/tax-rates) and [Categories](apis/accounting/reference/categories) (read), [Balance Sheet](apis/accounting/reference/balance-sheet), [Profit and Loss](apis/accounting/reference/profit-and-loss), [Aged Debtors](apis/accounting/reference/aged-debtors), [Aged Creditors](apis/accounting/reference/aged-creditors), and [Attachments](apis/accounting/reference/attachments) on journal entries, invoices, bills and both credit-note types.
 
 - [Minox](connectors/minox) books invoices, bills and credit notes on the administration's sales or purchase journal, so they are posted on create (no drafts), cannot be updated (delete and create again), and take no discounts. Their `status` and `balance` follow Minox's open items. When an administration has more than one sales or purchase journal, choose the one to book on in the connection settings.
 
@@ -746,7 +746,7 @@ Users should note the following breaking change that may affect existing integra
 
 ### Accounting API
 
-- Added [Plaid Core Exchange](connectors/plaid-exchange) to the Accounting API (early access) for [Bank Feed Accounts](apis/accounting/reference/bank-feed-accounts) and [Bank Feed Statements](apis/accounting/reference/bank-feed-statements). It works like [Intuit Bank Feeds](connectors/intuit-bank-feeds): accounts and statements you create are stored on the Apideck side for Plaid to read, rather than pushed into a ledger. Plaid requires account holder contact data, so every account must carry at least one entry in each of `account_holders`, `emails`, `addresses` and `phone_numbers`, or it is rejected with one `contact_required` violation per missing list. Client authentication between Plaid and Apideck is still pending, so ingested data is stored but not yet served to Plaid.
+- Added new [Plaid Core Exchange](connectors/plaid-exchange) connector to the Accounting API (early access) for [Bank Feed Accounts](apis/accounting/reference/bank-feed-accounts) and [Bank Feed Statements](apis/accounting/reference/bank-feed-statements). It works like [Intuit Bank Feeds](connectors/intuit-bank-feeds): accounts and statements you create are stored on the Apideck side for Plaid to read, rather than pushed into a ledger. Plaid requires account holder contact data, so every account must carry at least one entry in each of `account_holders`, `emails`, `addresses` and `phone_numbers`, or it is rejected with one `contact_required` violation per missing list. Client authentication between Plaid and Apideck is still pending, so ingested data is stored but not yet served to Plaid.
 
 - Added optional `account_holders`, `emails`, `addresses` and `phone_numbers` to [Bank Feed Accounts](apis/accounting/reference/bank-feed-accounts). `account_holders` items carry `type` (`consumer` or `business`), `relationship`, `first_name`, `middle_name`, `last_name`, `suffix` and `business_name`; the other three lists use the same item shapes as on customers and suppliers. [Intuit Bank Feeds](connectors/intuit-bank-feeds) and Plaid Core Exchange forward up to 10 items per list and only the fields the bank-feed provider stores: an address keeps `type`, `line1` to `line3`, `city`, `state`, `postal_code` and `country`, and an item's `id` is not forwarded.
 
@@ -768,7 +768,7 @@ Users should note the following breaking change that may affect existing integra
 
 ### Accounting API
 
-- Added [Oracle Fusion Cloud](connectors/oracle-fusion) to the Accounting API (beta), covering [Journal Entries](apis/accounting/reference/journal-entries), [Invoices](apis/accounting/reference/invoices), [Invoice Items](apis/accounting/reference/invoice-items), [Ledger Accounts](apis/accounting/reference/ledger-accounts), [Tracking Categories](apis/accounting/reference/tracking-categories), [Subsidiaries](apis/accounting/reference/subsidiaries) and [Company Info](apis/accounting/reference/company-info). Journal entry and ledger account reads are scoped to the ledger configured on the connection: only records belonging to that ledger's chart of accounts are returned, and a record outside it is answered exactly as one that does not exist. The other resources are not ledger-scoped — subsidiaries are tenant-wide, invoices and invoice items follow the integration user's own Oracle data-access grant, and tracking categories are scoped by the tracking segment value set named on the connection. Journal entries support list, get, create and delete; ledger accounts, tracking categories, subsidiaries and invoice items are read-only, and invoices support list, get and create.
+- Added new [Oracle Fusion Cloud](connectors/oracle-fusion) connector to the Accounting API (beta), covering [Journal Entries](apis/accounting/reference/journal-entries), [Invoices](apis/accounting/reference/invoices), [Invoice Items](apis/accounting/reference/invoice-items), [Ledger Accounts](apis/accounting/reference/ledger-accounts), [Tracking Categories](apis/accounting/reference/tracking-categories), [Subsidiaries](apis/accounting/reference/subsidiaries) and [Company Info](apis/accounting/reference/company-info). Journal entry and ledger account reads are scoped to the ledger configured on the connection: only records belonging to that ledger's chart of accounts are returned, and a record outside it is answered exactly as one that does not exist. The other resources are not ledger-scoped — subsidiaries are tenant-wide, invoices and invoice items follow the integration user's own Oracle data-access grant, and tracking categories are scoped by the tracking segment value set named on the connection. Journal entries support list, get, create and delete; ledger accounts, tracking categories, subsidiaries and invoice items are read-only, and invoices support list, get and create.
 
   **Creating a journal entry is asynchronous, and this shapes how the response works.** Oracle imports journals through a background job, so the create returns before the journal exists and its `id` is a receipt of the form `ess-group:<id>` rather than a journal id. Use that receipt exactly as returned: reading it answers `404` while the import is still running — retry after a short wait, seconds to minutes depending on the batch and Oracle's job queue — and resolves to the journal itself once it exists, for as long as it exists. Deleting by the receipt works the same way and reports the id of the journal it removed. Journals are always imported unposted; a caller-supplied `status` is ignored, and posting is a separate step in Oracle that this connector does not perform. Updating a journal entry is not supported: Oracle exposes no route to edit journal content.
 
@@ -988,6 +988,7 @@ Users should note the following breaking change that may affect existing integra
 ### Accounting API
 
 - Added [Bill Credit Notes](apis/accounting/reference/bill-credit-notes) support for [SAP S/4HANA Cloud](connectors/sap-s4hana-cloud), backed by supplier credit memos (Supplier Invoices flagged as credit memos) — with list, get, create and delete (delete posts a reversal, since posted documents are immutable; update is unsupported for the same reason). Supplier credit memos are now returned under this resource and are no longer mixed into the [Bills](apis/accounting/reference/bills) list.
+- Added new [sevDesk](connectors/sevdesk) connector (beta) with support for [Customers](apis/accounting/reference/customers), [Suppliers](apis/accounting/reference/suppliers), [Invoices](apis/accounting/reference/invoices), [Credit Notes](apis/accounting/reference/credit-notes), [Bills](apis/accounting/reference/bills) and [Attachments](apis/accounting/reference/attachments)
 
 ## v10.55.2 - (2026-09-15)
 
@@ -1333,6 +1334,10 @@ Beta users should note the following breaking change that may affect existing in
 
 - Added filters to [Logs](apis/vault/reference/logs): filter by `path` (with `path_match_mode` of `CONTAINS` (default), `STARTS_WITH`, `ENDS_WITH`, or `EXACT`), by `http_method` / `http_methods`, and by a `start_date` / `end_date` time range. For example, `filter[path]=/crm/contacts&filter[path_match_mode]=ENDS_WITH` returns only the list endpoint and excludes per-record detail paths.
 
+### Accounting API
+
+- Added new [Alegra](connectors/alegra) connector (beta) with support for [Customers](apis/accounting/reference/customers), [Suppliers](apis/accounting/reference/suppliers), [Invoices](apis/accounting/reference/invoices), [Bills](apis/accounting/reference/bills), [Credit Notes](apis/accounting/reference/credit-notes), [Payments](apis/accounting/reference/payments), [Bill Payments](apis/accounting/reference/bill-payments), [Journal Entries](apis/accounting/reference/journal-entries), [Quotes](apis/accounting/reference/quotes), [Purchase Orders](apis/accounting/reference/purchase-orders), [Invoice Items](apis/accounting/reference/invoice-items), [Ledger Accounts](apis/accounting/reference/ledger-accounts), [Bank Accounts](apis/accounting/reference/bank-accounts), [Tax Rates](apis/accounting/reference/tax-rates), [Departments](apis/accounting/reference/departments) and [Company Info](apis/accounting/reference/company-info), plus native webhooks
+
 ## v10.24.37 - (2026-05-28)
 
 ### Accounting API
@@ -1396,7 +1401,7 @@ Beta users should note the following breaking change that may affect existing in
 
 ### Accounting API
 
-- Added [NetSuite](connectors/netsuite) Accounting API support for [Bank Feed Accounts](apis/accounting/reference#tag/Bank-Feed-Accounts) and [Bank Feed Statements](apis/accounting/reference#tag/Bank-Feed-Statements) resources via a RESTlet bundle
+- Added [Bank Feed Accounts](apis/accounting/reference#tag/Bank-Feed-Accounts) and [Bank Feed Statements](apis/accounting/reference#tag/Bank-Feed-Statements) to [NetSuite](connectors/netsuite) in the Accounting API, via a RESTlet bundle
 
 ## v10.24.27 - (2026-04-23)
 
@@ -1946,7 +1951,7 @@ Beta users should note the following breaking change that may affect existing in
 
 ### CRM API
 
-- Added [Blackbaud](connectors/blackbaud) connector
+- Added new [Blackbaud](connectors/blackbaud) connector
 
 ## v10.20.12 - (2025-08-25)
 
@@ -2100,6 +2105,10 @@ Beta users should note the following breaking change that may affect existing in
 
 - Added `country` field to bank_account and `terms` field to [Suppliers](apis/accounting/reference/suppliers) schema
 
+### HRIS API
+
+- Added new [Fourth](connectors/fourth) connector (beta) with support for [Employees](apis/hris/reference/employees)
+
 ## v10.18.0 - (2025-06-17)
 
 ### Accounting API
@@ -2124,7 +2133,7 @@ Beta users should note the following breaking change that may affect existing in
 
 ## v10.17.0 - (2025-05-26)
 
-- Added a new connector bol.com with orders API to [bol.com](connectors/bol-com)
+- Added new [bol.com](connectors/bol-com) connector with orders API
 
 ## v10.16.9 - (2025-05-26)
 
@@ -2201,7 +2210,7 @@ Beta users should note the following breaking change that may affect existing in
 
 ### CRM API
 
-- Added [Odoo](connectors/odoo) connector for the CRM API
+- Added new [Odoo](connectors/odoo) connector for the CRM API
 
 ## v10.15.0 - (2025-04-10)
 
@@ -2213,7 +2222,7 @@ Beta users should note the following breaking change that may affect existing in
 
 ### Accounting API
 
-- Added [myob-acumatica](connectors/myob-acumatica) connector for the Accounting API
+- Added new [MYOB Acumatica](connectors/myob-acumatica) connector for the Accounting API
 
 ## v10.14.0 - (2025-03-28)
 
@@ -2226,7 +2235,7 @@ Beta users should note the following breaking change that may affect existing in
 
 ### HRIS API
 
-- Added [Acerta](connectors/acerta) connector for the HRIS API
+- Added new [Acerta](connectors/acerta) connector for the HRIS API
 
 ## v10.13.0 - (2025-03-17)
 
@@ -2257,7 +2266,7 @@ Beta users should note the following breaking change that may affect existing in
 
 ### ATS API
 
-- Added Bullhorn [connectors/bullhorn-ats] connector for the ATS API
+- Added new [Bullhorn](connectors/bullhorn-ats) connector for the ATS API
 
 ## v10.11.5 - (2025-02-17)
 
@@ -2275,7 +2284,7 @@ Beta users should note the following breaking change that may affect existing in
 
 ### Ecommerce API
 
-- Added [Etsy](connectors/etsy) connector
+- Added new [Etsy](connectors/etsy) connector
 
 ## v10.11.2 - (2025-01-30)
 
@@ -2295,6 +2304,10 @@ Beta users should note the following breaking change that may affect existing in
 
 - Added new webhook events for [Ecommerce](apis/ecommerce/reference/webhook-events)
 - Added native webhook support for [Shopify](connectors/shopify) which api_managed (both delete and creation).
+
+### CRM API
+
+- Added new [Planhat](connectors/planhat) connector (beta) with support for [Companies](apis/crm/reference/companies), [Contacts](apis/crm/reference/contacts), [Opportunities](apis/crm/reference/opportunities), [Notes](apis/crm/reference/notes), [Users](apis/crm/reference/users) and [Activities](apis/crm/reference/activities)
 
 ## v10.10.1 - (2025-01-23)
 

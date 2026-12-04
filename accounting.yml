@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  version: 10.102.1
+  version: 10.103.0
   title: Accounting API
   description: "Welcome to the Accounting API.\n\nYou can use this API to access all Accounting API endpoints.\n\n## Base URL\n\nThe base URL for all API requests is `https://unify.apideck.com`\n\n## Headers\n\nCustom headers that are expected as part of the request. Note that [RFC7230](https://tools.ietf.org/html/rfc7230) states header names are case insensitive.\n\n| Name                  | Type    | Required | Description                                                                                                                                                    |\n| --------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| x-apideck-consumer-id | String  | Yes      | The id of the customer stored inside Apideck Vault. This can be a user id, account id, device id or whatever entity that can have integration within your app. |\n| x-apideck-service-id  | String  | No       | Describe the service you want to call (e.g., pipedrive). Only needed when a customer has activated multiple integrations for the same Unified API.             |\n| x-apideck-app-id      | String  | Yes      | The application id of your Unify application. Available at https://app.apideck.com/unify/api-keys.                                                             |\n| Authorization         | String  | Yes      | Bearer <token> KEY                                                                                                                                                 |\n\n## Authorization\n\nYou can interact with the API through the authorization methods below.\n\n<!-- ReDoc-Inject: <security-definitions> -->\n\n## Pagination\n\nAll API resources have support for bulk retrieval via list APIs.  Apideck uses cursor-based pagination via the optional `cursor` and `limit` parameters.\n\nTo fetch the first page of results, call the list API without a `cursor` parameter. Afterwards you can fetch subsequent pages by providing a cursor parameter. You will find the next cursor in the response body in `meta.cursors.next`. If `meta.cursors.next` is `null` you're at the end of the list.\n\nIn the REST API you can also use the `links` from the response for added convenience. Simply call the URL in `links.next` to get the next page of results.\n\n### Query Parameters\n\n| Name   | Type   | Required | Description                                                                                                        |\n| ------ | ------ | -------- | ------------------------------------------------------------------------------------------------------------------ |\n| cursor | String | No       | Cursor to start from. You can find cursors for next & previous pages in the meta.cursors property of the response. |\n| limit  | Number | No       | Number of results to return. Minimum 1, Maximum 200, Default 20                                                    |\n\n### Response Body\n\n| Name                  | Type   | Description                                                        |\n| --------------------- | ------ | ------------------------------------------------------------------ |\n| meta.cursors.previous | String | Cursor to navigate to the previous page of results through the API |\n| meta.cursors.current  | String | Cursor to navigate to the current page of results through the API  |\n| meta.cursors.next     | String | Cursor to navigate to the next page of results through the API     |\n| meta.items_on_page    | Number | Number of items returned in the data property of the response      |\n| links.previous        | String | Link to navigate to the previous page of results through the API   |\n| links.current         | String | Link to navigate to the current page of results through the API    |\n| links.next            | String | Link to navigate to the next page of results through the API       |\n\n⚠️ `meta.cursors.previous`/`links.previous` is not available for all connectors.\n\n## SDKs and API Clients\n\nWe currently offer a [Node.js](https://developers.apideck.com/sdks/node), [PHP](https://developers.apideck.com/sdks/php), [Python](https://developers.apideck.com/sdks/python) and [.NET](https://developers.apideck.com/sdks/dot-net) SDK.\nNeed another SDK? [Request the SDK of your choice](https://requests.apideck.io/request).\n\n## Debugging\n\nBecause of the nature of the abstraction we do in Apideck Unify we still provide the option to the receive raw requests and responses being handled underlying. By including the raw flag `?raw=true` in your requests you can still receive the full request. Please note that this increases the response size and can introduce extra latency.\n\n## Errors\n\nThe API returns standard HTTP response codes to indicate success or failure of the API requests. For errors, we also return a customized error message inside the JSON response. You can see the returned HTTP status codes below.\n\n| Code | Title                | Description                                                                                                                                                                                              |\n| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| 200  | OK                   | The request message has been successfully processed, and it has produced a response. The response message varies, depending on the request method and the requested data.                                |\n| 201  | Created              | The request has been fulfilled and has resulted in one or more new resources being created.                                                                                                              |\n| 204  | No Content           | The server has successfully fulfilled the request and that there is no additional content to send in the response payload body.                                                                          |\n| 400  | Bad Request          | The receiving server cannot understand the request because of malformed syntax. Do not repeat the request without first modifying it; check the request for errors, fix them and then retry the request. |\n| 401  | Unauthorized         | The request has not been applied because it lacks valid authentication credentials for the target resource.                                                                                              |\n| 402  | Payment Required     | Subscription data is incomplete or out of date. You'll need to provide payment details to continue.                                                                                                      |\n| 403  | Forbidden            | You do not have the appropriate user rights to access the request. Do not repeat the request.                                                                                                            |\n| 404  | Not Found            | The origin server did not find a current representation for the target resource or is not willing to disclose that one exists.                                                                           |\n| 405  | Method Not Allowed   | The connector does not support this operation, so no request was sent to it. Do not retry. The `Allow` header lists the methods the connector does support on the same URL.                              |\n| 409  | Conflict             | The request could not be completed due to a conflict with the current state of the target resource.                                                                                                      |\n| 422  | Unprocessable Entity | The server understands the content type of the request entity, and the syntax of the request entity is correct but was unable to process the contained instructions.                                     |\n| 429  | Too Many Requests    | You sent too many requests in a given amount of time (\"rate limit\"). Try again later                                                                                                                     |\n| 5xx  | Server Errors        | Something went wrong with the Unify API. These errors are logged on our side. You can contact our team to resolve the issue.                                                                             |\n\n### Handling errors\n\nThe Unify API and SDKs can produce errors for many reasons, such as a failed requests due to misconfigured integrations, invalid parameters, authentication errors, and network unavailability.\n\n### Error Types\n\n#### RequestValidationError\n\nRequest is not valid for the current endpoint. The response body will include details on the validation error. Check the spelling and types of your attributes, and ensure you are not passing data that is outside of the specification.\n\n#### UnsupportedFiltersError\n\nFilters in the request are valid, but not supported by the connector. Remove the unsupported filter(s) to get a successful response.\n\n#### UnsupportedSortFieldError\n\nSort field (`sort[by]`) in the request is valid, but not supported by the connector. Replace or remove the sort field to get a successful response.\n\n#### InvalidCursorError\n\nPagination cursor in the request is not valid for the current connector. Make sure to use a cursor returned from the API, for the same connector.\n\n#### ConnectorExecutionError\n\nA Unified API request made via one of our downstream connectors returned an unexpected error. The `status_code` returned is proxied through to error response along with their original response via the error detail. An operation the connector does not support returns `ConnectorOperationUnsupportedError` instead.\n\n#### UnauthorizedError\n\nWe were unable to authorize the request as made. This can happen for a number of reasons, from missing header params to passing an incorrect authorization token. Verify your Api Key is being set correctly in the authorization header. ie: `Authorization: 'Bearer <API KEY>'`\n\n#### ConnectorCredentialsError\n\nA request using a given connector has not been authorized. Ensure the connector you are trying to use has been configured correctly and been authorized for use.\n\n#### ConnectorDisabledError\n\nA request has been made to a connector that has since been disabled. This may be temporary - You can contact our team to resolve the issue.\n\n#### ConnectorRateLimitError\n\nYou sent too many request to a connector. These rate limits vary from connector to connector. You will need to try again later.\n\n#### RequestLimitError\n\nYou have reached the number of requests included in your Free Tier Subscription. You will not be able to make further requests until you upgrade your subscription. Please reach out to sales@apideck.com to continue making requests.\n\n#### EntityNotFoundError\n\nYou've made a request for a resource or route that does not exist. Verify your path parameters or any identifiers used to fetch this resource.\n\n#### OAuthCredentialsNotFoundError\n\nWhen adding a connector integration that implements OAuth, both a `client_id` and `client_secret` must be provided before any authorizations can be performed. Verify the integration has been configured properly before continuing.\n\n#### IntegrationNotFoundError\n\nThe requested connector integration could not be found associated to your `application_id`. Verify your `application_id` is correct, and that this connector has been added and configured for your application.\n\n#### ConnectionNotFoundError\n\nA valid connection could not be found associated to your `application_id`. Something _may_ have interrupted the authorization flow. You may need to start the connector authorization process again.\n\n#### ConnectionSettingsError\n\nThe connector has required settings that were not supplied. Verify `connection.settings` contains all required settings for the connector to be callable.\n\n#### ConnectorNotFoundError\n\nA request was made for an unknown connector. Verify your `service_id` is spelled correctly, and that this connector is enabled for your provided `unified_api`.\n\n#### OAuthRedirectUriError\n\nA request was made either in a connector authorization flow, or attempting to revoke connector access without a valid `redirect_uri`. This is the url the user should be returned to on completion of process.\n\n#### OAuthInvalidStateError\n\nThe state param is required and is used to ensure the outgoing authorization state has not been altered before the user is redirected back. It also contains required params needed to identify the connector being used. If this has been altered, the authorization will not succeed.\n\n#### OAuthCodeExchangeError\n\nWhen attempting to exchange the authorization code for an `access_token` during an OAuth flow, an error occurred. This may be temporary. You can reattempt authorization or contact our team to resolve the issue.\n\n#### OAuthConnectorError\n\nIt seems something went wrong on the connector side. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### MappingError\n\nThere was an error attempting to retrieve the mapping for a given attribute. We've been notified and are working to fix this issue.\n\n#### ConnectorMappingNotFoundError\n\nIt seems the implementation for this connector is incomplete. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorResponseMappingNotFoundError\n\nWe were unable to retrieve the response mapping for this connector. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorOperationMappingNotFoundError\n\nConnector mapping has not been implemented for the requested operation. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorWorkflowMappingError\n\nThe composite api calls required for this operation have not been mapped entirely. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorOperationUnsupportedError\n\nYou're attempting a call that is not supported by the connector. It's likely this operation is supported by another connector, but we're unable to implement for this one. No request is sent to the connector, so retrying will not help.\n\nReturned with status `405 Method Not Allowed`. The `Allow` header lists the methods the connector does support on the same URL, and is empty when no other method is known to be served.\n\n#### PaginationNotSupportedError\n\nPagination is not yet supported for this connector, try removing limit and/or cursor from the query. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n## API Design\n\n### API Styles and data formats\n\n#### REST API\n\nThe API is organized around [REST](https://restfulapi.net/), providing simple and predictable URIs to access and modify objects. Requests support standard HTTP methods like GET, PUT, POST, and DELETE and standard status codes. JSON is returned by all API responses, including errors. In all API requests, you must set the content-type HTTP header to application/json. All API requests must be made over HTTPS. Calls made over HTTP will fail.\n\n##### Available HTTP methods\n\nThe Apideck API uses HTTP verbs to understand if you want to read (GET), delete (DELETE) or create (POST) an object. When your web application cannot do a POST or DELETE, we provide the ability to set the method through the query parameter \\_method.\n\n```\nPOST /messages\nGET /messages\nGET /messages/{messageId}\nPATCH /messages/{messageId}\nDELETE /messages/{messageId}\n```\n\nResponse bodies are always UTF-8 encoded JSON objects, unless explicitly documented otherwise. For some endpoints and use cases we divert from REST to provide a better developer experience.\n\n### Schema\n\nAll API requests and response bodies adhere to a common JSON format representing individual items, collections of items, links to related items and additional meta data.\n\n### Meta\n\nMeta data can be represented as a top level member named “meta”. Any information may be provided in the meta data. It’s most common use is to return the total number of records when requesting a collection of resources.\n\n### Request IDs\n\nApplication responses include the parent Apideck request identifier in the `x-apideck-request-id` response header, on both success and error responses. This value matches the parent request log ID in your Dashboard; it does not identify a child request to a downstream service. Include it when contacting support about a request. Errors generated by API Gateway before application code runs may omit this header.\n\n### Fixed field types\n\n#### Dates\n\nThe dates returned by the API are all represented in UTC (ISO8601 format).\n\nThis example\_`2019-11-14T00:55:31.820Z`\_is defined by the\_ISO 8601\_standard. The\_T\_in the middle separates the year-month-day portion from the hour-minute-second portion. The\_Z\_on the end means UTC, that is, an offset-from-UTC of zero hours-minutes-seconds. The\_Z\_is pronounced \"Zulu\" per military/aviation tradition.\n\nThe ISO 8601 standard is more modern. The formats are wisely designed to be easy to parse by machine as well as easy to read by humans across cultures.\n\n#### Currencies\n\nAll currency codes conform to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217).\n\n## Support\n\nIf you have problems or need help with your case, you can always reach out to our Support.\n\n## Static IP\n\nSome of the APIs you want to use can require a static IP. Apideck's static IP feature allows you to use Apideck with a fixed IP avoiding the need for you to set up your own infrastructure. This feature is currently available to all Apideck customers.\nTo use this feature, the API Vendor will need to whitelist the associated static IP addresses.\nThe provided static IP addresses are fixed to their specified region and shared by all customers who use this feature.\n\n- EU Central 1: **18.197.244.247**, **18.156.9.3**, **3.65.139.215**\n- Other: upcoming\n\n  More info about our data security can be found at [https://compliance.apideck.com/](https://compliance.apideck.com/)\n\n"
   contact:
@@ -27936,6 +27936,24 @@ paths:
             Every line needs a `ledger_account.id` (an expense account such as `6300`) and a `tax_rate.id` that is a Fiken purchase VAT code such as `HIGH`, `MEDIUM`, `LOW`, `NONE` or `HIGH_DIRECT`. `terms` is not stored, and a bill is always created as a posted bill, so `status` `draft` comes back as a submitted bill. A bill created with `status` `paid` needs the bank account it was paid from in `bank_account` (its `id` from `/accounting/bank-accounts`, or its 11-digit `account_number`).
 
             For a bill in NOK, send `unit_price` (or `total_amount`) as the net amount and `tax_amount` as the VAT amount. For another currency, send the net amount in that currency and leave `tax_amount` out.
+        - connector: sage-50-us
+          description: |
+            Sage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:
+            true` is refused with `400`.
+
+            Sage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.
+
+            Sage computes `sub_total` and `total` from the line amounts, and `total_tax` is not returned. The `sub_total`,
+            `total_tax` and `total` in the request are not stored.
+
+            Sage 50 US does not check the class of the account in `ledger_account`. It accepts any ledger account as the
+            accounts payable account. Send an account of the correct class.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       requestBody:
         required: true
         content:
@@ -28302,6 +28320,10 @@ paths:
             as a date, so `updated_at` is then midnight UTC of that day, from the moment that midnight has
             passed; a change on the same day as the supplier invoice's own last change keeps that later time.
             A payment does not change `updated_at`. `balance` is not returned.
+        - connector: sage-50-us
+          description: |
+            `tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in
+            Unify yet, so the tax rates and items that these ids point to cannot be read through Unify.
       responses:
         '200':
           $ref: '#/components/responses/GetBillResponse'
@@ -28449,6 +28471,24 @@ paths:
             fields (description, currency, supplier, due date, paid date). A request that includes
             line item changes returns `200` but the line items are unaffected; delete and recreate the
             bill if the amounts need to change.
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            Sage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,
+            because Sage would add the lines again. Update only the other fields, or delete the bill and create it again.
+            An empty `line_items: []` is accepted and ignored.
+
+            Sage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:
+            true` is refused with `400`.
+
+            When an update changes the supplier, Sage applies the payment terms of the new supplier. When an update
+            changes the date, Sage moves the due date by the same number of days.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -28709,6 +28749,11 @@ paths:
         - connector: fiken
           description: |
             Fiken does not remove bills. Deleting a bill posts a reversal of it, so the bill and its reversal stay in the books and are both visible in Fiken.
+        - connector: sage-50-us
+          description: |
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeleteBillResponse'
@@ -30109,6 +30154,24 @@ paths:
             again. Only a 21% `tax_rate.rate` is supported.
 
             The returned `id` is looked up by the invoice's `reference` and customer: send a unique `reference`.
+        - connector: sage-50-us
+          description: |
+            Sage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`
+            is refused with `400`. Send tax-exclusive prices.
+
+            Sage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.
+
+            Sage computes `sub_total`, `total_tax` and `total` from the line amounts. The `sub_total`, `total_tax` and
+            `total` in the request are not stored.
+
+            Sage 50 US does not check the class of the account in `ledger_account`. It accepts any ledger account as the
+            accounts receivable account. Send an account of the correct class.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       requestBody:
         required: true
         content:
@@ -30479,6 +30542,13 @@ paths:
             does not say which kind of transaction an invoice was created from, so it is checked with
             one extra request. When that request fails, `quotes` is omitted and `meta.warnings` has an
             entry with `operation: quotesAll`.
+        - connector: sage-50-us
+          description: |
+            A voided invoice reads `paid`, because Sage sets its balance to zero. The void entry that Sage adds, with the
+            same number and a `V` at the end, reads `void`.
+
+            `tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in
+            Unify yet, so the tax rates and items that these ids point to cannot be read through Unify.
       responses:
         '200':
           $ref: '#/components/responses/GetInvoiceResponse'
@@ -30656,6 +30726,24 @@ paths:
         - connector: visma-netvisor
           description: |
             Send the full invoice, including `status` and every line item: a body with only the changed fields is rejected with `400` and nothing is changed.
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            Sage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,
+            because Sage would add the lines again. Update only the other fields, or delete the invoice and create it
+            again. An empty `line_items: []` is accepted and ignored.
+
+            Sage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`
+            is refused with `400`. Send tax-exclusive prices.
+
+            When an update changes the customer, Sage applies the payment terms of the new customer. When an update
+            changes the date, Sage moves the due date by the same number of days.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -30905,6 +30993,14 @@ paths:
         - connector: freshbooks
           description: |
             Delete will set the invoice to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.
+        - connector: sage-50-us
+          description: |
+            Sage 50 US refuses to delete an invoice that has a payment applied. The request returns `400`. Delete the
+            payment first, then the invoice.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeleteInvoiceResponse'
@@ -31530,6 +31626,17 @@ paths:
         - connector: intuit-enterprise-suite
           description: |
             Send an `Idempotency-Key` to make retrying a create safe: it reaches Intuit Enterprise Suite as its `requestid`. Intuit Enterprise Suite keeps a `requestid` for at least 24 hours and can keep it longer, so after the 24-hour window a key reused for a different ledger account may get the original ledger account back, with the new body ignored. Use a new key for every ledger account. Your key can be 1-255 characters: Unify sends Intuit Enterprise Suite a 32-character `requestid` derived from it, so Intuit Enterprise Suite's 50-character `requestid` limit never applies.
+        - connector: sage-50-us
+          description: |
+            A ledger account needs a class: `sub_type` with one of the 18 Sage classifications (for example `Expense`,
+            `Income` or `Inventory`), or a `type` or `classification` that maps to one. A ledger account without a class
+            is refused with `400`. `name` is required; `description` is not stored.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       parameters:
         - $ref: '#/components/parameters/raw'
         - $ref: '#/components/parameters/consumerId'
@@ -31760,6 +31867,18 @@ paths:
         - connector: wave
           description: |
             Updates need `row_version` from a prior read of the account: Wave requires it (its `sequence`) and rejects an update without it with a `400` (`Field "sequence" of required type "Int!" was not provided`).
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            An update changes the Sage classification only from `sub_type`. `type` and `classification` are ignored on
+            update, because they cannot name all 18 Sage classifications. `name` changes the account name; `description`
+            is not stored.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -31872,6 +31991,16 @@ paths:
         - connector: intuit-enterprise-suite
           description: |
             This connector does not support deleting ledger accounts. Instead, it will update the ledger account to inactive.
+        - connector: sage-50-us
+          description: |
+            Sage 50 US refuses to delete a ledger account that has a non-zero balance in any accounting period. The
+            request returns `400` with the Sage message `Cannot delete the Account  because there is a non-zero balance in
+            some period(s).` To retire the account, update it with `status: "inactive"`. The balance history stays and
+            continues to appear in reports.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeleteLedgerAccountResponse'
@@ -33246,6 +33375,24 @@ paths:
         - connector: intuit-enterprise-suite
           description: |
             Send an `Idempotency-Key` to make retrying a create safe: it reaches Intuit Enterprise Suite as its `requestid`. Intuit Enterprise Suite keeps a `requestid` for at least 24 hours and can keep it longer, so after the 24-hour window a key reused for a different credit note may get the original credit note back, with the new body ignored. Use a new key for every credit note. Your key can be 1-255 characters: Unify sends Intuit Enterprise Suite a 32-character `requestid` derived from it, so Intuit Enterprise Suite's 50-character `requestid` limit never applies.
+        - connector: sage-50-us
+          description: |
+            Sage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`
+            is refused with `400`. Send tax-exclusive prices.
+
+            Sage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.
+
+            Sage computes `sub_total`, `total_tax` and `total_amount` from the line amounts. The `sub_total`, `total_tax`
+            and `total_amount` in the request are not stored.
+
+            Sage 50 US does not check the class of the account in `ledger_account`. It accepts any ledger account as the
+            accounts receivable account. Send an account of the correct class.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       requestBody:
         required: true
         content:
@@ -33481,6 +33628,10 @@ paths:
             including one that is partially applied — the vendor's status field only distinguishes
             finalized from paid/paidoff, with no distinct partially-paid state and no applied/
             remaining amount field. A fully paid credit note correctly reports `balance` as `0`.
+        - connector: sage-50-us
+          description: |
+            `tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in
+            Unify yet, so the tax rates and items that these ids point to cannot be read through Unify.
       responses:
         '200':
           $ref: '#/components/responses/GetCreditNoteResponse'
@@ -33596,6 +33747,21 @@ paths:
             this endpoint but not persisted — sending it has no effect and reading the credit note
             back afterward will not reflect it. `status` cannot be changed through this endpoint at
             all; transition a credit note's status from within sevDesk directly.
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            Sage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,
+            because Sage would add the lines again. Update only the other fields, or delete the credit note and create it
+            again. An empty `line_items: []` is accepted and ignored.
+
+            Sage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`
+            is refused with `400`. Send tax-exclusive prices.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -33825,6 +33991,11 @@ paths:
         - connector: freshbooks
           description: |
             Delete will set the credit note to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.
+        - connector: sage-50-us
+          description: |
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeleteCreditNoteResponse'
@@ -35692,6 +35863,22 @@ paths:
         - connector: visma-netvisor
           description: |
             `tax_number` is the customer's Finnish Business ID (Y-tunnus, for example `1234567-1`), not the VAT number (`FI12345678`), and reads back the same way. For a private-person customer Netvisor also accepts a Finnish personal identity code in this field. Netvisor stores no separate display name: `display_name` reads back as the company name.
+        - connector: sage-50-us
+          description: |
+            `terms` is stored only when Sage 50 US can read it as payment terms: `COD`, `Net 30`, or an early-payment
+            discount such as `2% 10, Net 30`. Sage stores it in its own wording, so the next read returns, for example,
+            `"Net 15 Days"` for `Net 15`. Any other text is ignored and the customer keeps the company's default terms
+            (for example `"2% 10, Net 30 Days"`).
+
+            Fields that are not sent on create get the company's defaults in Sage 50 US: the default sales account for
+            `account`, `"Check"` for `payment_method`, and the company's default terms. `null` has the same effect as a
+            field that is not sent. To clear these fields, edit the customer in Sage 50.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       requestBody:
         required: true
         content:
@@ -36029,6 +36216,16 @@ paths:
         - connector: fiken
           description: |
             Fiken replaces the whole contact on every update, so fields you leave out keep their current value, including the contact persons, language, discount, default payment terms and member number that the unified model does not expose. Send a field as `null` to clear it. An address sent with only some fields changes only those fields. The contact name is taken from `company_name`, then `display_name`, then the name parts, so send the one you want to change. Customers and suppliers are both Fiken contacts. A contact that is a supplier but not a customer returns `404` here. A country sent as an ISO 3166-1 alpha-2 code is saved under its Norwegian name, as Fiken's own screens save it. A customer saved without a country is stored with Norway.
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            `payment_method` is not stored on update. Fields that the update does not send keep their stored values.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -36205,6 +36402,16 @@ paths:
         - connector: e-conomic
           description: |
             e-conomic deletes a customer's draft invoices, credit notes, quotes and orders together with the customer. To keep them from being lost, a delete is refused with a `400` while the customer has any of these drafts. The error gives the number of draft invoices and credit notes together (e-conomic keeps both as draft invoices), and separate numbers of draft quotes and draft orders. Delete the drafts, or move them to another customer by updating their `customer.id`, then delete the customer again. To keep the customer's history instead, set `status` to `inactive`, which bars the customer in e-conomic.
+        - connector: sage-50-us
+          description: |
+            Sage 50 US refuses to delete a customer that a transaction uses (invoices, receipts, credit notes, payments).
+            The request returns `400` with the Sage message `The Sage.Peachtree.BusinessLogic.Customer is in use by
+            Transaction`. To retire the customer, update it with `status: "inactive"`. The record stays in Sage and
+            continues to back its transactions.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeleteCustomerResponse'
@@ -36933,6 +37140,25 @@ paths:
             `tax_number` is saved as the Australian ABN when it has 11 digits (spaces allowed), and as MYOB's Tax ID number otherwise. Reads return the ABN when the supplier has one, otherwise the Tax ID number.
             MYOB stores up to five addresses by position and keeps no address type: the `primary` address becomes the first, `secondary` the second, and any other address follows them. Addresses read back by position — the first as `primary`, the second as `secondary` and the rest as `other` — so a `billing` or `shipping` address sent with a `primary` one reads back as `secondary`. Only `line1`, `city`, `state`, `postal_code`, `country`, `phone_number`, `fax`, `email`, `website`, `contact_name` and `salutation` are stored; `line2` to `line4` and other address fields are ignored, and an address with none of the stored fields is rejected with a `400`. Address `id` values are ignored on create.
             `emails` and `websites` accept `primary` and `secondary`; `phone_numbers` also accepts `mobile` and `fax`, which are stored on the primary address. A `secondary` address, email, website or phone number needs something stored on the first address in the same request: a `primary` address, a `primary` email, website or phone number, or a `mobile` or `fax` number. Requests MYOB cannot represent, such as more than five addresses or two `primary` emails, are rejected with a `400`.
+        - connector: sage-50-us
+          description: |
+            `terms` is stored only when Sage 50 US can read it as payment terms: `COD`, `Net 30`, or an early-payment
+            discount such as `2% 10, Net 30`. Sage stores it in its own wording, so the next read returns, for example,
+            `"Net 15 Days"` for `Net 15`. Any other text is ignored and the supplier keeps the company's default terms
+            (for example `"2% 10, Net 30 Days"`).
+
+            Fields that are not sent on create get the company's defaults in Sage 50 US: the default expense account for
+            `account`, `"Check"` for `payment_method`, and the company's default terms. `null` has the same effect as a
+            field that is not sent. To clear these fields, edit the supplier in Sage 50.
+
+            A Sage 50 supplier contact keeps either `company_name` or a person's name. When a create sends `company_name`
+            and `first_name` or `last_name`, Sage keeps the person's name and `company_name` reads back empty.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       responses:
         '201':
           $ref: '#/components/responses/CreateSupplierResponse'
@@ -37323,6 +37549,18 @@ paths:
           description: |
             Only the fields you send change; everything else on the supplier, including details the unified model does not expose, is kept. To do this, each update first reads the supplier (two MYOB calls), so the application also needs read consent on suppliers; without it the update returns `403`. If the supplier cannot be read, nothing is sent: `404` when it does not exist, the error MYOB returned (for example `401` or `429`), or `503` for a temporary failure that can be retried. `row_version` is optional; a stale one returns `409`. `currency` is not updated, and a field cannot be cleared by sending it empty or `null`. Changing `tax_rate` changes the purchase tax code only; the freight tax code keeps its value. `tax_number` is written as on create: to the ABN when it has 11 digits, otherwise to the Tax ID number. Reads return the ABN first, so writing a Tax ID number removes a stored ABN.
             Each address has an `id` that is its position (`"1"` to `"5"`): send it to change that address. An `id` that does not exist on the supplier, is not written as the read returns it, or whose `type` names another position returns `400`. Without an `id`, a `primary` or `secondary` address changes the first or second address, and any other address is added after the existing ones, so retrying that request adds it again; an update that would leave more than five addresses returns `400`. Addresses cannot be removed. Address fields, contact and bank-account rules are the same as on create.
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            Contact fields that the update does not send keep their stored values. A Sage 50 supplier contact keeps either
+            `company_name` or a person's name: on a supplier with only a company name, an update that sends `first_name`
+            or `last_name` keeps the company name and does not store the person's name.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -37505,6 +37743,16 @@ paths:
         - connector: fiken
           description: |
             Customers and suppliers are both Fiken contacts. A contact that is a customer but not a supplier returns `404` here.
+        - connector: sage-50-us
+          description: |
+            Sage 50 US refuses to delete a supplier that a transaction uses (bills, bill payments, purchase orders,
+            expenses). The request returns `400` with the Sage message `The Sage.Peachtree.BusinessLogic.Vendor is in use
+            by Transaction`. To retire the supplier, update it with `status: "inactive"`. The record stays in Sage and
+            continues to back its transactions.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeleteSupplierResponse'
@@ -38247,6 +38495,28 @@ paths:
         - connector: visma-netvisor
           description: |
             Always send `payment_method`, spelled exactly like a payment method set up in the company's Netvisor. Any other value is rejected as an unknown payment method, and so is a payment sent without one.
+        - connector: sage-50-us
+          description: |
+            `reference` (or `number`) is required, because Sage needs a reference number.
+
+            An allocation that is larger than the balance of its invoice is refused with `400`: overpayment and unapplied
+            cash are not supported.
+
+            The balance comes from the synced copy of the company, which is refreshed every few minutes. A payment does
+            not change the stored balance before the next refresh. Until then, a second payment on the same invoice is
+            checked against the balance before the first payment. After a payment on the invoice is deleted or reduced, a
+            payment up to the new balance can be refused with `400`. Send it again after the next refresh.
+
+            Sage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.
+
+            Sage 50 US does not check the class of the account in `account`. It accepts any ledger account as the cash
+            account. Send an account of the correct class.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       responses:
         '201':
           $ref: '#/components/responses/CreatePaymentResponse'
@@ -38477,6 +38747,20 @@ paths:
             in the PATCH body. Omitting the field preserves the existing payment method (sparse update
             semantics). Sending `null` triggers `PaymentMethodRef: { value: null }` in the Intuit Enterprise Suite
             sparse POST, which removes the payment method reference from the payment.
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            Sage 50 US cannot change or remove a line. An update with a non-empty `allocations` is refused with `400`,
+            because Sage would add the lines again. Update only the other fields, or delete the payment and create it
+            again. An empty `allocations: []` is accepted and ignored.
+
+            Only `reference` changes the reference number. `number` is ignored on update.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -38621,6 +38905,11 @@ paths:
         - connector: freshbooks
           description: |
             Delete will set the payment to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.
+        - connector: sage-50-us
+          description: |
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeletePaymentResponse'
@@ -40797,6 +41086,16 @@ paths:
             Fiken creates a posting (transaction) and returns its id, not the id of a journal entry. Apideck reads the posting back and returns the `id` of the first journal entry in it, which you can use with Get Journal Entry. Lines must use accounts that exist in the company's chart of accounts; bank and customer or supplier accounts use their sub-ledger code, for example `1920:10001`. Journal entries cannot be updated or deleted.
 
             With a tax rate on a line, Fiken reads a debit line's amount as net (the VAT is added to it) and a credit line's amount as gross (the VAT is taken out of it): Apideck sends `sub_total` (or `total_amount` minus `tax_amount`) for debit lines and `total_amount` for credit lines. A negative amount reverses its line: a debit line of `-100` credits the account.
+        - connector: sage-50-us
+          description: |
+            A Sage 50 journal entry has no header text, so `memo` and `title` are not stored. Put the text in the
+            `description` of each line.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       requestBody:
         required: true
         content:
@@ -41180,6 +41479,20 @@ paths:
         - connector: oracle-fusion
           description: |
             Oracle Fusion has no API to edit journal content (amounts, accounts, lines). `journalEntriesUpdate` is not supported — to change a journal, delete it while unposted (`journalEntriesDelete`) and recreate it, or reverse it once posted.
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            Sage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,
+            because Sage would add the lines again. Update only the other fields, or delete the journal entry and create
+            it again. An empty `line_items: []` is accepted and ignored.
+
+            `memo` and `title` are not stored.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -41433,6 +41746,11 @@ paths:
         - connector: oracle-fusion
           description: |
             Oracle Fusion only allows deleting **unposted** journals. Because this connector imports journals unposted, `journalEntriesDelete` deletes the underlying journal batch by its id (Oracle deletes at batch level). Once a journal has been posted it can no longer be deleted — reverse it instead.
+        - connector: sage-50-us
+          description: |
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeleteJournalEntryResponse'
@@ -42138,6 +42456,26 @@ paths:
 
             With multicurrency enabled, currency must match the customer's currency, and
             currency_rate is required when it differs from the company's home currency.
+        - connector: sage-50-us
+          description: |
+            `reference` (or `number`) is required, because Sage needs a reference number.
+
+            Sage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`
+            is refused with `400`. Send tax-exclusive prices.
+
+            Sage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.
+
+            Sage computes `sub_total`, `total_tax` and `total_amount` from the line amounts. The `sub_total`, `total_tax`
+            and `total_amount` in the request are not stored.
+
+            Sage 50 US does not check the class of the account in `account`. It accepts any ledger account as the cash
+            account. Send an account of the correct class.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       requestBody:
         required: true
         content:
@@ -42348,6 +42686,10 @@ paths:
         - connector: fiken
           description: |
             Only live cash sales are sales receipts. Fetching the id of an invoice or a deleted sale returns 404. Cash sales never have a customer in Fiken, so `customer` is not returned.
+        - connector: sage-50-us
+          description: |
+            `tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in
+            Unify yet, so the tax rates and items that these ids point to cannot be read through Unify.
       responses:
         '200':
           $ref: '#/components/responses/GetSalesReceiptResponse'
@@ -42458,6 +42800,23 @@ paths:
 
             With multicurrency enabled, currency must match the customer's currency, and
             currency_rate is required when it differs from the company's home currency.
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            Sage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,
+            because Sage would add the lines again. Update only the other fields, or delete the sales receipt and create
+            it again. An empty `line_items: []` is accepted and ignored.
+
+            Sage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`
+            is refused with `400`. Send tax-exclusive prices.
+
+            Only `reference` changes the reference number. `number` is ignored on update.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -42670,6 +43029,11 @@ paths:
         - connector: fiken
           description: |
             Deleting a sales receipt cancels the cash sale in Fiken: its postings are reversed by a counter-transaction (visible in general ledger transactions) rather than removed, and the receipt no longer appears in the list. Only live cash sales can be deleted: the id of an invoice's sale or of an already deleted sale returns 404.
+        - connector: sage-50-us
+          description: |
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeleteSalesReceiptResponse'
@@ -42940,6 +43304,24 @@ paths:
             Every line needs `item.id` (or `item.code`) and `unit_of_measure` (for example `Each`), or the request is rejected with `422`. In a multi-entity company every line also needs `location_id`.
             `status` `draft` creates a Draft and `open` creates a Pending order; other values are not sent. A Pending order needs `issued_date`: without it Sage Intacct rejects the request with `422` ("Required field 'Date' is missing"). A Draft without `issued_date` is dated today. A line without `unit_price` is stored with a price of 0.
             When Class is enabled for Purchasing, send a line's class in `tracking_categories`: its key in `id`, or its class ID in `code`.
+        - connector: sage-50-us
+          description: |
+            Sage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:
+            true` is refused with `400`.
+
+            Sage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.
+
+            Sage computes `sub_total` and `total` from the line amounts, and `total_tax` is not returned. The `sub_total`,
+            `total_tax` and `total` in the request are not stored.
+
+            Sage 50 US does not check the class of the account in `ledger_account`. It accepts any ledger account as the
+            accounts payable account. Send an account of the correct class.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       requestBody:
         required: true
         content:
@@ -43194,6 +43576,11 @@ paths:
         - $ref: '#/components/parameters/raw'
       security:
         - apiKey: []
+      x-apideck-gotchas:
+        - connector: sage-50-us
+          description: |
+            `tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in
+            Unify yet, so the tax rates and items that these ids point to cannot be read through Unify.
       responses:
         '200':
           $ref: '#/components/responses/GetPurchaseOrderResponse'
@@ -43347,6 +43734,21 @@ paths:
             Sage Intacct only updates purchase orders in the Draft, Pending, Closed or Exception state. In any other state (for example Submitted, Approved, In Progress, Declined, Converted or Partially Converted) the request is rejected with `422` and nothing is changed. This protects orders waiting for approval: Sage Intacct would otherwise accept the update and silently move a Submitted order back to Pending.
             In `line_items`, a line with an `id` (as returned by `GET /purchase-orders/{id}`) updates that line, and a line without an `id` is added. Lines you leave out are kept as they are; an update cannot remove a line.
             `supplier` and `template_id` cannot be changed.
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            Sage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,
+            because Sage would add the lines again. Update only the other fields, or delete the purchase order and create
+            it again. An empty `line_items: []` is accepted and ignored.
+
+            Sage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:
+            true` is refused with `400`.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -43614,6 +44016,11 @@ paths:
         - connector: sage-intacct-rest
           description: |
             Deleting a purchase order removes it and its lines permanently.
+        - connector: sage-50-us
+          description: |
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeletePurchaseOrderResponse'
@@ -45697,6 +46104,15 @@ paths:
 
             `status` is ignored on create — use the update operation to deactivate an account afterwards.
             `account_number` reads back masked, and is not stored for a `credit_card` account.
+        - connector: sage-50-us
+          description: |
+            `name` is required and is the Sage account description. `bank_name` and `description` are not stored.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       requestBody:
         required: true
         content:
@@ -45838,6 +46254,17 @@ paths:
           description: |
             `status` accepts `active` and `inactive` only. `closed` is rejected rather than treated as
             `inactive`.
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            A bank account is a Sage account with the classification `Cash`. An update of any other account returns `404`;
+            use Ledger Accounts for it. Only `name` changes the account name.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -45925,6 +46352,18 @@ paths:
             it, with no warning. An account holding posted transactions is refused, but staged feed
             transactions are not posted transactions, so that protection does not cover them. Read
             `bank-feed-statements` for the account first if that matters.
+        - connector: sage-50-us
+          description: |
+            A bank account is a Sage account with the classification `Cash`. A delete of any other account returns `404`;
+            use Ledger Accounts for it.
+
+            Sage 50 US refuses to delete a bank account that has a non-zero balance in any accounting period. The request
+            returns `400` with the Sage message `Cannot delete the Account  because there is a non-zero balance in some
+            period(s).` To retire the account, update it with `status: "inactive"`.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeleteBankAccountResponse'
@@ -47510,6 +47949,25 @@ paths:
           description: |-
             A bill payment is created as a draft supplier payment voucher in e-conomic's daybook (journal 1), paid from `account` (normally the bank account); it reaches the ledger when the daybook is booked in e-conomic. Each `bill` allocation becomes one payment line, linked to the bill by its supplier and `bill_number`: a bill without a `bill_number` cannot be paid this way, and booked bills are found as well as draft ones. Only `bill` allocations are supported. All allocated bills must belong to one supplier, `supplier.id` (optional when allocating) must match it, and the allocation amounts must add up to `total_amount`; a single allocation without an amount takes `total_amount`. Because e-conomic does not keep bill numbers unique, a payment is refused when another bill of the same supplier has the same `bill_number`, booked in any accounting year or a draft in any daybook; this check costs one extra request per accounting year and per daybook. A payment is in one currency: `currency` defaults to the bills' currency, and bills in different currencies or a `currency` that is not theirs are refused. Without allocations, `supplier.id` and `total_amount` make one payment on the supplier's account. Amounts are positive. `payment_method_id` is not stored: e-conomic supplier payments carry no payment type. List, update and delete are not supported.
             Send an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original bill payment instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every bill payment. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today's date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second bill payment. The first attempt may have created the bill payment: look it up before resending with a new key. Send the date to keep a retry identical across midnight.
+        - connector: sage-50-us
+          description: |
+            An allocation that is larger than the balance of its bill is refused with `400`: overpayment is not supported.
+
+            The balance comes from the synced copy of the company, which is refreshed every few minutes. A payment does
+            not change the stored balance before the next refresh. Until then, a second payment on the same bill is
+            checked against the balance before the first payment. After a payment on the bill is deleted or reduced, a
+            payment up to the new balance can be refused with `400`. Send it again after the next refresh.
+
+            Sage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.
+
+            Sage 50 US does not check the class of the account in `account`. It accepts any ledger account as the cash
+            account. Send an account of the correct class.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       requestBody:
         required: true
         content:
@@ -47778,6 +48236,18 @@ paths:
             Changing `payment_method` can make Sage post the payment immediately. If the bill and the paying bank
             account belong to different entities with no inter-entity relationship configured, that posting fails and
             the whole update is rejected with a GL balancing error.
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            Sage 50 US cannot change or remove a line. An update with a non-empty `allocations` is refused with `400`,
+            because Sage would add the lines again. Update only the other fields, or delete the bill payment and create it
+            again. An empty `allocations: []` is accepted and ignored.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -47933,6 +48403,11 @@ paths:
         - connector: freshbooks
           description: |
             Delete will set the payment to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.
+        - connector: sage-50-us
+          description: |
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeleteBillPaymentResponse'
@@ -48247,6 +48722,10 @@ paths:
             connector returns a resolvable id — but `payee` is free text, and an expense created
             directly in Sage (or by another integration) can have it set to the vendor's display
             name instead. Verify the value against `suppliers.list` before using it as a lookup key.
+        - connector: sage-50-us
+          description: |
+            Expenses are the Sage 50 payments that are not applied to a bill. They include the beginning-balance entries
+            of the company setup, which have the number `BegBal` and no supplier.
       responses:
         '200':
           $ref: '#/components/responses/GetExpensesResponse'
@@ -48440,6 +48919,21 @@ paths:
             `account` is the bank or credit card account the money leaves (or returns to, for `type: refund`), and each line's `account` is the expense account. Wave requires the payment amount to equal the sum of the lines, so the connector computes it from `line_items` and ignores `total_amount`. A line amount includes its tax: send `tax_rate.id` with `tax_amount`, and the line's `total_amount` tax-inclusive (or set `tax_inclusive: false` to have `tax_amount` added). A line tax without `tax_amount` is not sent. With a non-recoverable sales tax, Wave books the whole line, tax included, to the expense account. Recoverable and non-recoverable sales taxes are both accepted. Wave sets up a new sales tax's account a few seconds after the tax is created; until then a line using that tax is rejected with `Account was not found` (400), and the same request succeeds when retried a few seconds later.
 
             `reference` becomes Wave's `externalId`, which Wave keeps unique: resending the same `reference` is rejected with `400` (`A transaction with the same externalId already exists`) instead of creating a duplicate. Without a `reference`, a random id is used, so a retry creates a second transaction.
+        - connector: sage-50-us
+          description: |
+            `payment_type` accepts `check` and `cash`. `credit_card` and `other` are refused with `400`, because Sage has
+            no such vendor payment method.
+
+            Sage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.
+
+            Sage 50 US does not check the class of the account in `account`. It accepts any ledger account as the cash
+            account. Send an account of the correct class.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       requestBody:
         required: true
         content:
@@ -48726,6 +49220,18 @@ paths:
         - connector: sage-intacct-rest
           description: |
             `source_document_url` has no destination on Sage's underlying credit-card transaction object and is declared unsupported. `line_items[].tax_rate` is accepted with no validation error but silently discarded on write — verified live, treat as an open gap rather than a working feature. When both `reference` and `number` are supplied, `number` wins.
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            Sage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,
+            because Sage would add the lines again. Update only the other fields, or delete the expense and create it
+            again. An empty `line_items: []` is accepted and ignored.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       requestBody:
         required: true
         content:
@@ -48906,6 +49412,11 @@ paths:
             FreshBooks keeps a deleted expense: it stays readable by id with `status: voided` and is listed only with `filter[status]=voided`.
         - connector: sage-intacct
           description: The delete operation for credit card transactions in Sage Intacct is not a true deletion. Instead, it performs a reversal using the reverse_cctransaction function. Sage only reverses a transaction that has charge payoffs; a transaction without them cannot be reversed or deleted through the API, and the delete fails with a `400`.
+        - connector: sage-50-us
+          description: |
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       parameters:
         - $ref: '#/components/parameters/id'
         - $ref: '#/components/parameters/consumerId'
@@ -48996,10 +49507,44 @@ paths:
             a single supplier if this becomes noticeable.
         - connector: xero
           description: |
-            Reading this report needs the `accounting.reports.aged.read` scope (or the legacy
-            `accounting.reports.read`) on the connection's Xero grant. When the grant lacks both, the
-            request is refused with a `403` that names the missing scope, before anything is sent to
-            Xero. Re-authorize the connection with `accounting.reports.aged.read` to use this endpoint.
+            `filter[supplier_id]` is optional. With it, the report is Xero's own aged payables report for
+            that supplier. Without it, the report covers every supplier with open items and is built
+            from Xero's open bills and unapplied credit notes and overpayments. Unapplied credits are
+            items with a negative `outstanding_balance`: `transaction_type` is `credit_note` for a
+            credit note and `bill_payment` for an overpayment. An unallocated prepayment is left out, as in
+            Xero's own report, where it does not reduce what is owed to the supplier. Items are
+            aged by due date (the document date when there is none), and amounts are grouped by the
+            currency of each document, one `outstanding_balances_by_currency` entry per currency.
+
+            With `filter[supplier_id]`, Xero's report also lists bills and credit notes that are fully paid
+            or applied, with an `outstanding_balance` of `0`, an overpayment has `transaction_type`
+            `credit_note`, and a supplier whose documents are all in the organisation's base currency
+            gets one entry without `currency`. An empty
+            `filter[supplier_id]` is refused with a `400`, as is a `filter[report_as_of_date]` that is neither
+            a `YYYY-MM-DD` date nor a date-time. A date-time counts as its date part.
+
+            Without `filter[supplier_id]`, a past `filter[report_as_of_date]` ages today's open items as
+            of that date and leaves out items dated after it. It cannot restore items that have been
+            paid since, and an item partly paid since keeps today's balance. When no
+            `filter[report_as_of_date]` is given, the date is today in UTC, where Xero's own report
+            uses the organisation's local date: an organisation ahead of UTC should send its own date,
+            or documents dated today are left out while its date is ahead of the UTC date.
+            `pass_through` query parameters are refused with a `400` without `filter[supplier_id]`, because
+            they would reach only one of the Xero lists the report is built from.
+
+            Each request without `filter[supplier_id]` uses at least 3 Xero API calls, plus one for every
+            further 1,000 open documents of a kind. A report whose estimated size is over 5 MB gets a
+            `422`, because it would not fit in one response; request it per supplier with
+            `filter[supplier_id]` instead. That is roughly 5,000 to 19,000 open documents, fewer when
+            they are spread over many suppliers. With `raw=true` the collected Xero documents are
+            returned as well, and the limit is reached at about 40% of those numbers.
+
+            Scopes: with `filter[supplier_id]`, the connection's Xero grant needs
+            `accounting.reports.aged.read` (or the legacy `accounting.reports.read`). Without the
+            filter, it needs `accounting.invoices` and `accounting.payments` (the `.read` variants and
+            the legacy `accounting.transactions` scopes also work). When a needed scope is missing, the
+            request is refused with a `403` that names it, before anything is sent to Xero.
+            Re-authorize the connection with the missing scope to use this endpoint.
         - connector: yuki
           description: |
             Items are aged by due date, or by transaction date when an item has none; an item entered
@@ -49090,10 +49635,44 @@ paths:
             a single customer if this becomes noticeable.
         - connector: xero
           description: |
-            Reading this report needs the `accounting.reports.aged.read` scope (or the legacy
-            `accounting.reports.read`) on the connection's Xero grant. When the grant lacks both, the
-            request is refused with a `403` that names the missing scope, before anything is sent to
-            Xero. Re-authorize the connection with `accounting.reports.aged.read` to use this endpoint.
+            `filter[customer_id]` is optional. With it, the report is Xero's own aged receivables report for
+            that customer. Without it, the report covers every customer with open items and is built
+            from Xero's open invoices and unapplied credit notes and overpayments. Unapplied credits are
+            items with a negative `outstanding_balance`: `transaction_type` is `credit_note` for a
+            credit note and `payment` for an overpayment. An unallocated prepayment is left out, as in
+            Xero's own report, where it does not reduce what the customer owes. Items are
+            aged by due date (the document date when there is none), and amounts are grouped by the
+            currency of each document, one `outstanding_balances_by_currency` entry per currency.
+
+            With `filter[customer_id]`, Xero's report also lists invoices and credit notes that are fully paid
+            or applied, with an `outstanding_balance` of `0`, an overpayment has `transaction_type`
+            `credit_note`, and a customer whose documents are all in the organisation's base currency
+            gets one entry without `currency`. An empty
+            `filter[customer_id]` is refused with a `400`, as is a `filter[report_as_of_date]` that is neither
+            a `YYYY-MM-DD` date nor a date-time. A date-time counts as its date part.
+
+            Without `filter[customer_id]`, a past `filter[report_as_of_date]` ages today's open items as
+            of that date and leaves out items dated after it. It cannot restore items that have been
+            paid since, and an item partly paid since keeps today's balance. When no
+            `filter[report_as_of_date]` is given, the date is today in UTC, where Xero's own report
+            uses the organisation's local date: an organisation ahead of UTC should send its own date,
+            or documents dated today are left out while its date is ahead of the UTC date.
+            `pass_through` query parameters are refused with a `400` without `filter[customer_id]`, because
+            they would reach only one of the Xero lists the report is built from.
+
+            Each request without `filter[customer_id]` uses at least 3 Xero API calls, plus one for every
+            further 1,000 open documents of a kind. A report whose estimated size is over 5 MB gets a
+            `422`, because it would not fit in one response; request it per customer with
+            `filter[customer_id]` instead. That is roughly 5,000 to 19,000 open documents, fewer when
+            they are spread over many customers. With `raw=true` the collected Xero documents are
+            returned as well, and the limit is reached at about 40% of those numbers.
+
+            Scopes: with `filter[customer_id]`, the connection's Xero grant needs
+            `accounting.reports.aged.read` (or the legacy `accounting.reports.read`). Without the
+            filter, it needs `accounting.invoices` and `accounting.payments` (the `.read` variants and
+            the legacy `accounting.transactions` scopes also work). When a needed scope is missing, the
+            request is refused with a `403` that names it, before anything is sent to Xero.
+            Re-authorize the connection with the missing scope to use this endpoint.
         - connector: yuki
           description: |
             Items are aged by due date, or by transaction date when an item has none; an item entered
@@ -50792,6 +51371,21 @@ paths:
             `discount_percentage` is a percentage (`10` is 10%), and `unit_price` is read back as the price before the discount. With `tax_inclusive: true`, each `unit_price` is taken to include VAT and is converted to Fiken's price excluding VAT with the rate of the line's `tax_rate` (its `rate`, or the standard rate of its Fiken VAT code), rounded to øre; a line whose VAT rate cannot be determined that way is rejected. Lines take a Fiken VAT type, so a `tax_rate` with a `rate` but no `id` is rejected. Records are always read back with prices excluding VAT.
 
             A new Fiken company has no quote counter, and creating a quote is rejected until it exists. Create one quote in Fiken, or set the starting number once through the Proxy API (`POST /offers/counter` with an empty body starts at 10001).
+        - connector: sage-50-us
+          description: |
+            Sage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`
+            is refused with `400`. Send tax-exclusive prices.
+
+            Sage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.
+
+            Sage computes `sub_total`, `total_tax` and `total` from the line amounts. The `sub_total`, `total_tax` and
+            `total` in the request are not stored.
+
+            A write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds
+            or more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in
+            time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
+            Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
+            refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
       requestBody:
         required: true
         content:
@@ -50988,6 +51582,13 @@ paths:
         - connector: tripletex
           description: |
             The id must be a Tripletex offer. The id of a project returns a 404.
+        - connector: sage-50-us
+          description: |
+            Sage 50 quotes have no status. `status` is `expired` after `expiry_date` and `null` before it, so the status
+            of a quote changes on that date without an update.
+
+            `tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in
+            Unify yet, so the tax rates and items that these ids point to cannot be read through Unify.
       responses:
         '200':
           $ref: '#/components/responses/GetQuoteResponse'
@@ -51093,6 +51694,21 @@ paths:
         - connector: sage-intacct
           description: |
             When updating line items, each line item must include its `line_number`. Sage Intacct matches existing lines by `line_number`, not by `id`. 
+        - connector: sage-50-us
+          description: |
+            `null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in
+            Sage 50.
+
+            Sage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,
+            because Sage would add the lines again. Update only the other fields, or delete the quote and create it again.
+            An empty `line_items: []` is accepted and ignored.
+
+            Sage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`
+            is refused with `400`. Send tax-exclusive prices.
+
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/UpdateQuoteResponse'
@@ -51301,6 +51917,11 @@ paths:
             connector reads the definition off the quote being written, so this needs no
             configuration and cannot be pointed at the wrong document. A quote id that does not
             resolve fails the request instead of falling back to a default.
+        - connector: sage-50-us
+          description: |
+            A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.
+            It can still complete later. Before you send it again, check the record in Sage 50, or read it after the next
+            refresh of the synced copy, a few minutes later.
       responses:
         '200':
           $ref: '#/components/responses/DeleteQuoteResponse'

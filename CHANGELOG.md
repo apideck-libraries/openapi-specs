@@ -1,3 +1,18 @@
+## v10.103.3 - (2026-12-04)
+
+### Accounting API
+
+- [Acumatica](connectors/acumatica): listing [Tax Rates](apis/accounting/reference/tax-rates) and getting one now return `total_tax_rate`, `effective_tax_rate` and `components`. Before, both calls answered `200` without `total_tax_rate` and `effective_tax_rate`, and with empty `components`, because the connector read the rate rows from a field that Acumatica does not send. The two rates now give the rate of the `TaxSchedule` row that is in effect today, and `components` holds that row. A tax without rate rows returns rates of `0` and no components.
+- [MYOB Acumatica](connectors/myob-acumatica): [Tax Rates](apis/accounting/reference/tax-rates) now return the rate of the `TaxSchedule` row that is in effect today as `total_tax_rate` and `effective_tax_rate`, and `components` holds that row. Before, `total_tax_rate` was the sum of the rates of all dated rows of the tax, `effective_tax_rate` was the sum of their deductible percentages (`100` for a tax with one row), and `components` was empty. A tax without rate rows returns rates of `0` and no components, as before.
+- [Acumatica](connectors/acumatica) and [MYOB Acumatica](connectors/myob-acumatica): creating or updating a [Bill](apis/accounting/reference/bills) now sends the `unit_price` of each line as `UnitCost`. Before, it was sent as `UnitPrice`, which the Acumatica Bill entity ignores, and a created bill got line amounts of `0`. When a line has no `unit_price`, `UnitCost` is now `total_amount` divided by `quantity`, and the quantity is `1` when it is not set. Acumatica computes the line amount as quantity × unit cost.
+
+## v10.103.2 - (2026-12-04)
+
+### Accounting API
+
+- [Access Financials](connectors/access-financials): [Payments](apis/accounting/reference/payments) now send the first `tracking_categories` entry as the project (`parent_id`) and the cost centre (`id`) of the receipt. The field was ignored before. A company that requires costing on every transaction line refused every payment with a `400`; it now accepts a payment that has the field. A `tracking_categories` entry that Access Financials does not know now gives a `400`, where the payment was created without costing before. Payment reads do not return `tracking_categories`.
+- [Access Financials](connectors/access-financials): [Tax Rates](apis/accounting/reference/tax-rates) now return the tax code as `name` for a tax code that has no description. `name` was an empty string before.
+
 ## v10.103.1 - (2026-12-04)
 
 ### Accounting API

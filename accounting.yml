@@ -49593,6 +49593,29 @@ paths:
             Built from the open items on the supplier ledger. `filter[report_as_of_date]` (today when omitted) leaves out items dated after it and ages the rest as of that date. A past date reports the items that were open on that date, including bills paid or credited since. Items are aged by due date (the posting date when there is no due date). Open postings for the same supplier with the same invoice number are netted into one item; a posting without an invoice number (for example an unapplied payment or credit) is its own item, with a negative `outstanding_balance` when it reduces the balance. Amounts are in the currency of the posting.
 
             `transaction_id` is the id of the Tripletex voucher that holds the item's largest posting: for a bill, the bill id (`/accounting/bills/{id}`); for a supplier credit note, the bill credit note id; for an unapplied payment, the bill payment id. `transaction_type` names that record: `bill`, `credit_note` (a bill credit note) or `bill_payment`. An item on any other voucher, such as a manual journal entry, has no `transaction_type`; its `transaction_id` is then a journal entry id. `transaction_number` is the supplier's invoice number.
+        - connector: sage-intacct
+          description: |
+            Sage Intacct has no AP aging report in its API, so the report is built from the open
+            posted bills (states Posted, Partially Paid and Selected). AP adjustments and unapplied
+            payments are not netted against bills. On a multi-entity company a top-level connection
+            reports the bills of every entity, including private entities, without
+            `pass_through[show_private]`. With `x-apideck-company-id` it reports the bills of that
+            entity.
+
+            Bills are aged by due date, or by bill date when a bill has none; a bill that is not yet
+            due is in period 0. Amounts are in the bill's transaction currency, with one block per
+            currency. `report_generated_at` is not returned.
+
+            `supplier_id` in the response and `filter[supplier_id]` are the Sage Vendor ID (for
+            example `20002`), the value `supplier.id` has on a bill. It is not the id that
+            `GET /accounting/suppliers/{id}` takes, which is the vendor's record number.
+
+            A past `filter[report_as_of_date]` ages today's open bills as of that date and leaves out
+            bills dated after it. Amounts are today's balances: payments made since that date are not
+            added back, so a bill paid in full since then is missing and a part-paid one shows less.
+
+            The report covers at most 4,000 open bills per request. Above that the request fails with
+            a 422; use `filter[supplier_id]` to request one supplier at a time.
       responses:
         '200':
           $ref: '#/components/responses/GetAgedCreditorsResponse'

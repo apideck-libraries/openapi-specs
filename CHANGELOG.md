@@ -1,3 +1,9 @@
+## v10.103.1 - (2026-12-04)
+
+### Accounting API
+
+- [Ledger Accounts](apis/accounting/reference/ledger-accounts) can now be filtered by account type with `filter[type]` on [QuickBooks](connectors/quickbooks) and [Intuit Enterprise Suite](connectors/intuit-enterprise-suite). QuickBooks applies the filter, so only accounts of that type are fetched. It returns only accounts whose `type` is the requested value. QuickBooks never reads back an account as `sales`, `non_current_asset`, `current_liability`, `balancesheet` or `other`, so these five values return an empty list. Other connectors reject `filter[type]` with a `400`.
+
 ## v10.103.0 - (2026-12-04)
 
 ### Accounting API

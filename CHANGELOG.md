@@ -1,3 +1,10 @@
+## v10.104.0 - (2026-12-06)
+
+### Accounting API
+
+- Added [Profit and Loss](apis/accounting/reference/profit-and-loss), [Balance Sheet](apis/accounting/reference/balance-sheet), [Aged Debtors](apis/accounting/reference/aged-debtors) and [Aged Creditors](apis/accounting/reference/aged-creditors) support for [Microsoft Dynamics 365 Business Central](connectors/microsoft-dynamics-365-business-central). All four are read-only. Profit and Loss and Balance Sheet are built from the general ledger and grouped by account category, so groupings and subtotals can differ from the company's own report layouts in Business Central. Profit and Loss covers accrual reporting only and defaults to the fiscal year to date. Aged Debtors and Aged Creditors use Business Central's fixed three aging periods.
+- Added [Profit and Loss](apis/accounting/reference/profit-and-loss) and [Balance Sheet](apis/accounting/reference/balance-sheet) support for [MYOB](connectors/myob). Both are read-only. Profit and Loss supports `filter[accounting_method]` (`cash` or `accrual`) and requires both dates to fall in the same financial year. Without `filter[start_date]`, Profit and Loss covers the financial year to date. The Balance Sheet includes the earnings of earlier financial years that the company file has not rolled into Retained Earnings, as one equity line.
+
 ## v10.103.3 - (2026-12-04)
 
 ### Accounting API

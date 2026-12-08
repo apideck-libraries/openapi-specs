@@ -1,3 +1,10 @@
+## v10.104.1 - (2026-12-08)
+
+### Accounting API
+
+- [QuickBooks](connectors/quickbooks) and [Intuit Enterprise Suite](connectors/intuit-enterprise-suite): the supplier address on [Bills](apis/accounting/reference/bills) now returns `line2` to `line5`. Before, it returned `line1` only.
+- [QuickBooks](connectors/quickbooks) and [Intuit Enterprise Suite](connectors/intuit-enterprise-suite): addresses now return all five QuickBooks address lines (`line1` to `line5`) on [Credit Notes](apis/accounting/reference/credit-notes), [Quotes](apis/accounting/reference/quotes), [Purchase Orders](apis/accounting/reference/purchase-orders), [Suppliers](apis/accounting/reference/suppliers), [Bill Credit Notes](apis/accounting/reference/bill-credit-notes) and [Company Info](apis/accounting/reference/company-info). On a free-form address, the last lines often hold the city, postal code or country, and they were dropped before. The credit note address `string` now includes `line5`. Creating or updating a credit note or a purchase order now sends `line5`, and creating or updating a supplier now sends `line3`. QuickBooks keeps only three lines on a supplier address, so `line4` and `line5` are not sent for suppliers.
+
 ## v10.104.0 - (2026-12-06)
 
 ### Accounting API

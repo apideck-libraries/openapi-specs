@@ -38327,6 +38327,10 @@ paths:
             schema:
               $ref: '#/components/schemas/Payment'
       x-apideck-gotchas:
+        - connector: e-conomic
+          description: |-
+            A payment is created as a draft customer payment voucher in e-conomic's daybook (journal 1), received into `account` (normally the bank account). It reaches the ledger when the daybook is booked in e-conomic, and only then does the invoice read as `paid` or `partially_paid`; until then the payment can be read by its id, and once the daybook is booked it can no longer be read by id. Each `invoice` allocation becomes one payment line, linked to the invoice by its booked invoice number. Only booked invoices can be paid: a draft invoice (`draft-…` id) has no invoice number yet and is refused, as are credit notes and allocations of any other type. All allocated invoices must belong to one customer, `customer.id` (optional when allocating) must match it, and the allocation amounts must add up to `total_amount`; a single allocation without an amount takes `total_amount`. A payment is in one currency: `currency` defaults to the invoices' currency, and invoices in different currencies or a `currency` that is not theirs are refused. Without allocations, `customer.id` and `total_amount` make one payment on the customer's account. Amounts are positive. A `status` other than `draft` and a `type` other than `accounts_receivable` (such as a refund) are refused with `400`. `payment_method_id` is not stored: e-conomic customer payments carry no payment type. List, update and delete are not supported.
+            Send an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original payment instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today's date in Copenhagen when you leave the date out; send the date to keep a retry identical across midnight.
         - connector: tripletex
           description: |
             A payment pays one invoice: send exactly one allocation, of type `invoice`. More allocations return `422`;
@@ -38729,6 +38733,8 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: e-conomic
+          description: Reads a payment while it is a draft customer payment voucher in e-conomic's daybook; once the daybook is booked it is no longer returned. `allocations` carry the paid invoice's `id` (its booked invoice number) with the amount paid on it. `status` is always `draft` and `type` is always `accounts_receivable`.
         - connector: sap-s4hana-cloud
           description: |
             `allocations` and `reconciled` are read as when listing payments: `allocations` lists the

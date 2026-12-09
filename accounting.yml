@@ -29163,6 +29163,7 @@ paths:
             A document that a user books while you read the pages can appear two times: first as a draft, then with its booked `id`. No document is omitted. When a draft is booked, its `draft-{number}` `id` no longer exists: match the draft to the booked invoice (for example by `reference`), or remove stored drafts that are no longer in the list.
             The list accepts `sort[by]=id` with `sort[direction]=asc` or `sort[direction]=desc`. A sort on `created_at` or `updated_at` returns a 400. With `desc`, the list returns the draft invoices from the highest number to the lowest, then the booked invoices from the highest number to the lowest. Drafts come first in both directions. The first request sets the order of a read. A `sort[by]=id` parameter that you send with a cursor does not change the order. A sort on `created_at` or `updated_at` also returns a 400 when you send it with a cursor.
             Line items of a draft have no `tax_amount` or `tax_rate.rate`; e-conomic returns VAT per line only for booked documents.
+            Each document carries only the customer's number: `customer` returns `id` and no `name` or `display_name`, so read the customer from `/accounting/customers/{id}`. The name printed on the document is `billing_address.name`.
         - connector: minox
           description: |
             Lists the invoices of every fiscal year in the administration. `status` and `balance` come from Minox's open items: `paid` when nothing is
@@ -32965,6 +32966,7 @@ paths:
             A document that a user books while you read the pages can appear two times: first as a draft, then with its booked `id`. No document is omitted. When a draft is booked, its `draft-{number}` `id` no longer exists: match the draft to the booked credit note (for example by `reference`), or remove stored drafts that are no longer in the list.
             The list accepts `sort[by]=id` with `sort[direction]=asc` or `sort[direction]=desc`. A sort on `created_at` or `updated_at` returns a 400. With `desc`, the list returns the draft credit notes from the highest number to the lowest, then the booked credit notes from the highest number to the lowest. Drafts come first in both directions. The first request sets the order of a read. A `sort[by]=id` parameter that you send with a cursor does not change the order. A sort on `created_at` or `updated_at` also returns a 400 when you send it with a cursor.
             Line items of a draft have no `tax_amount` or `tax_rate.rate`; e-conomic returns VAT per line only for booked documents.
+            Each document carries only the customer's number: `customer` returns `id` and no `name` or `display_name`, so read the customer from `/accounting/customers/{id}`. The name printed on the document is `billing_address.name`.
         - connector: minox
           description: |
             Lists the credit notes of every fiscal year in the administration. A Minox credit note is a
@@ -51407,6 +51409,7 @@ paths:
         - connector: e-conomic
           description: |
             Only draft quotes are returned, and the list returns them without `line_items`: fetch a single one to get its lines. Sent and archived quotes are not included. Supported filters: `number`, `customer_id` and `updated_since`.
+            Each document carries only the customer's number: `customer` returns `id` and no `name` or `display_name`, so read the customer from `/accounting/customers/{id}`. The name printed on the document is `billing_address.name`.
         - connector: freeagent
           description: |
             FreeAgent estimates are returned as quotes. FreeAgent stores a sent estimate as Open, which is
@@ -52687,6 +52690,7 @@ paths:
         - connector: e-conomic
           description: |
             Only draft orders are returned, and the list returns them without `line_items`: fetch a single one to get its lines. Sent and archived orders are not included. Supported filters: `number`, `customer_id` and `updated_since`.
+            Each document carries only the customer's number: `customer` returns `id` and no `name` or `display_name`, so read the customer from `/accounting/customers/{id}`. The name printed on the document is `billing_address.name`.
         - connector: acumatica
           description: |
             Sales orders are read from the `SalesOrder` entity, so the API user of the connection needs access to the Sales Orders screen (SO301000); without it every request fails with "insufficient rights". The list returns every order type on the tenant, and `order_type` carries the type of each order: besides sales orders (`SO` and custom types) that includes invoice-type orders (`IN`), quotes (`QT`) and the return and credit types (`RC`, `RR`, `CM`, `CR`), whose amounts flow in the opposite direction, so filter on `order_type` client-side when you only want sales. Order numbers are only unique within an order type, so `filter[number]` can match more than one order. `line_items` are included on list results. `unbilled_amount` is the order's unbilled amount, not its unpaid balance.

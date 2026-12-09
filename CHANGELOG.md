@@ -1,3 +1,9 @@
+## v10.106.0 - (2026-12-09)
+
+### All APIs
+
+- The OpenAPI specs now list the regional hosts `https://unify-eu.apideck.com` (EU) and `https://unify-us.apideck.com` (US) as servers, next to `https://unify.apideck.com`. `https://unify.apideck.com` stays first and remains the default server in the SDKs.
+
 ## v10.105.0 - (2026-12-09)
 
 ### Accounting API

@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  version: 10.106.0
+  version: 10.107.0
   title: Vault API
   description: |
     Welcome to the Vault API 👋
@@ -1007,6 +1007,8 @@ components:
         - events
         - unified_api
         - execute_base_url
+        - consumer_scope
+        - consumer_count
       properties:
         id:
           type: string
@@ -1220,6 +1222,23 @@ components:
               - accounting.sales_order.deleted
             example: crm.company.created
             type: string
+        consumer_scope:
+          type: string
+          title: Consumer scope
+          x-apideck-enum-id: webhook.consumer_scopes
+          description: 'Which consumers the webhook receives events for. `all`: every consumer. `included`: only the consumers linked to the webhook (see `/webhook/webhooks/{id}/consumers`); with no linked consumers, the webhook receives no events. `excluded`: every consumer except the linked ones; with no linked consumers, the webhook receives the events of every consumer. `included` and `excluded` are available on Enterprise plans.'
+          enum:
+            - all
+            - included
+            - excluded
+          example: all
+        consumer_count:
+          type: integer
+          title: Consumer count
+          description: Number of consumers linked to the webhook. Always 0 when `consumer_scope` is `all`.
+          minimum: 0
+          readOnly: true
+          example: 0
         updated_at:
           type: string
           title: Updated at (timestamp)

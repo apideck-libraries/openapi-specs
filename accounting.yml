@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  version: 10.104.1
+  version: 10.105.0
   title: Accounting API
   description: "Welcome to the Accounting API.\n\nYou can use this API to access all Accounting API endpoints.\n\n## Base URL\n\nThe base URL for all API requests is `https://unify.apideck.com`\n\n## Headers\n\nCustom headers that are expected as part of the request. Note that [RFC7230](https://tools.ietf.org/html/rfc7230) states header names are case insensitive.\n\n| Name                  | Type    | Required | Description                                                                                                                                                    |\n| --------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| x-apideck-consumer-id | String  | Yes      | The id of the customer stored inside Apideck Vault. This can be a user id, account id, device id or whatever entity that can have integration within your app. |\n| x-apideck-service-id  | String  | No       | Describe the service you want to call (e.g., pipedrive). Only needed when a customer has activated multiple integrations for the same Unified API.             |\n| x-apideck-app-id      | String  | Yes      | The application id of your Unify application. Available at https://app.apideck.com/unify/api-keys.                                                             |\n| Authorization         | String  | Yes      | Bearer <token> KEY                                                                                                                                                 |\n\n## Authorization\n\nYou can interact with the API through the authorization methods below.\n\n<!-- ReDoc-Inject: <security-definitions> -->\n\n## Pagination\n\nAll API resources have support for bulk retrieval via list APIs.  Apideck uses cursor-based pagination via the optional `cursor` and `limit` parameters.\n\nTo fetch the first page of results, call the list API without a `cursor` parameter. Afterwards you can fetch subsequent pages by providing a cursor parameter. You will find the next cursor in the response body in `meta.cursors.next`. If `meta.cursors.next` is `null` you're at the end of the list.\n\nIn the REST API you can also use the `links` from the response for added convenience. Simply call the URL in `links.next` to get the next page of results.\n\n### Query Parameters\n\n| Name   | Type   | Required | Description                                                                                                        |\n| ------ | ------ | -------- | ------------------------------------------------------------------------------------------------------------------ |\n| cursor | String | No       | Cursor to start from. You can find cursors for next & previous pages in the meta.cursors property of the response. |\n| limit  | Number | No       | Number of results to return. Minimum 1, Maximum 200, Default 20                                                    |\n\n### Response Body\n\n| Name                  | Type   | Description                                                        |\n| --------------------- | ------ | ------------------------------------------------------------------ |\n| meta.cursors.previous | String | Cursor to navigate to the previous page of results through the API |\n| meta.cursors.current  | String | Cursor to navigate to the current page of results through the API  |\n| meta.cursors.next     | String | Cursor to navigate to the next page of results through the API     |\n| meta.items_on_page    | Number | Number of items returned in the data property of the response      |\n| links.previous        | String | Link to navigate to the previous page of results through the API   |\n| links.current         | String | Link to navigate to the current page of results through the API    |\n| links.next            | String | Link to navigate to the next page of results through the API       |\n\n⚠️ `meta.cursors.previous`/`links.previous` is not available for all connectors.\n\n## SDKs and API Clients\n\nWe currently offer a [Node.js](https://developers.apideck.com/sdks/node), [PHP](https://developers.apideck.com/sdks/php), [Python](https://developers.apideck.com/sdks/python) and [.NET](https://developers.apideck.com/sdks/dot-net) SDK.\nNeed another SDK? [Request the SDK of your choice](https://requests.apideck.io/request).\n\n## Debugging\n\nBecause of the nature of the abstraction we do in Apideck Unify we still provide the option to the receive raw requests and responses being handled underlying. By including the raw flag `?raw=true` in your requests you can still receive the full request. Please note that this increases the response size and can introduce extra latency.\n\n## Errors\n\nThe API returns standard HTTP response codes to indicate success or failure of the API requests. For errors, we also return a customized error message inside the JSON response. You can see the returned HTTP status codes below.\n\n| Code | Title                | Description                                                                                                                                                                                              |\n| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| 200  | OK                   | The request message has been successfully processed, and it has produced a response. The response message varies, depending on the request method and the requested data.                                |\n| 201  | Created              | The request has been fulfilled and has resulted in one or more new resources being created.                                                                                                              |\n| 204  | No Content           | The server has successfully fulfilled the request and that there is no additional content to send in the response payload body.                                                                          |\n| 400  | Bad Request          | The receiving server cannot understand the request because of malformed syntax. Do not repeat the request without first modifying it; check the request for errors, fix them and then retry the request. |\n| 401  | Unauthorized         | The request has not been applied because it lacks valid authentication credentials for the target resource.                                                                                              |\n| 402  | Payment Required     | Subscription data is incomplete or out of date. You'll need to provide payment details to continue.                                                                                                      |\n| 403  | Forbidden            | You do not have the appropriate user rights to access the request. Do not repeat the request.                                                                                                            |\n| 404  | Not Found            | The origin server did not find a current representation for the target resource or is not willing to disclose that one exists.                                                                           |\n| 405  | Method Not Allowed   | The connector does not support this operation, so no request was sent to it. Do not retry. The `Allow` header lists the methods the connector does support on the same URL.                              |\n| 409  | Conflict             | The request could not be completed due to a conflict with the current state of the target resource.                                                                                                      |\n| 422  | Unprocessable Entity | The server understands the content type of the request entity, and the syntax of the request entity is correct but was unable to process the contained instructions.                                     |\n| 429  | Too Many Requests    | You sent too many requests in a given amount of time (\"rate limit\"). Try again later                                                                                                                     |\n| 5xx  | Server Errors        | Something went wrong with the Unify API. These errors are logged on our side. You can contact our team to resolve the issue.                                                                             |\n\n### Handling errors\n\nThe Unify API and SDKs can produce errors for many reasons, such as a failed requests due to misconfigured integrations, invalid parameters, authentication errors, and network unavailability.\n\n### Error Types\n\n#### RequestValidationError\n\nRequest is not valid for the current endpoint. The response body will include details on the validation error. Check the spelling and types of your attributes, and ensure you are not passing data that is outside of the specification.\n\n#### UnsupportedFiltersError\n\nFilters in the request are valid, but not supported by the connector. Remove the unsupported filter(s) to get a successful response.\n\n#### UnsupportedSortFieldError\n\nSort field (`sort[by]`) in the request is valid, but not supported by the connector. Replace or remove the sort field to get a successful response.\n\n#### InvalidCursorError\n\nPagination cursor in the request is not valid for the current connector. Make sure to use a cursor returned from the API, for the same connector.\n\n#### ConnectorExecutionError\n\nA Unified API request made via one of our downstream connectors returned an unexpected error. The `status_code` returned is proxied through to error response along with their original response via the error detail. An operation the connector does not support returns `ConnectorOperationUnsupportedError` instead.\n\n#### UnauthorizedError\n\nWe were unable to authorize the request as made. This can happen for a number of reasons, from missing header params to passing an incorrect authorization token. Verify your Api Key is being set correctly in the authorization header. ie: `Authorization: 'Bearer <API KEY>'`\n\n#### ConnectorCredentialsError\n\nA request using a given connector has not been authorized. Ensure the connector you are trying to use has been configured correctly and been authorized for use.\n\n#### ConnectorDisabledError\n\nA request has been made to a connector that has since been disabled. This may be temporary - You can contact our team to resolve the issue.\n\n#### ConnectorRateLimitError\n\nYou sent too many request to a connector. These rate limits vary from connector to connector. You will need to try again later.\n\n#### RequestLimitError\n\nYou have reached the number of requests included in your Free Tier Subscription. You will not be able to make further requests until you upgrade your subscription. Please reach out to sales@apideck.com to continue making requests.\n\n#### EntityNotFoundError\n\nYou've made a request for a resource or route that does not exist. Verify your path parameters or any identifiers used to fetch this resource.\n\n#### OAuthCredentialsNotFoundError\n\nWhen adding a connector integration that implements OAuth, both a `client_id` and `client_secret` must be provided before any authorizations can be performed. Verify the integration has been configured properly before continuing.\n\n#### IntegrationNotFoundError\n\nThe requested connector integration could not be found associated to your `application_id`. Verify your `application_id` is correct, and that this connector has been added and configured for your application.\n\n#### ConnectionNotFoundError\n\nA valid connection could not be found associated to your `application_id`. Something _may_ have interrupted the authorization flow. You may need to start the connector authorization process again.\n\n#### ConnectionSettingsError\n\nThe connector has required settings that were not supplied. Verify `connection.settings` contains all required settings for the connector to be callable.\n\n#### ConnectorNotFoundError\n\nA request was made for an unknown connector. Verify your `service_id` is spelled correctly, and that this connector is enabled for your provided `unified_api`.\n\n#### OAuthRedirectUriError\n\nA request was made either in a connector authorization flow, or attempting to revoke connector access without a valid `redirect_uri`. This is the url the user should be returned to on completion of process.\n\n#### OAuthInvalidStateError\n\nThe state param is required and is used to ensure the outgoing authorization state has not been altered before the user is redirected back. It also contains required params needed to identify the connector being used. If this has been altered, the authorization will not succeed.\n\n#### OAuthCodeExchangeError\n\nWhen attempting to exchange the authorization code for an `access_token` during an OAuth flow, an error occurred. This may be temporary. You can reattempt authorization or contact our team to resolve the issue.\n\n#### OAuthConnectorError\n\nIt seems something went wrong on the connector side. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### MappingError\n\nThere was an error attempting to retrieve the mapping for a given attribute. We've been notified and are working to fix this issue.\n\n#### ConnectorMappingNotFoundError\n\nIt seems the implementation for this connector is incomplete. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorResponseMappingNotFoundError\n\nWe were unable to retrieve the response mapping for this connector. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorOperationMappingNotFoundError\n\nConnector mapping has not been implemented for the requested operation. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorWorkflowMappingError\n\nThe composite api calls required for this operation have not been mapped entirely. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorOperationUnsupportedError\n\nYou're attempting a call that is not supported by the connector. It's likely this operation is supported by another connector, but we're unable to implement for this one. No request is sent to the connector, so retrying will not help.\n\nReturned with status `405 Method Not Allowed`. The `Allow` header lists the methods the connector does support on the same URL, and is empty when no other method is known to be served.\n\n#### PaginationNotSupportedError\n\nPagination is not yet supported for this connector, try removing limit and/or cursor from the query. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n## API Design\n\n### API Styles and data formats\n\n#### REST API\n\nThe API is organized around [REST](https://restfulapi.net/), providing simple and predictable URIs to access and modify objects. Requests support standard HTTP methods like GET, PUT, POST, and DELETE and standard status codes. JSON is returned by all API responses, including errors. In all API requests, you must set the content-type HTTP header to application/json. All API requests must be made over HTTPS. Calls made over HTTP will fail.\n\n##### Available HTTP methods\n\nThe Apideck API uses HTTP verbs to understand if you want to read (GET), delete (DELETE) or create (POST) an object. When your web application cannot do a POST or DELETE, we provide the ability to set the method through the query parameter \\_method.\n\n```\nPOST /messages\nGET /messages\nGET /messages/{messageId}\nPATCH /messages/{messageId}\nDELETE /messages/{messageId}\n```\n\nResponse bodies are always UTF-8 encoded JSON objects, unless explicitly documented otherwise. For some endpoints and use cases we divert from REST to provide a better developer experience.\n\n### Schema\n\nAll API requests and response bodies adhere to a common JSON format representing individual items, collections of items, links to related items and additional meta data.\n\n### Meta\n\nMeta data can be represented as a top level member named “meta”. Any information may be provided in the meta data. It’s most common use is to return the total number of records when requesting a collection of resources.\n\n### Request IDs\n\nApplication responses include the parent Apideck request identifier in the `x-apideck-request-id` response header, on both success and error responses. This value matches the parent request log ID in your Dashboard; it does not identify a child request to a downstream service. Include it when contacting support about a request. Errors generated by API Gateway before application code runs may omit this header.\n\n### Fixed field types\n\n#### Dates\n\nThe dates returned by the API are all represented in UTC (ISO8601 format).\n\nThis example\_`2019-11-14T00:55:31.820Z`\_is defined by the\_ISO 8601\_standard. The\_T\_in the middle separates the year-month-day portion from the hour-minute-second portion. The\_Z\_on the end means UTC, that is, an offset-from-UTC of zero hours-minutes-seconds. The\_Z\_is pronounced \"Zulu\" per military/aviation tradition.\n\nThe ISO 8601 standard is more modern. The formats are wisely designed to be easy to parse by machine as well as easy to read by humans across cultures.\n\n#### Currencies\n\nAll currency codes conform to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217).\n\n## Support\n\nIf you have problems or need help with your case, you can always reach out to our Support.\n\n## Static IP\n\nSome of the APIs you want to use can require a static IP. Apideck's static IP feature allows you to use Apideck with a fixed IP avoiding the need for you to set up your own infrastructure. This feature is currently available to all Apideck customers.\nTo use this feature, the API Vendor will need to whitelist the associated static IP addresses.\nThe provided static IP addresses are fixed to their specified region and shared by all customers who use this feature.\n\n- EU Central 1: **18.197.244.247**, **18.156.9.3**, **3.65.139.215**\n- Other: upcoming\n\n  More info about our data security can be found at [https://compliance.apideck.com/](https://compliance.apideck.com/)\n\n"
   contact:
@@ -282,6 +282,22 @@ components:
       explode: true
       schema:
         $ref: '#/components/schemas/GoodsReceiptsSort'
+    timeEntriesFilter:
+      name: filter
+      in: query
+      description: Apply filters
+      style: deepObject
+      explode: true
+      schema:
+        $ref: '#/components/schemas/TimeEntriesFilter'
+    timeEntriesSort:
+      name: sort
+      in: query
+      description: Apply sorting
+      style: deepObject
+      explode: true
+      schema:
+        $ref: '#/components/schemas/TimeEntriesSort'
     journalEntriesFilter:
       name: filter
       in: query
@@ -2566,6 +2582,56 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/UpdatePaymentMethodResponse'
+    GetTimeEntriesResponse:
+      headers:
+        x-apideck-request-id:
+          schema:
+            $ref: '#/components/schemas/RequestId'
+      description: Time Entries
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GetTimeEntriesResponse'
+    GetTimeEntryResponse:
+      headers:
+        x-apideck-request-id:
+          schema:
+            $ref: '#/components/schemas/RequestId'
+      description: Time Entries
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GetTimeEntryResponse'
+    CreateTimeEntryResponse:
+      headers:
+        x-apideck-request-id:
+          schema:
+            $ref: '#/components/schemas/RequestId'
+      description: Time Entries
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateTimeEntryResponse'
+    UpdateTimeEntryResponse:
+      headers:
+        x-apideck-request-id:
+          schema:
+            $ref: '#/components/schemas/RequestId'
+      description: Time Entries
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateTimeEntryResponse'
+    DeleteTimeEntryResponse:
+      headers:
+        x-apideck-request-id:
+          schema:
+            $ref: '#/components/schemas/RequestId'
+      description: Time Entries
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DeleteTimeEntryResponse'
   schemas:
     RequestId:
       description: Identifier of the parent Apideck request, matching its request log ID. Included on application responses, including errors. Errors generated by API Gateway before application code runs may omit this header.
@@ -26484,6 +26550,530 @@ components:
           $ref: '#/components/schemas/UnifiedId'
         _raw:
           $ref: '#/components/schemas/Raw'
+    TimeEntry:
+      type: object
+      title: Time Entry
+      x-apideck-schema-id: TimeEntry
+      description: 'Hours worked by one person on one date, with what is needed to cost the job and to bill the customer. It is a costing and billing record, not a payroll timesheet: saving one does not post to the general ledger and creates no receivable or payable.'
+      additionalProperties: false
+      required:
+        - transaction_date
+        - hours
+      x-apideck-strict-required:
+        - id
+        - transaction_date
+        - hours
+      x-apideck-strict-any-of:
+        - required:
+            - employee
+        - required:
+            - supplier
+        - required:
+            - user_id
+      x-apideck-weights:
+        id: critical
+        downstream_id: low
+        employee: high
+        supplier: medium
+        user_id: medium
+        transaction_date: critical
+        start_time: low
+        end_time: low
+        hours: critical
+        customer: high
+        project_id: high
+        task_id: medium
+        item: medium
+        rebilling: high
+        hourly_rate: medium
+        cost_rate: medium
+        description: medium
+        status: low
+        department_id: low
+        location_id: low
+        company_id: low
+        tracking_categories: low
+        custom_fields: low
+        custom_mappings: low
+        row_version: edge-case
+        updated_by: edge-case
+        created_by: edge-case
+        updated_at: high
+        created_at: medium
+        pass_through: low
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        downstream_id:
+          $ref: '#/components/schemas/DownstreamId'
+        employee:
+          $ref: '#/components/schemas/LinkedEmployee'
+        supplier:
+          $ref: '#/components/schemas/LinkedSupplier'
+        user_id:
+          type: string
+          title: User ID
+          description: ID of the accounting-system user who logged the time, for systems that record time against application users rather than employees or suppliers. One of `employee`, `supplier` or `user_id` identifies who worked.
+          example: 740add2a-a703-4b8a-a670-1093919c2040
+          nullable: true
+        transaction_date:
+          $ref: '#/components/schemas/TransactionDate'
+        start_time:
+          type: string
+          title: Start time
+          description: When the work started, for systems that record start and end times.
+          format: date-time
+          example: '2026-09-01T09:00:00.000Z'
+          nullable: true
+        end_time:
+          type: string
+          title: End time
+          description: When the work ended, for systems that record start and end times.
+          format: date-time
+          example: '2026-09-01T13:30:00.000Z'
+          nullable: true
+        hours:
+          type: number
+          title: Hours
+          description: Time worked, in decimal hours (4 hours 45 minutes is 4.75). Some accounting systems accept zero, and some correct time with a negative entry; others reject both.
+          example: 4.75
+        customer:
+          $ref: '#/components/schemas/LinkedCustomer'
+        project_id:
+          $ref: '#/components/schemas/AccountingProjectId'
+        task_id:
+          type: string
+          title: Task ID
+          description: ID of the task, within the project in `project_id`, that the time was logged against. Used by systems that log time per project task. Tasks are not a unified resource, so the ID is the accounting system's own.
+          example: 7be77337-feec-4458-bb1b-dbaa5a4aafce
+          nullable: true
+        item:
+          $ref: '#/components/schemas/LinkedInvoiceItem'
+        rebilling:
+          $ref: '#/components/schemas/Rebilling'
+        hourly_rate:
+          type: number
+          title: Hourly rate
+          description: 'Billing rate: the amount per hour charged to the customer for this time. It is not what the person is paid. The amount has no currency of its own: accounting systems store time rates as plain amounts and apply them when the time is invoiced.'
+          example: 75
+          nullable: true
+        cost_rate:
+          type: number
+          title: Cost rate
+          description: Internal cost per hour of this time, used for job costing. It is an estimate for cost reports, and saving it posts nothing. The labour cost in the ledger comes from payroll, from a supplier bill or, in accounting systems that post time, from posting the approved time. The amount has no currency of its own.
+          example: 35
+          nullable: true
+        description:
+          type: string
+          title: Description
+          description: Description of the work performed.
+          example: Roof tear-off and underlayment
+          nullable: true
+        status:
+          type: string
+          title: Status
+          description: Approval and posting status of the time entry, for systems with a time approval flow. `posted` means the accounting system has posted the time to its ledger or journals. Approved and posted time usually can no longer be changed. Most systems set the status through their own approval flow; whether it can be written depends on the connector.
+          example: approved
+          x-apideck-enum-id: time_entries.status
+          enum:
+            - draft
+            - pending_approval
+            - approved
+            - rejected
+            - posted
+            - other
+          nullable: true
+        department_id:
+          $ref: '#/components/schemas/DepartmentId'
+        location_id:
+          $ref: '#/components/schemas/LocationId'
+        company_id:
+          $ref: '#/components/schemas/AccountingCompanyId'
+        tracking_categories:
+          $ref: '#/components/schemas/LinkedTrackingCategories'
+        custom_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomField'
+        custom_mappings:
+          $ref: '#/components/schemas/CustomMappings'
+        row_version:
+          $ref: '#/components/schemas/RowVersion'
+        updated_by:
+          $ref: '#/components/schemas/UpdatedBy'
+        created_by:
+          $ref: '#/components/schemas/CreatedBy'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        pass_through:
+          $ref: '#/components/schemas/PassThroughBody'
+    TimeEntryUpdateInput:
+      type: object
+      x-apideck-schema-id: TimeEntryUpdateInput
+      description: The writable shape of TimeEntry for a single-record update. Identical to the model with the read-only properties removed and no required properties, because PATCH is partial and the API already validates it that way.
+      additionalProperties: false
+      x-apideck-weights:
+        employee: high
+        supplier: medium
+        user_id: medium
+        transaction_date: critical
+        start_time: low
+        end_time: low
+        hours: critical
+        customer: high
+        project_id: high
+        task_id: medium
+        item: medium
+        rebilling: high
+        hourly_rate: medium
+        cost_rate: medium
+        description: medium
+        status: low
+        department_id: low
+        location_id: low
+        company_id: low
+        tracking_categories: low
+        custom_fields: low
+        row_version: edge-case
+        pass_through: low
+      properties:
+        employee:
+          $ref: '#/components/schemas/LinkedEmployee'
+        supplier:
+          $ref: '#/components/schemas/LinkedSupplier'
+        user_id:
+          type: string
+          title: User ID
+          description: ID of the accounting-system user who logged the time, for systems that record time against application users rather than employees or suppliers. One of `employee`, `supplier` or `user_id` identifies who worked.
+          example: 740add2a-a703-4b8a-a670-1093919c2040
+          nullable: true
+        transaction_date:
+          $ref: '#/components/schemas/TransactionDate'
+        start_time:
+          type: string
+          title: Start time
+          description: When the work started, for systems that record start and end times.
+          format: date-time
+          example: '2026-09-01T09:00:00.000Z'
+          nullable: true
+        end_time:
+          type: string
+          title: End time
+          description: When the work ended, for systems that record start and end times.
+          format: date-time
+          example: '2026-09-01T13:30:00.000Z'
+          nullable: true
+        hours:
+          type: number
+          title: Hours
+          description: Time worked, in decimal hours (4 hours 45 minutes is 4.75). Some accounting systems accept zero, and some correct time with a negative entry; others reject both.
+          example: 4.75
+        customer:
+          $ref: '#/components/schemas/LinkedCustomer'
+        project_id:
+          $ref: '#/components/schemas/AccountingProjectId'
+        task_id:
+          type: string
+          title: Task ID
+          description: ID of the task, within the project in `project_id`, that the time was logged against. Used by systems that log time per project task. Tasks are not a unified resource, so the ID is the accounting system's own.
+          example: 7be77337-feec-4458-bb1b-dbaa5a4aafce
+          nullable: true
+        item:
+          $ref: '#/components/schemas/LinkedInvoiceItem'
+        rebilling:
+          $ref: '#/components/schemas/Rebilling'
+        hourly_rate:
+          type: number
+          title: Hourly rate
+          description: 'Billing rate: the amount per hour charged to the customer for this time. It is not what the person is paid. The amount has no currency of its own: accounting systems store time rates as plain amounts and apply them when the time is invoiced.'
+          example: 75
+          nullable: true
+        cost_rate:
+          type: number
+          title: Cost rate
+          description: Internal cost per hour of this time, used for job costing. It is an estimate for cost reports, and saving it posts nothing. The labour cost in the ledger comes from payroll, from a supplier bill or, in accounting systems that post time, from posting the approved time. The amount has no currency of its own.
+          example: 35
+          nullable: true
+        description:
+          type: string
+          title: Description
+          description: Description of the work performed.
+          example: Roof tear-off and underlayment
+          nullable: true
+        status:
+          type: string
+          title: Status
+          description: Approval and posting status of the time entry, for systems with a time approval flow. `posted` means the accounting system has posted the time to its ledger or journals. Approved and posted time usually can no longer be changed. Most systems set the status through their own approval flow; whether it can be written depends on the connector.
+          example: approved
+          x-apideck-enum-id: time_entries.status
+          enum:
+            - draft
+            - pending_approval
+            - approved
+            - rejected
+            - posted
+            - other
+          nullable: true
+        department_id:
+          $ref: '#/components/schemas/DepartmentId'
+        location_id:
+          $ref: '#/components/schemas/LocationId'
+        company_id:
+          $ref: '#/components/schemas/AccountingCompanyId'
+        tracking_categories:
+          $ref: '#/components/schemas/LinkedTrackingCategories'
+        custom_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomField'
+        row_version:
+          $ref: '#/components/schemas/RowVersion'
+        pass_through:
+          $ref: '#/components/schemas/PassThroughBody'
+    TimeEntriesFilter:
+      type: object
+      x-apideck-schema-id: TimeEntriesFilter
+      example:
+        updated_since: '2026-09-01T07:43:32.000Z'
+        start_date: '2026-09-01'
+        end_date: '2026-09-30'
+        project_id: '123456'
+      properties:
+        updated_since:
+          type: string
+          title: Updated since (timestamp)
+          format: date-time
+          example: '2026-09-01T07:43:32.000Z'
+        start_date:
+          type: string
+          format: date
+          title: Start date
+          description: Return time entries dated on or after this date (inclusive).
+          example: '2026-09-01'
+        end_date:
+          type: string
+          format: date
+          title: End date
+          description: Return time entries dated on or before this date (inclusive).
+          example: '2026-09-30'
+        employee_id:
+          type: string
+          title: Employee ID
+          description: Return only time logged by this employee. Connectors without support reject this filter with UnsupportedFiltersError.
+          example: '55'
+        customer_id:
+          type: string
+          title: Customer ID
+          description: Return only time logged against this customer.
+          example: '21'
+        project_id:
+          type: string
+          title: Project ID
+          description: Return only time logged against this project.
+          example: '123456'
+      additionalProperties: false
+    TimeEntriesSort:
+      type: object
+      x-apideck-schema-id: TimeEntriesSort
+      example:
+        by: transaction_date
+        direction: desc
+      properties:
+        by:
+          type: string
+          title: By
+          description: The field on which to sort the Time Entries
+          x-apideck-enum-id: time_entries.sort_by
+          enum:
+            - transaction_date
+            - updated_at
+            - created_at
+          example: transaction_date
+        direction:
+          $ref: '#/components/schemas/SortDirection'
+      additionalProperties: false
+    GetTimeEntriesResponse:
+      type: object
+      x-apideck-schema-id: GetTimeEntriesResponse
+      required:
+        - status_code
+        - status
+        - service
+        - resource
+        - operation
+        - data
+      properties:
+        status_code:
+          type: integer
+          description: HTTP Response Status Code
+          example: 200
+        status:
+          type: string
+          description: HTTP Response Status
+          example: OK
+        service:
+          type: string
+          description: Apideck ID of service provider
+          example: quickbooks
+        resource:
+          type: string
+          description: Unified API resource name
+          example: TimeEntries
+        operation:
+          type: string
+          description: Operation performed
+          example: all
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeEntry'
+        meta:
+          $ref: '#/components/schemas/Meta'
+        links:
+          $ref: '#/components/schemas/Links'
+        _raw:
+          $ref: '#/components/schemas/Raw'
+    GetTimeEntryResponse:
+      type: object
+      x-apideck-schema-id: GetTimeEntryResponse
+      required:
+        - status_code
+        - status
+        - service
+        - resource
+        - operation
+        - data
+      properties:
+        status_code:
+          type: integer
+          description: HTTP Response Status Code
+          example: 200
+        status:
+          type: string
+          description: HTTP Response Status
+          example: OK
+        service:
+          type: string
+          description: Apideck ID of service provider
+          example: quickbooks
+        resource:
+          type: string
+          description: Unified API resource name
+          example: TimeEntries
+        operation:
+          type: string
+          description: Operation performed
+          example: one
+        data:
+          $ref: '#/components/schemas/TimeEntry'
+        meta:
+          $ref: '#/components/schemas/Meta'
+        _raw:
+          $ref: '#/components/schemas/Raw'
+    CreateTimeEntryResponse:
+      type: object
+      required:
+        - status_code
+        - status
+        - service
+        - resource
+        - operation
+        - data
+      properties:
+        status_code:
+          type: integer
+          description: HTTP Response Status Code
+          example: 200
+        status:
+          type: string
+          description: HTTP Response Status
+          example: OK
+        service:
+          type: string
+          description: Apideck ID of service provider
+          example: quickbooks
+        resource:
+          type: string
+          description: Unified API resource name
+          example: TimeEntries
+        operation:
+          type: string
+          description: Operation performed
+          example: add
+        data:
+          $ref: '#/components/schemas/UnifiedId'
+        _raw:
+          $ref: '#/components/schemas/Raw'
+    UpdateTimeEntryResponse:
+      type: object
+      required:
+        - status_code
+        - status
+        - service
+        - resource
+        - operation
+        - data
+      properties:
+        status_code:
+          type: integer
+          description: HTTP Response Status Code
+          example: 200
+        status:
+          type: string
+          description: HTTP Response Status
+          example: OK
+        service:
+          type: string
+          description: Apideck ID of service provider
+          example: quickbooks
+        resource:
+          type: string
+          description: Unified API resource name
+          example: TimeEntries
+        operation:
+          type: string
+          description: Operation performed
+          example: update
+        data:
+          $ref: '#/components/schemas/UnifiedId'
+        _raw:
+          $ref: '#/components/schemas/Raw'
+    DeleteTimeEntryResponse:
+      type: object
+      required:
+        - status_code
+        - status
+        - service
+        - resource
+        - operation
+        - data
+      properties:
+        status_code:
+          type: integer
+          description: HTTP Response Status Code
+          example: 200
+        status:
+          type: string
+          description: HTTP Response Status
+          example: OK
+        service:
+          type: string
+          description: Apideck ID of service provider
+          example: quickbooks
+        resource:
+          type: string
+          description: Unified API resource name
+          example: TimeEntries
+        operation:
+          type: string
+          description: Operation performed
+          example: delete
+        data:
+          $ref: '#/components/schemas/UnifiedId'
+        _raw:
+          $ref: '#/components/schemas/Raw'
   securitySchemes:
     apiKey:
       type: apiKey
@@ -26722,6 +27312,16 @@ tags:
     x-apideck-resource-id: expense-reports
     x-apideck-model:
       $ref: '#/components/schemas/ExpenseReport'
+  - name: Time Entries
+    description: |-
+      A Time Entry records hours worked by an employee, a supplier or an accounting-system user on a date, optionally against a customer, project, task and service item, with rebilling status and rates. It is the source of labour hours for job costing and for billing time to customers.
+
+      It is a costing and billing record, not a payroll timesheet and not a ledger posting. Saving a time entry creates no journal entry, no receivable and no payable; some accounting systems post labour cost later, when the time is approved or posted. `hourly_rate` (the billing rate) and `cost_rate` are per-hour amounts used to bill and to cost the time. The labour cost in the ledger comes from payroll, from a supplier bill or, in accounting systems that post time, from posting the approved time, so recording a bill or a journal entry for the same hours can count the cost twice in job costing. Time for a supplier records who worked, not what is owed to them. Where the accounting system runs payroll, time for an employee may also feed payroll.
+
+      One of `employee`, `supplier` or `user_id` identifies who worked. The service `item` decides the income account the time is billed to. With a `project_id`, `customer` can be the project's own customer record instead of the customer it belongs to.
+    x-apideck-resource-id: time-entries
+    x-apideck-model:
+      $ref: '#/components/schemas/TimeEntry'
 paths:
   /accounting/tax-rates:
     get:
@@ -53395,6 +53995,12 @@ paths:
             `status` is `active` or `inactive`: an employee released in QuickBooks keeps that status and carries the release date in `termination_date`. Supported filters: `status` (`active` or `inactive`) and `updated_since`. Social security numbers are never returned.
 
             QuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.
+        - connector: quickbooks
+          description: |
+            Without `filter[status]`, QuickBooks returns only active employees; `filter[status]=inactive`
+            returns the inactive ones. QuickBooks has two states, so `status` is `active` or `inactive`
+            and `filter[status]=terminated` is treated as `inactive`. `employee_number` and `display_id`
+            both carry the QuickBooks employee number.
         - connector: netsuite
           description: |
             `filter[subsidiary_id]` is rejected on this resource, so the `x-apideck-company-id` header is the only per-request override of the connection's Default Subsidiary. The connector rejects every other filter here too, including the `updated_since` and `status` the schema declares.
@@ -53455,6 +54061,15 @@ paths:
             An employee needs `display_name` or `first_name`; `display_name` defaults to the first and last name. One address (`line1`, `line2`, `city`, `state`, `postal_code`, `country`), the `primary` and `mobile` phone numbers and one email are written. `notes`, a fax number and further address lines are not written. Social security numbers are never written.
 
             Writes are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the employee. List employees to find it before retrying: sending the create again adds a second employee.
+        - connector: quickbooks
+          description: |
+            `first_name` and `last_name` are required: without either QuickBooks returns `400`, even when
+            `display_name` is sent.
+            `display_name` must be unique: a name that already exists returns `400`. Only the `primary` email, the `primary` and
+            `mobile` phone numbers and one address, the `primary` one or else the first, are written. `gender` accepts `male` and
+            `female`. `job_title`, `is_contractor`, `department`, `location`, `manager`, `subsidiary`,
+            `tracking_categories`, `currency`, `notes`, `bank_account` and `custom_fields` are not
+            supported.
         - connector: netsuite
           description: |
             Date-only fields need no configuration: NetSuite converts the datetime it receives into the
@@ -53680,6 +54295,14 @@ paths:
             The same fields are written as on create; `notes` and a fax number are not. A field cannot be cleared by sending `null`: it keeps its value.
 
             Updates need `row_version` from a prior read of the record. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it, and the change can take a few minutes to show when the record is read back.
+        - connector: quickbooks
+          description: |
+            Only the fields sent are changed. As on create, one address is written: the `primary` one, or
+            else the first. QuickBooks cannot delete an employee, so `DELETE` is not
+            supported: send `status: inactive` instead. QuickBooks then appends ` (deleted)` to the
+            display name and leaves the employee out of the default list. `termination_date` does not
+            change the status. The employee's billing rate, which the unified model does not carry, is
+            kept on update.
         - connector: netsuite
           description: |
             Date-only fields need no configuration: NetSuite converts the datetime it receives into the
@@ -54999,6 +55622,508 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/DeleteExpenseReportResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '402':
+          $ref: '#/components/responses/PaymentRequiredResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowedResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableResponse'
+        default:
+          $ref: '#/components/responses/UnexpectedErrorResponse'
+      x-apideck-api: accounting
+      x-codeSamples:
+        - lang: TypeScript
+          label: Node
+          source:
+            id: id_example
+  /accounting/time-entries:
+    get:
+      tags:
+        - Time Entries
+      operationId: timeEntriesAll
+      summary: List Time Entries
+      description: List Time Entries
+      parameters:
+        - $ref: '#/components/parameters/raw'
+        - $ref: '#/components/parameters/consumerId'
+        - $ref: '#/components/parameters/applicationId'
+        - $ref: '#/components/parameters/serviceId'
+        - $ref: '#/components/parameters/companyId'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/fields'
+        - $ref: '#/components/parameters/timeEntriesFilter'
+        - $ref: '#/components/parameters/timeEntriesSort'
+        - $ref: '#/components/parameters/passThrough'
+      security:
+        - apiKey: []
+      x-apideck-gotchas:
+        - connector: quickbooks
+          description: |
+            QuickBooks cannot filter time activities by person, so `filter[employee_id]` is rejected with
+            `UnsupportedFiltersError`. Filter by `customer_id`, `project_id` or the date range instead.
+            `filter[project_id]` takes a QuickBooks project id; another numeric id returns `400`. Time
+            logged for a vendor is returned with `supplier` instead of `employee`. `department_id` and
+            `location_id` both carry the QuickBooks Location. For entries logged with start and end
+            times, `hours` is the clock time between them minus the break, as QuickBooks counts it; a
+            shift past midnight ends the next day. On the night of a daylight-saving change that
+            `end_time` can be one hour off, because QuickBooks does not return the company time zone;
+            `hours` is not affected.
+        - connector: netsuite
+          description: |
+            Time entries are NetSuite time records (Track Time). The NetSuite account needs the Time
+            Tracking feature, and the connection's role the `Transactions → Track Time` permission.
+            The role installed by the Apideck bundle does not include that permission: add it to the
+            role. The list asks NetSuite for actual time
+            only; whether that excludes planned and allocated time could not be verified, because the
+            test account has none. Sorting is not supported, and `limit` below 5 returns `400`.
+            A NetSuite time record has one customer field, which holds a customer or a project. Time
+            logged on a project is returned with `project_id` and with the project's customer as
+            `customer`, or with `project_id` alone when the project has no customer. On a sub-project,
+            `project_id` is the sub-project and `customer` the customer above its parent projects. The person is
+            returned as `employee`, or as `supplier` when the time was logged for a vendor; NetSuite
+            keeps both in one field. Telling these apart takes extra NetSuite requests per page, and per
+            entry read by id: one when an entry has a customer or project, one more for each level above
+            a project up to its customer (up to five levels of projects), one for the persons, and one
+            more when a person is not an employee. If any of them fails, the read returns `502`; the connection's role needs permission to
+            view projects, employees and vendors. `filter[employee_id]` also takes a vendor id. `filter[customer_id]` and `filter[project_id]` both match that single field:
+            `filter[customer_id]` returns time logged directly on the customer and not time logged on
+            its projects, and when both filters are sent only `filter[project_id]` is used.
+            `filter[start_date]` and `filter[end_date]` are inclusive, and
+            `filter[updated_since]` includes entries modified in that same second. `company_id` is the
+            subsidiary, which NetSuite takes from the employee or vendor. The list is limited to one subsidiary
+            by the `x-apideck-company-id` header or by the connection's Default Subsidiary; getting an
+            entry by id is not limited. `start_time` and `end_time` are not returned: NetSuite's API
+            gives a time record a duration and no start or end time. `hourly_rate` is the rate stored
+            on the time record, a custom rate or the rate of a price level; time billed at the item's
+            base price stores none and is returned without `hourly_rate`. `cost_rate` is the Labor
+            Cost on the employee or vendor record, as it is when the entry is read, not when the time
+            was logged; it is returned only when the account has the Job Costing and Project Budgeting
+            feature and the person has a Labor Cost. `status`, `task_id`, `rebilling.rebill_status`
+            and custom fields are not returned.
+      responses:
+        '200':
+          $ref: '#/components/responses/GetTimeEntriesResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '402':
+          $ref: '#/components/responses/PaymentRequiredResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowedResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableResponse'
+        default:
+          $ref: '#/components/responses/UnexpectedErrorResponse'
+      x-apideck-api: accounting
+      x-codeSamples:
+        - lang: TypeScript
+          label: Node
+          source: {}
+    post:
+      tags:
+        - Time Entries
+      operationId: timeEntriesAdd
+      summary: Create Time Entry
+      description: Create Time Entry
+      parameters:
+        - $ref: '#/components/parameters/raw'
+        - $ref: '#/components/parameters/consumerId'
+        - $ref: '#/components/parameters/applicationId'
+        - $ref: '#/components/parameters/serviceId'
+      security:
+        - apiKey: []
+      x-apideck-gotchas:
+        - connector: quickbooks
+          description: |
+            Send `employee` or `supplier`: without one QuickBooks returns `400`. When both are sent, only
+            `employee` is used. `hours` is stored as whole hours and minutes, rounded to the nearest
+            minute; zero is accepted and negative hours return `400`. When `transaction_date` is `null`,
+            QuickBooks dates the entry today. QuickBooks keeps `hourly_rate`
+            only on billable time: send `rebilling.rebillable: true`, which needs a `customer`. When
+            `rebilling.rebillable` is not sent the time is not billable. Billable time sent without
+            `hourly_rate` is stored with a rate of 0. `project_id` takes the id of a project from the
+            Projects resource; QuickBooks then stores and returns the project's own customer record as
+            `customer`, which the Customers resource returns with `project: true` and its `parent`.
+            Without `item`, QuickBooks uses the company's default time item; the item decides the income
+            account when the time is invoiced. A time entry does not change the QuickBooks ledger. Only the first entry of
+            `tracking_categories` is written. `start_time` and `end_time` are returned but this connector
+            does not write them. `rebilling.rebill_status` is set by QuickBooks: `pending` for billable time and `billed` once
+            it is added to an invoice in QuickBooks. An invoice created through the API for the same hours
+            does not mark the time as billed, so it stays `pending` and can be invoiced again in
+            QuickBooks. QuickBooks does not return the invoice, so `rebilling.linked_transaction_id` is
+            not available; only `rebilling.rebillable` is written. `user_id`, `task_id` and `status` are not supported.
+        - connector: netsuite
+          description: |
+            Send `employee`, or `supplier` for time logged by a vendor: without one NetSuite returns
+            `400`. NetSuite accepts only a vendor marked as a project resource (Project Resource, on
+            the Financial subtab of the vendor) and refuses any other vendor with `400`. When both are
+            sent, only `employee` is used. `user_id` is not written. `hours` is stored to the
+            minute (1.333 becomes 1 hour 20 minutes); zero and negative hours are accepted. When
+            `transaction_date` is `null`, NetSuite dates the entry today. `project_id` is written to
+            the record's customer field when it is sent, otherwise `customer.id` is. The customer or
+            project must belong to the subsidiary of the employee or vendor. Send an `item` (a service item) with a
+            customer or a project: without one NetSuite returned `400` for a customer and for a
+            project that belongs to a customer, and accepted a project that has no customer. Billable
+            time
+            (`rebilling.rebillable: true`) needs a customer or a project. `company_id` is not
+            written: the entry takes the subsidiary of the employee or vendor. When they are not
+            sent, `department_id`, `location_id` and the class (the first entry of
+            `tracking_categories`, the only one written) come from the employee; time logged for a
+            vendor has no department or class unless they are sent. When the employee or vendor has
+            no location of their own, NetSuite returns `400` unless `location_id` is sent.
+            From `rebilling`, only `rebillable` is written. `hourly_rate` is written as a custom rate
+            (price level "(Custom)", with Lock this Rate set), also on time that is not billable. It
+            needs the accounting preference Override Rates on Time Records (Setup > Accounting >
+            Preferences > Accounting Preferences > Time & Expenses): until NetSuite applies it, the
+            request returns `201` and no rate is stored, and after the preference was turned on
+            NetSuite took more than ten minutes to apply it. `start_time` and `end_time` are not
+            written: NetSuite's API has no start or end time on a time record. `cost_rate` is not
+            written: NetSuite takes it from the employee or vendor. `status`, `task_id` and
+            `custom_fields` are not written.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeEntry'
+      responses:
+        '201':
+          $ref: '#/components/responses/CreateTimeEntryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '402':
+          $ref: '#/components/responses/PaymentRequiredResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowedResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableResponse'
+        default:
+          $ref: '#/components/responses/UnexpectedErrorResponse'
+      x-apideck-api: accounting
+      x-codeSamples:
+        - lang: TypeScript
+          label: Node
+          source:
+            timeEntry:
+              employee:
+                id: '12345'
+                display_id: EH
+                display_name: Ester Henderson
+              supplier:
+                id: '12345'
+                display_name: Windsurf Shop
+                address:
+                  id: '123'
+                  type: primary
+                  string: 25 Spring Street, Blackburn, VIC 3130
+                  name: HQ US
+                  line1: Main street
+                  line2: 'apt #'
+                  line3: 'Suite #'
+                  line4: delivery instructions
+                  line5: 'Attention: Finance Dept'
+                  street_number: '25'
+                  city: San Francisco
+                  state: CA
+                  postal_code: '94104'
+                  country: US
+                  latitude: '40.759211'
+                  longitude: '-73.984638'
+                  county: Santa Clara
+                  contact_name: Elon Musk
+                  salutation: Mr
+                  phone_number: 111-111-1111
+                  fax: 122-111-1111
+                  email: elon@musk.com
+                  website: https://elonmusk.com
+                  notes: Address notes or delivery instructions.
+                  row_version: 1-12345
+              user_id: 740add2a-a703-4b8a-a670-1093919c2040
+              transaction_date: '2021-05-01T12:00:00.000Z'
+              start_time: '2026-09-01T09:00:00.000Z'
+              end_time: '2026-09-01T13:30:00.000Z'
+              hours: 4.75
+              customer:
+                id: '12345'
+                display_name: Windsurf Shop
+                name: Windsurf Shop
+                email: boring@boring.com
+              project_id: '12345'
+              task_id: 7be77337-feec-4458-bb1b-dbaa5a4aafce
+              item:
+                id: '12344'
+                code: 120-C
+                name: Model Y
+              rebilling:
+                rebillable: true
+                rebill_status: billed
+                linked_transaction_id: txn_abc123
+                linked_transaction_line_id: line_xyz789
+              hourly_rate: 75
+              cost_rate: 35
+              description: Roof tear-off and underlayment
+              status: approved
+              department_id: '12345'
+              location_id: '12345'
+              company_id: '12345'
+              tracking_categories:
+                - id: '123456'
+                  code: '100'
+                  name: New York
+                  parent_id: '123456'
+                  parent_name: New York
+              custom_fields:
+                - id: '2389328923893298'
+                  name: employee_level
+                  ref_name: Marketing
+                  description: Employee Level
+                  value: Uses Salesforce and Marketo
+              row_version: 1-12345
+              pass_through:
+                - service_id: string
+                  operation_id: string
+                  extend_object: {}
+                  extend_paths:
+                    - path: $.nested.property
+                      value: *ref_0
+  /accounting/time-entries/{id}:
+    get:
+      tags:
+        - Time Entries
+      operationId: timeEntriesOne
+      summary: Get Time Entry
+      description: Get Time Entry
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/consumerId'
+        - $ref: '#/components/parameters/applicationId'
+        - $ref: '#/components/parameters/serviceId'
+        - $ref: '#/components/parameters/raw'
+        - $ref: '#/components/parameters/fields'
+      security:
+        - apiKey: []
+      x-apideck-gotchas:
+        - connector: netsuite
+          description: |
+            An id that does not exist returns `400` with NetSuite's "That record does not exist.", not
+            `404`.
+      responses:
+        '200':
+          $ref: '#/components/responses/GetTimeEntryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '402':
+          $ref: '#/components/responses/PaymentRequiredResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowedResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableResponse'
+        default:
+          $ref: '#/components/responses/UnexpectedErrorResponse'
+      x-apideck-api: accounting
+      x-codeSamples:
+        - lang: TypeScript
+          label: Node
+          source:
+            id: id_example
+    patch:
+      tags:
+        - Time Entries
+      operationId: timeEntriesUpdate
+      summary: Update Time Entry
+      description: Update Time Entry
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/consumerId'
+        - $ref: '#/components/parameters/applicationId'
+        - $ref: '#/components/parameters/serviceId'
+        - $ref: '#/components/parameters/raw'
+      security:
+        - apiKey: []
+      x-apideck-gotchas:
+        - connector: quickbooks
+          description: |
+            Only the fields sent are changed; `transaction_date` is kept when it is not sent.
+            `start_time` and `end_time` are not written: the stored times are kept unless `hours` changes
+            the duration. This connector sends sparse updates, in which QuickBooks ignores
+            `null` and empty values, so fields cannot be cleared. On an entry logged with start and end
+            times, `hours` that differs from the stored duration by a minute or more replaces those times
+            with the duration; the same value changes nothing. An entry
+            with a break that runs past midnight can only be updated together with a new `hours`.
+            QuickBooks ignores `hourly_rate` on non-billable time and still returns `200`: send
+            `rebilling.rebillable: true` in the same request. Making time non-billable keeps its rate. Time that has
+            been billed stays billed: `rebilling.rebillable: true` changes nothing, and `false` is rejected
+            with `400` because the time is on an invoice.
+        - connector: netsuite
+          description: |
+            Fields that are not sent are kept, with two exceptions that NetSuite applies itself.
+            Changing the person (`employee` or `supplier`) clears the customer or project, the item,
+            the billable flag, the department, the class and the hourly rate unless they are sent in
+            the same request,
+            and needs `location_id` when the new person has no location of their own; sending the
+            person the entry already has changes nothing. Setting `hours` to zero or below makes billable time non-billable, and
+            raising the hours again does not make it billable again: send `rebilling.rebillable: true`
+            in a later request. To move time from a project to a customer, send `customer` without
+            `project_id`; when both are sent the project is kept. So when sending back the `customer`
+            of an entry that was read, send its `project_id` too, or the time leaves the project. A
+            field cannot be cleared: `null` for `customer`, `department_id`, `location_id`,
+            `description`, `hourly_rate` or `tracking_categories`, an empty `description` and an empty
+            `tracking_categories` are ignored and the request still returns `200`; `null` for
+            `project_id`, `item` or `hours` is rejected with `400`. `hourly_rate` sets a custom rate,
+            also on time billed at a price level. `company_id`, `cost_rate`, `status`, `task_id`,
+            `start_time`, `end_time`, `user_id` and `custom_fields` are ignored. Updating time that is
+            approved, billed or posted could not be tested.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeEntryUpdateInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/UpdateTimeEntryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '402':
+          $ref: '#/components/responses/PaymentRequiredResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowedResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableResponse'
+        default:
+          $ref: '#/components/responses/UnexpectedErrorResponse'
+      x-apideck-api: accounting
+      x-codeSamples:
+        - lang: TypeScript
+          label: Node
+          source:
+            id: id_example
+            timeEntry:
+              employee:
+                id: '12345'
+                display_id: EH
+                display_name: Ester Henderson
+              supplier:
+                id: '12345'
+                display_name: Windsurf Shop
+                address:
+                  id: '123'
+                  type: primary
+                  string: 25 Spring Street, Blackburn, VIC 3130
+                  name: HQ US
+                  line1: Main street
+                  line2: 'apt #'
+                  line3: 'Suite #'
+                  line4: delivery instructions
+                  line5: 'Attention: Finance Dept'
+                  street_number: '25'
+                  city: San Francisco
+                  state: CA
+                  postal_code: '94104'
+                  country: US
+                  latitude: '40.759211'
+                  longitude: '-73.984638'
+                  county: Santa Clara
+                  contact_name: Elon Musk
+                  salutation: Mr
+                  phone_number: 111-111-1111
+                  fax: 122-111-1111
+                  email: elon@musk.com
+                  website: https://elonmusk.com
+                  notes: Address notes or delivery instructions.
+                  row_version: 1-12345
+              user_id: 740add2a-a703-4b8a-a670-1093919c2040
+              transaction_date: '2021-05-01T12:00:00.000Z'
+              start_time: '2026-09-01T09:00:00.000Z'
+              end_time: '2026-09-01T13:30:00.000Z'
+              hours: 4.75
+              customer:
+                id: '12345'
+                display_name: Windsurf Shop
+                name: Windsurf Shop
+                email: boring@boring.com
+              project_id: '12345'
+              task_id: 7be77337-feec-4458-bb1b-dbaa5a4aafce
+              item:
+                id: '12344'
+                code: 120-C
+                name: Model Y
+              rebilling:
+                rebillable: true
+                rebill_status: billed
+                linked_transaction_id: txn_abc123
+                linked_transaction_line_id: line_xyz789
+              hourly_rate: 75
+              cost_rate: 35
+              description: Roof tear-off and underlayment
+              status: approved
+              department_id: '12345'
+              location_id: '12345'
+              company_id: '12345'
+              tracking_categories:
+                - id: '123456'
+                  code: '100'
+                  name: New York
+                  parent_id: '123456'
+                  parent_name: New York
+              custom_fields:
+                - id: '2389328923893298'
+                  name: employee_level
+                  ref_name: Marketing
+                  description: Employee Level
+                  value: Uses Salesforce and Marketo
+              row_version: 1-12345
+              pass_through:
+                - service_id: string
+                  operation_id: string
+                  extend_object: {}
+                  extend_paths:
+                    - path: $.nested.property
+                      value: *ref_0
+    delete:
+      tags:
+        - Time Entries
+      operationId: timeEntriesDelete
+      summary: Delete Time Entry
+      description: Delete Time Entry
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/consumerId'
+        - $ref: '#/components/parameters/applicationId'
+        - $ref: '#/components/parameters/serviceId'
+        - $ref: '#/components/parameters/raw'
+      security:
+        - apiKey: []
+      x-apideck-gotchas:
+        - connector: netsuite
+          description: |
+            Deleting an entry that does not exist, or one already deleted, returns `400`. Deleting time
+            that is approved, billed or posted could not be tested.
+      responses:
+        '200':
+          $ref: '#/components/responses/DeleteTimeEntryResponse'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
         '401':

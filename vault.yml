@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  version: 10.107.1
+  version: 10.107.2
   title: Vault API
   description: |
     Welcome to the Vault API 👋
@@ -874,7 +874,7 @@ components:
       properties:
         event_id:
           type: string
-          description: Unique reference to this request event
+          description: 'Unique identifier of this delivery attempt. Every retry of the same event carries a new `event_id`, so do not use it to detect duplicate deliveries: use the `x-apideck-idempotency-key` header, which is the same on every attempt.'
           example: 9755c355-56c3-4a2f-a2da-86ff4411fccb
         service_id:
           type: string
@@ -894,7 +894,7 @@ components:
           $ref: '#/components/schemas/VaultEventType'
         execution_attempt:
           type: number
-          description: The current count this request event has been attempted
+          description: The delivery attempt number for this event, starting at 1. A retried delivery of the same event has a higher number, a new `event_id` and the same `x-apideck-idempotency-key` header.
           example: 2
         occurred_at:
           type: string
@@ -5748,7 +5748,7 @@ x-webhooks:
         - name: x-apideck-idempotency-key
           in: header
           required: true
-          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          description: Identifies the event being delivered. It is the same on every delivery attempt of the event, including retries, so use it to detect duplicate deliveries. It is derived from the event type, the entity, the service and the event `occurred_at`, so separate events with the same values for all of these share a key. It does not include the consumer, so deduplicate on the pair of `consumer_id` and this key. If the event has no `consumer_id`, use the key alone.
           schema:
             type: string
           example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
@@ -5813,7 +5813,7 @@ x-webhooks:
         - name: x-apideck-idempotency-key
           in: header
           required: true
-          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          description: Identifies the event being delivered. It is the same on every delivery attempt of the event, including retries, so use it to detect duplicate deliveries. It is derived from the event type, the entity, the service and the event `occurred_at`, so separate events with the same values for all of these share a key. It does not include the consumer, so deduplicate on the pair of `consumer_id` and this key. If the event has no `consumer_id`, use the key alone.
           schema:
             type: string
           example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
@@ -5878,7 +5878,7 @@ x-webhooks:
         - name: x-apideck-idempotency-key
           in: header
           required: true
-          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          description: Identifies the event being delivered. It is the same on every delivery attempt of the event, including retries, so use it to detect duplicate deliveries. It is derived from the event type, the entity, the service and the event `occurred_at`, so separate events with the same values for all of these share a key. It does not include the consumer, so deduplicate on the pair of `consumer_id` and this key. If the event has no `consumer_id`, use the key alone.
           schema:
             type: string
           example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
@@ -5943,7 +5943,7 @@ x-webhooks:
         - name: x-apideck-idempotency-key
           in: header
           required: true
-          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          description: Identifies the event being delivered. It is the same on every delivery attempt of the event, including retries, so use it to detect duplicate deliveries. It is derived from the event type, the entity, the service and the event `occurred_at`, so separate events with the same values for all of these share a key. It does not include the consumer, so deduplicate on the pair of `consumer_id` and this key. If the event has no `consumer_id`, use the key alone.
           schema:
             type: string
           example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
@@ -6008,7 +6008,7 @@ x-webhooks:
         - name: x-apideck-idempotency-key
           in: header
           required: true
-          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          description: Identifies the event being delivered. It is the same on every delivery attempt of the event, including retries, so use it to detect duplicate deliveries. It is derived from the event type, the entity, the service and the event `occurred_at`, so separate events with the same values for all of these share a key. It does not include the consumer, so deduplicate on the pair of `consumer_id` and this key. If the event has no `consumer_id`, use the key alone.
           schema:
             type: string
           example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
@@ -6073,7 +6073,7 @@ x-webhooks:
         - name: x-apideck-idempotency-key
           in: header
           required: true
-          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          description: Identifies the event being delivered. It is the same on every delivery attempt of the event, including retries, so use it to detect duplicate deliveries. It is derived from the event type, the entity, the service and the event `occurred_at`, so separate events with the same values for all of these share a key. It does not include the consumer, so deduplicate on the pair of `consumer_id` and this key. If the event has no `consumer_id`, use the key alone.
           schema:
             type: string
           example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
@@ -6138,7 +6138,7 @@ x-webhooks:
         - name: x-apideck-idempotency-key
           in: header
           required: true
-          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          description: Identifies the event being delivered. It is the same on every delivery attempt of the event, including retries, so use it to detect duplicate deliveries. It is derived from the event type, the entity, the service and the event `occurred_at`, so separate events with the same values for all of these share a key. It does not include the consumer, so deduplicate on the pair of `consumer_id` and this key. If the event has no `consumer_id`, use the key alone.
           schema:
             type: string
           example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
@@ -6203,7 +6203,7 @@ x-webhooks:
         - name: x-apideck-idempotency-key
           in: header
           required: true
-          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          description: Identifies the event being delivered. It is the same on every delivery attempt of the event, including retries, so use it to detect duplicate deliveries. It is derived from the event type, the entity, the service and the event `occurred_at`, so separate events with the same values for all of these share a key. It does not include the consumer, so deduplicate on the pair of `consumer_id` and this key. If the event has no `consumer_id`, use the key alone.
           schema:
             type: string
           example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
@@ -6268,7 +6268,7 @@ x-webhooks:
         - name: x-apideck-idempotency-key
           in: header
           required: true
-          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          description: Identifies the event being delivered. It is the same on every delivery attempt of the event, including retries, so use it to detect duplicate deliveries. It is derived from the event type, the entity, the service and the event `occurred_at`, so separate events with the same values for all of these share a key. It does not include the consumer, so deduplicate on the pair of `consumer_id` and this key. If the event has no `consumer_id`, use the key alone.
           schema:
             type: string
           example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
@@ -6333,7 +6333,7 @@ x-webhooks:
         - name: x-apideck-idempotency-key
           in: header
           required: true
-          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          description: Identifies the event being delivered. It is the same on every delivery attempt of the event, including retries, so use it to detect duplicate deliveries. It is derived from the event type, the entity, the service and the event `occurred_at`, so separate events with the same values for all of these share a key. It does not include the consumer, so deduplicate on the pair of `consumer_id` and this key. If the event has no `consumer_id`, use the key alone.
           schema:
             type: string
           example: e91dea5d-8ff6-4099-8b33-d3162fb4a042
@@ -6398,7 +6398,7 @@ x-webhooks:
         - name: x-apideck-idempotency-key
           in: header
           required: true
-          description: A unique identifier for the webhook event, can be used to prevent duplicate processing
+          description: Identifies the event being delivered. It is the same on every delivery attempt of the event, including retries, so use it to detect duplicate deliveries. It is derived from the event type, the entity, the service and the event `occurred_at`, so separate events with the same values for all of these share a key. It does not include the consumer, so deduplicate on the pair of `consumer_id` and this key. If the event has no `consumer_id`, use the key alone.
           schema:
             type: string
           example: e91dea5d-8ff6-4099-8b33-d3162fb4a042

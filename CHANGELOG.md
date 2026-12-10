@@ -1,3 +1,9 @@
+## v10.107.2 - (2026-12-10)
+
+### Webhook API
+
+- The webhook event descriptions now state how to recognize a repeated delivery. Delivery behaviour is unchanged. Each delivery attempt of a webhook event has its own `event_id`: a retry carries a new `event_id`, not the one of the first attempt, so `event_id` cannot be used to detect duplicates. The `x-apideck-idempotency-key` header is the same on every delivery attempt of an event, including retries, and is the value to deduplicate on. It is derived from the event type, the entity, the service and the event `occurred_at`, so separate events with the same values for all of these share a key. The key does not include the consumer, so deduplicate on the pair of `consumer_id` and the key. If the event has no `consumer_id`, use the key alone. `execution_attempt` is the attempt number, starting at 1.
+
 ## v10.107.1 - (2026-12-09)
 
 ### Accounting API

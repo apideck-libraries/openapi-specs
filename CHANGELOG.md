@@ -1,3 +1,9 @@
+## v10.107.1 - (2026-12-09)
+
+### Accounting API
+
+- [Sage Intacct](connectors/sage-intacct) [Bills](apis/accounting/reference/bills): `bill_number` is now Sage's Bill number and `reference` its Reference number, written and returned separately. Sending both now stores both; `reference` was dropped before. This changes what is returned: `bill_number` was read from the Reference number before, so a bill that has a bill number now returns it; a bill created with only `bill_number` no longer returns that number in `reference`, and a bill created with only `reference` no longer returns it in `bill_number`. An update that sends only `bill_number` no longer overwrites the Reference number, so a bill written before this change keeps the copy of its bill number there, and returns it in `reference`, until the reference is edited.
+
 ## v10.107.0 - (2026-12-09)
 
 ### Webhook API

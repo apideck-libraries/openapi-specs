@@ -1,3 +1,10 @@
+## v10.108.1 - (2026-12-11)
+
+### Accounting API
+
+- [NetSuite](connectors/netsuite): listing [Bills](apis/accounting/reference/bills) with a filter or sort (for example `filter[updated_since]`) now returns `updated_at` and `created_at` with the time of day. They were returned as midnight UTC of the day, so they differed from an unfiltered list of the same bill.
+- [Virtual webhooks](guides/webhooks#virtual-webhooks) for bills on [NetSuite](connectors/netsuite), [Sage Intacct](connectors/sage-intacct) and [Sage Intacct REST](connectors/sage-intacct-rest) now filter the list by modification time. NetSuite compares zoned timestamps to the second. Sage Intacct REST includes the whole second containing the cutoff. Sage Intacct XML reads changes by calendar day and includes the previous day. As a result, `accounting.bill.created` and `accounting.bill.updated` arrive sooner on large accounts. The first check after a connection is set up still reads every bill.
+
 ## v10.108.0 - (2026-12-10)
 
 ### Accounting API

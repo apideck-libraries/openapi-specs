@@ -1,3 +1,9 @@
+## v10.108.3 - (2026-12-11)
+
+### Unified APIs
+
+- **Behaviour change for requests that omit `x-apideck-service-id`.** A request without the header now returns `400` when the consumer has more than one usable connection for that Unified API, listing the service ids of those connections so you can choose one. Previously the request returned `200` with data from whichever connection came first, so a caller that did not check the response's `service` field could receive another provider's records, and a create or update could be written to a different system than intended. The header stays optional: a consumer with a single connection for the Unified API resolves exactly as before, and a request that sends the header is unaffected. **If you currently omit the header, send it on any Unified API where your consumers may connect more than one integration** — the ambiguity appears as soon as a second usable connection exists, for example when an end user connects a second integration in Vault, without any change on your side.
+
 ## v10.108.2 - (2026-12-11)
 
 ### Accounting API

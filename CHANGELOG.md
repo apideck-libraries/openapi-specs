@@ -1,3 +1,16 @@
+## v10.109.0 - (2026-12-11)
+
+### Accounting API
+
+- [Oracle Fusion](connectors/oracle-fusion) now supports the payables flow:
+  - [Bills](apis/accounting/reference/bills): list, get, create and delete. Only a draft bill can be deleted: a validated bill is refused with `400` and must be cancelled in Oracle Fusion, and Oracle Fusion refuses a draft matched to a purchase order. Each bill returns its open holds in `payment_hold`. A bill line can be matched to a purchase order line, so Oracle Fusion runs its 3-way match.
+  - [Suppliers](apis/accounting/reference/suppliers): list, get, create, update and delete. Update changes the name, tax number and status. Delete makes the supplier inactive, because Oracle Fusion does not remove suppliers. Reads return the supplier's active payee bank accounts in `bank_accounts`. The supplier `id` is the Oracle supplier number.
+  - [Bill Payments](apis/accounting/reference/bill-payments): list, get and create. Update to `status: voided`, or delete, voids the payment, and the bills it paid open again. Oracle Fusion does not edit or remove a recorded payment.
+  - [Purchase Orders](apis/accounting/reference/purchase-orders): list, get and create. A created order is submitted with approvals bypassed. Update and delete are not supported yet.
+  - [Goods Receipts](apis/accounting/reference/goods-receipts): list, get and create. A list needs `filter[purchase_order_id]`.
+- [Oracle Fusion](connectors/oracle-fusion) now supports [Customers](apis/accounting/reference/customers): list, get, create, update and delete. The customer `id` is the Oracle customer account number. Delete makes the account inactive, because Oracle Fusion does not remove customer accounts.
+- [Oracle Fusion](connectors/oracle-fusion) connections have new optional settings for these writes: the business unit and default expense account for bills, the bank account and payment profile for bill payments, the purchasing defaults for purchase orders, and the reference data set and profile class for customers.
+
 ## v10.108.3 - (2026-12-11)
 
 ### Unified APIs

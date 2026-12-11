@@ -1,3 +1,9 @@
+## v10.108.2 - (2026-12-11)
+
+### Accounting API
+
+- [NetSuite](connectors/netsuite): version 1.6.0 of the Apideck connectivity bundle (705521) adds the `Transactions → Track Time` permission to the **Apideck Unify** role. [Time Entries](apis/accounting/reference/time-entries) need it. A connection that uses the bundle role gets it by updating the bundle; the update resets the role, so permissions added to it by hand must be added again. On an older bundle, the permission can instead be added to the role by hand.
+
 ## v10.108.1 - (2026-12-11)
 
 ### Accounting API

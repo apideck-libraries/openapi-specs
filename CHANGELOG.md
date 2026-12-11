@@ -1,3 +1,9 @@
+## v10.108.0 - (2026-12-10)
+
+### Accounting API
+
+- [e-conomic](connectors/e-conomic) now lists and deletes [Journal Entries](apis/accounting/reference/journal-entries), [Bills](apis/accounting/reference/bills) and [Bill Payments](apis/accounting/reference/bill-payments). The list returns the records that are still drafts in e-conomic's daybooks, from every daybook; booked records are not returned. Filters and sort are not supported. Each page reads every daybook again: for every page, one request to e-conomic per daybook, and one more for each 1,000 drafts in a daybook. Delete works on drafts only: a booked record returns `400`, and so does a record that also holds lines of another kind. Delete removes the lines of the record one by one, so a failure part-way returns an error, and the same delete can be sent again to remove the lines that are left. Updating these records is still not supported.
+
 ## v10.107.2 - (2026-12-10)
 
 ### Webhook API

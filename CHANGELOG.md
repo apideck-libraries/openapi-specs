@@ -1,3 +1,10 @@
+## v10.109.1 - (2026-12-14)
+
+### CRM API
+
+- [Salesforce](connectors/salesforce) now supports the `updated_since` filter on [Companies](apis/crm/reference/companies), [Contacts](apis/crm/reference/contacts), [Leads](apis/crm/reference/leads) and [Opportunities](apis/crm/reference/opportunities). It returns the records whose `updated_at` is at or after the timestamp. The timestamp is read to the whole second, rounded down. The value must be an ISO 8601 date (`2026-12-01`) or date-time (`2026-12-01T10:00:00Z`, or with an offset such as `+01:00`) from 1700-01-01 to 4000-12-31 UTC, the range that Salesforce accepts. Any other value, for example `yesterday`, `01/12/2026` or a Unix timestamp, is refused with `400` and the request does not go to Salesforce.
+- The optional `filter[updated_since]` filter is added to the [Leads](apis/crm/reference/leads) and [Opportunities](apis/crm/reference/opportunities) list endpoints (`GET /crm/leads`, `GET /crm/opportunities`). A connector that does not support it answers with the unsupported-filter error.
+
 ## v10.109.0 - (2026-12-11)
 
 ### Accounting API

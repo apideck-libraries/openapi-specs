@@ -1,3 +1,9 @@
+## v10.111.0 - (2026-12-15)
+
+### Vault API
+
+- [Logs](apis/vault/reference/logs) (`GET /vault/logs`) now return `billed_count`: the number of calls the request was billed, the same value as the `x-apideck-billed-count` response header. It is set on Unified API and Proxy API parent requests. It is `null` on child requests, on other requests and on requests logged before the `x-apideck-billed-count` header was added.
+
 ## v10.110.0 - (2026-12-15)
 
 ### Unified APIs

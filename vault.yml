@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  version: 10.110.0
+  version: 10.111.0
   title: Vault API
   description: |
     Welcome to the Vault API 👋
@@ -2395,6 +2395,12 @@ components:
           description: The Apideck base URL the request was made to.
           example: unify.apideck.com
           type: string
+        billed_count:
+          description: 'Number of calls this request was billed: 1 for the request itself, plus 1 for each additional billed call made on its behalf, such as workflow steps, lookups and pages fetched after the first. Set on Unify and Proxy parent requests only. Null on child requests, on other requests and on requests logged before this field was added.'
+          example: 2
+          type: integer
+          minimum: 0
+          nullable: true
         child_request:
           description: Indicates whether or not this is a child or parent request.
           example: false

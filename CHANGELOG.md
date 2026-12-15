@@ -1,3 +1,9 @@
+## v10.109.2 - (2026-12-14)
+
+### Accounting API
+
+- [NetSuite](connectors/netsuite) list endpoints no longer fail with `400` (`INVALID_SEARCH_PAGE_SIZE`) when `limit` is below 5. NetSuite does not accept a page size below 5, so these requests now return up to 5 records, and the `next` cursor continues after the last record returned. On the lists that send `filter`, `sort` or `pass_through` to a different NetSuite search, such as customers, invoices and bills, those requests keep the `limit` you send.
+
 ## v10.109.1 - (2026-12-14)
 
 ### CRM API

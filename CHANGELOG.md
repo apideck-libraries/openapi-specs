@@ -1,3 +1,9 @@
+## v10.110.0 - (2026-12-15)
+
+### Unified APIs
+
+- Application success and error responses now return the `x-apideck-billed-count` header: the number of calls the request was billed. A request counts as 1 call, and each additional billed call that Apideck makes on its behalf adds 1, for example a workflow step, a lookup of a related record, or a page fetched after the first. For example, on [Xero](connectors/xero) `GET /accounting/bills/{id}` returns `2`: the bill and its linked transactions. A request that was not billed returns `0`. Proxy responses return `1`. Vault, Webhook and other platform APIs do not return the header. API Gateway-generated failures may omit the header.
+
 ## v10.109.3 - (2026-12-15)
 
 ### Accounting API

@@ -1,3 +1,11 @@
+## v10.109.3 - (2026-12-15)
+
+### Accounting API
+
+- [QuickBooks](connectors/quickbooks) and [Intuit Enterprise Suite](connectors/intuit-enterprise-suite) [Bills](apis/accounting/reference/bills) now return `status`. Before, no status was returned. QuickBooks has no status field on a bill, so the status comes from the open balance: `paid` when the balance is zero or below, `partially_paid` when part of the total is still open, and `posted` when nothing is paid. A bill with a zero total returns no status. QuickBooks has no draft or voided bills, so `draft` and `void` are not returned.
+- [QuickBooks](connectors/quickbooks) and [Intuit Enterprise Suite](connectors/intuit-enterprise-suite) [Invoices](apis/accounting/reference/invoices) and [Credit Notes](apis/accounting/reference/credit-notes) now return `status` by the same rule: `paid` when the balance is zero or below, `partially_paid` when part of the total is still open, and `posted` otherwise. Before, no status was returned. A voided invoice returns `void`: QuickBooks marks it only by changing the memo (`reference`) to "Voided" or "Voided - " followed by the old memo, so a zero-total invoice with such a `reference` also returns `void`. Any other invoice or credit note with a zero total returns no status. With data scopes on, allowing `status` is enough to receive it.
+- The [QuickBooks](connectors/quickbooks) and [Intuit Enterprise Suite](connectors/intuit-enterprise-suite) connector specs now list the webhook events for bills, bill payments, expenses and suppliers. These events were already delivered; only the published event list was incomplete.
+
 ## v10.109.2 - (2026-12-14)
 
 ### Accounting API

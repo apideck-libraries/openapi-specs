@@ -27967,6 +27967,13 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: e-conomic
+          description: |
+            `tax_payable_account_id` contains the primary account number configured for the VAT code.
+            For reverse-charge VAT codes, e-conomic can also return a separate contra account that
+            offsets the VAT posting. The unified tax rate has no field for this offset account and
+            `tax_remitted_account_id` is unset. To retrieve the contra account, use the Proxy API to read
+            `contraAccount.accountNumber` from the [VAT Accounts API](https://restdocs.e-conomic.com/#vat-accounts).
         - connector: fiken
           description: |
             Fiken has no VAT-code endpoint, so tax rates are a fixed list of Fiken's VAT types (HIGH 25%, MEDIUM 15%, LOW 12%, RAW_FISH 11.11%, the zero-rated, exempt and outside types, and the purchase-only reverse-charge, basis and foreign-service types) that is the same for every company. It does not reflect whether the company is VAT-registered, and it is not read from the company's account.
@@ -28228,6 +28235,13 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: e-conomic
+          description: |
+            `tax_payable_account_id` contains the primary account number configured for the VAT code.
+            For reverse-charge VAT codes, e-conomic can also return a separate contra account that
+            offsets the VAT posting. The unified tax rate has no field for this offset account and
+            `tax_remitted_account_id` is unset. To retrieve the contra account, use the Proxy API to read
+            `contraAccount.accountNumber` from the [VAT Accounts API](https://restdocs.e-conomic.com/#vat-accounts).
         - connector: access-financials
           description: |
             A tax code that has no description in Access Financials gets its code as `name`, because `name` is required.
@@ -30969,7 +30983,12 @@ paths:
             Invoices are created as drafts and returned with an id of the form `draft-{number}` and `status` `draft`; booking them is done in e-conomic, after which they get a new booked invoice number. Only `customer.id` is required: the recipient (name, address and VAT zone), payment terms, invoice layout and currency are taken from the customer unless you send them. `line_items[].item.id` is the product number; VAT is calculated by e-conomic from the product group and the customer's VAT zone. Only draft invoices can be updated or deleted; an update changes only the fields you send, and `line_items`, when sent, replace all lines. Booked invoices are final and cannot be changed. On create, `due_date` is ignored: e-conomic calculates the due date from the payment terms (`terms_id`). An update can set `due_date`; an update that changes `invoice_date` without sending `due_date` makes e-conomic recalculate the due date from the payment terms. An invoice whose lines add up to a negative total is rejected; create a credit note instead. An update cannot clear a field: empty values are ignored. Changing `customer.id` readdresses the draft to the new customer.
             A `status` other than `draft` is rejected with a 400, because e-conomic invoices are written as drafts only.
             The customer's default contacts are copied onto a new invoice, as the e-conomic web app does: its attention contact to `recipient.attention` (printed as "Att.") and its customer contact to `references.customerContact` ("Deres ref."). Changing `customer.id` takes the new customer's defaults instead. To choose other contacts, send their contact numbers through `pass_through`, for example `"pass_through": [{"service_id": "e-conomic", "extend_object": {"recipient": {"attention": {"customerContactNumber": 1}}, "references": {"customerContact": {"customerContactNumber": 2}}}}]`.
-            `number` is assigned by e-conomic and a sent `number` is ignored. `po_number` is not stored: e-conomic has no purchase order field, and its free-text reference holds `reference`. e-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.
+            `number` is assigned by e-conomic and a sent `number` is ignored. `po_number` is not stored: e-conomic has no purchase order field, and its free-text reference holds `reference`.
+
+            Use the `id` returned on create for subsequent requests.
+            A deleted draft number can be reused, so a saved `id` can later point to a different
+            draft. Set a unique `reference` when creating a draft and verify it before acting on a saved `id`.
+
             Send an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original invoice instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every invoice. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today's date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second invoice. The first attempt may have created the invoice: look it up before resending with a new key. Send the date to keep a retry identical across midnight.
         - connector: minox
           description: |
@@ -34526,7 +34545,12 @@ paths:
             Credit notes are created as draft invoices with negative line quantities: send the quantities you credit as positive numbers, and a charge on the credit note (such as a fee) as a negative quantity, the same signs a read returns. The id has the form `draft-{number}`; booking is done in e-conomic. Only `customer.id` is needed besides the lines; the recipient, VAT zone, payment terms, layout and currency come from the customer unless you send them. Only draft credit notes can be updated or deleted. Lines must add up to a credit: a credit note whose charges outweigh the credited lines is rejected, because e-conomic would store it as an invoice. `total_amount` is required by the request schema but not used; the total is calculated from the lines.
             A `status` other than `draft` is rejected with a 400, because e-conomic credit notes are written as drafts only.
             The customer's default contacts are copied onto a new credit note, as the e-conomic web app does: its attention contact to `recipient.attention` (printed as "Att.") and its customer contact to `references.customerContact` ("Deres ref."). Changing `customer.id` takes the new customer's defaults instead. To choose other contacts, send their contact numbers through `pass_through`, for example `"pass_through": [{"service_id": "e-conomic", "extend_object": {"recipient": {"attention": {"customerContactNumber": 1}}, "references": {"customerContact": {"customerContactNumber": 2}}}}]`.
-            `number` is assigned by e-conomic and a sent `number` is ignored. e-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.
+            `number` is assigned by e-conomic and a sent `number` is ignored.
+
+            Use the `id` returned on create for subsequent requests.
+            A deleted draft number can be reused, so a saved `id` can later point to a different
+            draft. Set a unique `reference` when creating a draft and verify it before acting on a saved `id`.
+
             Send an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original credit note instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every credit note. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today's date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second credit note. The first attempt may have created the credit note: look it up before resending with a new key. Send the date to keep a retry identical across midnight.
         - connector: minox
           description: |
@@ -52997,7 +53021,12 @@ paths:
             Only `customer.id` is required: the recipient (name, address and VAT zone), payment terms, layout and currency are taken from the customer unless you send them. `line_items[].item.id` is the product number. Quotes are created as drafts; an update changes only the fields you send, and `line_items`, when sent, replace all lines. An update cannot clear a field: empty values are ignored. Changing `customer.id` readdresses the quote to the new customer.
             A `status` other than `draft` is rejected with a 400, because e-conomic quotes are written as drafts only.
             The customer's default contacts are copied onto a new quote, as the e-conomic web app does: its attention contact to `recipient.attention` (printed as "Att.") and its customer contact to `references.customerContact` ("Deres ref."). Changing `customer.id` takes the new customer's defaults instead. To choose other contacts, send their contact numbers through `pass_through`, for example `"pass_through": [{"service_id": "e-conomic", "extend_object": {"recipient": {"attention": {"customerContactNumber": 1}}, "references": {"customerContact": {"customerContactNumber": 2}}}}]`.
-            `expiry_date` is not stored: e-conomic quotes have no expiry date. e-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.
+            `expiry_date` is not stored: e-conomic quotes have no expiry date.
+
+            e-conomic assigns the draft number. Use the `id` returned on create for subsequent requests.
+            A deleted draft number can be reused, so a saved `id` can later point to a different
+            draft. Set a unique `reference` when creating a draft and verify it before acting on a saved `id`.
+
             Send an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original quote instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every quote. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today's date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second quote. The first attempt may have created the quote: look it up before resending with a new key. Send the date to keep a retry identical across midnight.
         - connector: freeagent
           description: |
@@ -54256,7 +54285,10 @@ paths:
             Only `customer.id` is required: the recipient (name, address and VAT zone), payment terms, layout and currency are taken from the customer unless you send them. `line_items[].item.id` is the product number. Orders are created as drafts; an update changes only the fields you send, and `line_items`, when sent, replace all lines. An update cannot clear a field: empty values are ignored. Changing `customer.id` readdresses the order to the new customer.
             A `status` other than `draft` is rejected with a 400, because e-conomic sales orders are written as drafts only.
             The customer's default contacts are copied onto a new sales order, as the e-conomic web app does: its attention contact to `recipient.attention` (printed as "Att.") and its customer contact to `references.customerContact` ("Deres ref."). Changing `customer.id` takes the new customer's defaults instead. To choose other contacts, send their contact numbers through `pass_through`, for example `"pass_through": [{"service_id": "e-conomic", "extend_object": {"recipient": {"attention": {"customerContactNumber": 1}}, "references": {"customerContact": {"customerContactNumber": 2}}}}]`.
-            e-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.
+            e-conomic assigns the draft number. Use the `id` returned on create for subsequent requests.
+            A deleted draft number can be reused, so a saved `id` can later point to a different
+            draft. Set a unique `reference` when creating a draft and verify it before acting on a saved `id`.
+
             Send an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original sales order instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every sales order. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today's date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second sales order. The first attempt may have created the sales order: look it up before resending with a new key. Send the date to keep a retry identical across midnight.
         - connector: acumatica
           description: |

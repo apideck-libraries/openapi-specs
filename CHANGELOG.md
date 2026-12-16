@@ -1,3 +1,9 @@
+## v10.111.3 - (2026-12-16)
+
+### Accounting API
+
+- [NetSuite](connectors/netsuite) department and location detail, and tax rates read from NetSuite tax groups (list and detail), now return every assigned subsidiary in `subsidiaries`. Before, a record with two or more subsidiaries returned no `subsidiaries`. Inherited subsidiaries are not included.
+
 ## v10.111.2 - (2026-12-16)
 
 ### Accounting API

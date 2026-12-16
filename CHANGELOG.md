@@ -1,3 +1,10 @@
+## v10.111.2 - (2026-12-16)
+
+### Accounting API
+
+- [NetSuite](connectors/netsuite) list endpoints now return `400` when a `cursor` is sent with a `limit` different from the first request. NetSuite keeps the page size of the first request for the whole search, so these requests ended the list early or skipped records. Send the same `limit` with each cursor, or start again without a cursor. A `limit` below 5 counts as 5. Requests with `filter`, `sort` or `pass_through` that go to a different NetSuite search, on lists such as customers, invoices and bills, are not affected.
+- [NetSuite](connectors/netsuite) companies, customers, departments, locations, projects and subsidiaries no longer return a `next` cursor when the first page holds all the records. Before, a list with exactly `limit` records returned a `next` cursor, and the request with that cursor failed with `400` (`INVALID_SEARCH_PAGE_INDEX`).
+
 ## v10.111.1 - (2026-12-16)
 
 ### Accounting API

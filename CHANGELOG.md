@@ -1,3 +1,9 @@
+## v10.111.4 - (2026-12-16)
+
+### Accounting API
+
+- [QuickBooks](connectors/quickbooks) and [Intuit Enterprise Suite](connectors/intuit-enterprise-suite) [Customers](apis/accounting/reference/customers) update (`PATCH /accounting/customers/{id}`) no longer replaces a "Print on check as" name set in QuickBooks. Before, every update with `display_name` set that name to the display name. Now the update changes it only when it is empty or the same as the display name (the QuickBooks default), so a rename still updates it. Create still sets it from `display_name`. A `display_name` longer than 110 characters no longer fails create or update: the printed name gets its first 110 characters, the QuickBooks limit.
+
 ## v10.111.3 - (2026-12-16)
 
 ### Accounting API

@@ -1,3 +1,9 @@
+## v10.111.1 - (2026-12-16)
+
+### Accounting API
+
+- [Zoho Books](connectors/zoho-books) [Journal Entries](apis/accounting/reference/journal-entries): `line_items[].supplier.id` is now stored on create and update. Before, the request returned success and the line was stored without a contact. A Zoho Books journal entry line has one contact, a customer or a supplier. A line that has `line_items[].customer.id` and `line_items[].supplier.id` now returns `400`; before, the supplier was dropped without an error. The same rule applies to each item of a batch create. Reads return the contact of a line in `line_items[].customer`, also when it is a supplier.
+
 ## v10.111.0 - (2026-12-15)
 
 ### Vault API

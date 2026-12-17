@@ -1,3 +1,10 @@
+## v10.111.5 - (2026-12-17)
+
+### Accounting API
+
+- [Odoo](connectors/odoo) [Invoices](apis/accounting/reference/invoices), [Bills](apis/accounting/reference/bills), [Credit Notes](apis/accounting/reference/credit-notes) and [Bill Credit Notes](apis/accounting/reference/bill-credit-notes): `line_items[].item` (`id`, `name`) is now returned for a line with a product, and a line without a label has the product name as its `description`. Before, `item` was not returned and the `description` of such a line was empty.
+- [Odoo](connectors/odoo) [Invoices](apis/accounting/reference/invoices), [Bills](apis/accounting/reference/bills), [Credit Notes](apis/accounting/reference/credit-notes) and [Bill Credit Notes](apis/accounting/reference/bill-credit-notes): `status` now uses the Odoo payment status of a posted document and returns `partially_paid` and `paid`. Before, a posted document always returned `authorised`. From Odoo 18, a document with a registered payment that is not yet matched with a bank transaction keeps its full `balance`: it returns `paid` when the registered payments cover `balance`, and `partially_paid` when they do not. A net payment for an invoice and a credit note, and a payment with an early payment discount, cover `balance`. When the amounts cannot be compared or the lookup fails, `status` stays `paid`; a failed lookup adds a warning to `meta.warnings`. A cancelled credit note or bill credit note returns `voided`; before, a cancelled credit note returned `void`.
+
 ## v10.111.4 - (2026-12-16)
 
 ### Accounting API

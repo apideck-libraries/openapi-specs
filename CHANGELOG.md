@@ -1,3 +1,9 @@
+## v10.111.8 - (2026-12-17)
+
+### Accounting API
+
+- Fixed [Zoho Books](connectors/zoho-books) [Ledger Accounts](apis/accounting/reference/ledger-accounts) returning some accounts twice and skipping others when paginating a list. Zoho sorted the list by account type, which many accounts share. Lists are now ordered by account name, which is unique in a Zoho Books organization, so the sort no longer returns accounts twice or skips them, also with the `classification` filter. An account that is created, deleted or renamed while you paginate can still move to a different page. Accounts therefore come back in alphabetical order by name, not grouped by type. A pagination that started before this release and continues after it can still return an account twice or skip one; restart it. See the connector gotchas on the resource for detail.
+
 ## v10.111.7 - (2026-12-17)
 
 ### HRIS API

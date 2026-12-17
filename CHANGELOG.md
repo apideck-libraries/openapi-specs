@@ -1,3 +1,9 @@
+## v10.111.9 - (2026-12-17)
+
+### HRIS API
+
+- [HiBob](connectors/hibob) and [HiBob (OAuth)](connectors/hibob-oauth) [Employees](apis/hris/reference#tag/Employees) list (`GET /hris/employees`): each page now gets only the employees on that page from HiBob. Before, each page got all employees of the company with all their fields, so a list for a company with about 1,000 employees or more could time out. The records, their order and the cursors do not change. A cursor whose employee was deleted in HiBob now continues with the next employee. Before, the list started again from the first page. When HiBob does not return the company's list of employee fields (for example when it limits the request rate), the list now returns an error (429 or 502). Before, it returned the employees with most fields empty, such as `employment_status`, `custom_fields` and `nationalities`.
+
 ## v10.111.8 - (2026-12-17)
 
 ### Accounting API

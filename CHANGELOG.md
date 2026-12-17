@@ -1,3 +1,9 @@
+## v10.111.7 - (2026-12-17)
+
+### HRIS API
+
+- [UKG Pro](connectors/ukg-pro) [Employees](apis/hris/reference#tag/Employees) detail (`GET /hris/employees/{id}`): `jobs[0].employment_status` now gives the same value as the top-level `employment_status`. Both come from the UKG Pro employee status code: `A` gives `active`, `T` gives `terminated`, `L` gives `inactive`, and any other code gives `other`. Before, the job entry used the termination date only. An employee on leave of absence now shows `inactive` in both places (before, the job entry showed `active`). An employee with terminated status and a termination date in the future now shows `terminated` in both places (before, the job entry showed `active`). `jobs[0].end_date` still comes from the termination date. The list endpoint is not changed: UKG Pro does not return `jobs` there.
+
 ## v10.111.6 - (2026-12-17)
 
 ### Accounting API

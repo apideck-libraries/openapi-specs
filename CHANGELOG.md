@@ -1,3 +1,9 @@
+## v10.111.6 - (2026-12-17)
+
+### Accounting API
+
+- [NetSuite](connectors/netsuite): the date fields of [Payments](apis/accounting/reference/payments) (`transaction_date`), [Bill Payments](apis/accounting/reference/bill-payments) (`transaction_date`), [Journal Entries](apis/accounting/reference/journal-entries) (`posted_at`), [Refunds](apis/accounting/reference/refunds) (`refund_date`), [Credit Notes](apis/accounting/reference/credit-notes) (`date_issued`) and [Bill Credit Notes](apis/accounting/reference/bill-credit-notes) (`date_issued`) now return the date stored in NetSuite at midnight UTC, for example `2025-06-27T00:00:00.000Z`. Before, they returned local midnight of the integration user's time zone as a UTC instant: `2025-06-27T07:00:00.000Z` for a user on US Pacific time, and the previous day for a user east of UTC. List, get and filtered or sorted lists now return the same value. If you convert these values to a time zone west of UTC, use the UTC date instead. For an integration user in UTC−11 (for example Pago Pago) or UTC+14 (Kiritimati), set the `timezone` connection setting. Without it, these dates are one day off.
+
 ## v10.111.5 - (2026-12-17)
 
 ### Accounting API

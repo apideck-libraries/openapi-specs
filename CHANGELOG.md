@@ -1,3 +1,10 @@
+## v10.111.10 - (2026-12-21)
+
+### Accounting API
+
+- **Behaviour change for [NetSuite](connectors/netsuite) bill updates.** [Bills](apis/accounting/reference/bills) update (`PATCH /accounting/bills/{id}`) now returns `400` when a line in `line_items` cannot be placed as an expense line or an item line: a line with `type: other`, or a line with no `type`, no `item.id` and no `ledger_account.id`. The error names each such line, Apideck sends no update to NetSuite, and the bill does not change. Before, the line was left out and the request returned `200`. Because an update replaces the stored lines of the same kind, the bill then lost the stored line or did not get the change. A `line_number` alone does not place a line: send each line that you want to keep with its `line_number` and a `type` of `expense_account` or `expense_item`. Bill create does not change.
+- [NetSuite](connectors/netsuite) [Bills](apis/accounting/reference/bills) list (`GET /accounting/bills`) with a `filter` or `sort` now returns `line_items[].type: expense_item` for a line with a Discount item, the same value as `GET /accounting/bills/{id}`. Before, it returned `discount`. That value is not a bill line type, so an update that sent the line back as read was refused with `400`.
+
 ## v10.111.9 - (2026-12-17)
 
 ### HRIS API

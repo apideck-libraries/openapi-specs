@@ -5971,7 +5971,10 @@ paths:
             `employment_end_date`) and the `PayrollFixedCompensationPlans` entity (`compensations`). These
             enrichment fields are returned only by Get Employee (the detail endpoint); List Employees returns
             the base `Workers` fields only. Open-ended employments have no `employment_end_date` — the F&O
-            far-future end-date sentinel (`2154-12-31`) is normalized to `null`.
+            far-future end-date sentinel (`2154-12-31`) is normalized to `null`. When a worker has more
+            than one employment (for example, after a rehire), `company_id` and both employment dates come
+            from one employment: the current one, else the next future one, else the most recent past
+            one. If more than one employment is current, the first one that Dynamics returns is used.
 
             `compensations` is populated only when the tenant has the Finance & Operations Payroll module
             provisioned with data (reflecting the primary fixed-compensation plan); on tenants without payroll

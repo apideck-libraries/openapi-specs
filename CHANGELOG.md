@@ -1,3 +1,9 @@
+## v10.113.0 - (2026-12-22)
+
+### Accounting API
+
+- [Bills](apis/accounting/reference/bills): the list (`GET /accounting/bills`) now has the optional `filter[ids]` filter: a comma-separated list of bill ids. [Xero](connectors/xero) reads up to `limit` of these bills in one call, which counts as one request against your plan. An id that is not a bill, or that does not exist, is left out of the response without an error. `filter[ids]` works together with the other filters, and a bill must match all of them. More bills than `limit` come back on more pages, with one call for each page. On Xero, `filter[ids]` takes at most 40 ids, and a longer list is refused with `400`. The ids and the values of `filter[reference]` and `filter[bill_number]` go into one Xero URL: a request with `filter[ids]` where they are too long for Xero is refused with `400`. A list still returns no line item `rebilling` or `customer`: read the bill on its own for those. A connector that does not support the filter answers with the unsupported-filter error.
+
 ## v10.112.0 - (2026-12-22)
 
 ### Webhook API

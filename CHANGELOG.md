@@ -1,3 +1,18 @@
+## v10.111.11 - (2026-12-21)
+
+### Accounting API
+
+- **Behaviour change for [Exact Online](connectors/exact-online), [Exact Online NL](connectors/exact-online-nl) and [Exact Online UK](connectors/exact-online-uk) [Payments](apis/accounting/reference/payments).** List (`GET /accounting/payments`) and get one (`GET /accounting/payments/{id}`) now return the payments that customers made. Each payment has `type: accounts_receivable`, the customer in `customer`, and the invoice in `allocations` (`code` is the invoice number, `id` is the invoice id). Before, these calls returned the payments that you make to suppliers: `type: accounts_payable` with a `supplier`. [Bill Payments](apis/accounting/reference/bill-payments) returns these supplier payments, and it does not change. If you read supplier payments from Payments, read them from Bill Payments now. The `id` values change. An old `id` from Payments is now a Bill Payments `id`, and `GET /accounting/payments/{id}` returns `404` for it.
+- Payments update (`PATCH /accounting/payments/{id}`) for these three connectors now returns the unsupported-operation error. Exact Online cannot update a customer payment through its REST API, and the old update changed the supplier payment of the same `id`. Payments create is not changed.
+- Limits of the new Payments data for these connectors:
+  - One payment is one receivable line of a payment entry in Exact Online: one receipt applied to one invoice. Partial receipts are included, an invoice can have several payments, and a bank transfer that pays three invoices gives three payments. They have the same `custom_fields` entry `bank_transaction_id`. A `bank_transaction_amount` entry gives the amount of the whole transfer, so you can see which payments belong together.
+  - A payment that Exact Online did not match to an invoice has an empty `allocations` list.
+  - `payment_method` and `payment_method_reference` are not available.
+  - Only payments on the accounts receivable ledger accounts are returned. A division with more than 51 of these ledger accounts gets a `422` on Payments, because their ids no longer fit in one filter.
+  - Payments list and get one set the Exact Online `$filter` themselves, to keep the result to customer receipts. A `pass_through[$filter]` on these calls returns `400`, and no request goes to Exact Online. Other `pass_through` keys are not refused.
+  - `total_amount` is positive for money that you receive. `status` is `paid` for a line with Exact Online status 20 (open) or 50 (processed). A line with any other status has no `status`.
+  - The Exact Online app registration needs the scopes Financial generalledgers, Financial accounting and Sales invoices for Payments, which reads other Exact Online areas than before. Without the first two, the call returns `403`. Without Sales invoices, `allocations[].id` is missing.
+
 ## v10.111.10 - (2026-12-21)
 
 ### Accounting API

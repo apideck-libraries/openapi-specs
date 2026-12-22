@@ -34711,6 +34711,7 @@ paths:
             `tax_inclusive` cannot be set on sales documents — the returned value reflects the Customer Card's "Prices Including VAT" setting. When `tax_inclusive: true` is sent for a document stored as tax-exclusive, line `unit_price` is written as its net value so the document totals match the sent tax-inclusive amounts.
             When a line omits `tax_rate`, the VAT group configured on the Item or G/L Account Card applies. A foreign customer's VAT business posting group can zero the line VAT regardless of the `tax_rate` sent.
             A '400 Bad Request' error "Control 'fieldName' is read-only" means that field's 'editable' property is disabled in Business Central.
+            `allocations` applies the credit note to one invoice: Business Central stores one applies-to invoice per credit memo and applies the full credit memo to it when it posts. Send one allocation of type `invoice` with the invoice `id` (on create, the invoice number in `code` also works). A request with more than one invoice allocation returns 400; to credit several invoices, create one credit note for each invoice. The allocation `amount` is not used. Allocations of other types are ignored.
         - connector: quickbooks-desktop
           description: |
             Credit-note lines cannot be changed after creation; see the update operation.
@@ -41992,11 +41993,12 @@ paths:
             by `id`.
         - connector: microsoft-dynamics-365-business-central
           description: |
-            Journal entries are read from the single general journal batch configured in the required
+            Journal entries are listed from the single general journal batch configured in the
             `journal_entries_journal_batch_name` connection setting. An unfiltered list returns only that
-            batch's draft (unposted) entries; posted entries are returned when `filter[status]` selects a
-            posted status (they are read from Business Central's general ledger entries). Journal batches
-            themselves cannot be listed or selected per request through the unified API.
+            batch's draft (unposted) entries, so a draft created in another batch with `journal_symbol` is
+            not listed; get it by `id`, which searches all batches. Posted entries are returned when
+            `filter[status]` selects a posted status (they are read from Business Central's general ledger
+            entries). List the batch codes with `GET /accounting/journals`.
 
             `currency` and `currency_rate` are not returned. Business Central's API (the v2.0 `journalLine`
             entity) exposes no currency fields on journal lines, so amounts are always in the company's
@@ -42459,7 +42461,7 @@ paths:
           description: |
             Employee account type: journal entry lines can reference employees via the `employee` field (use `display_id` for the employee number, or `id` with a GUID which will be resolved automatically). Note: reading back the journal entry will NOT return the employee reference — employee lines are invisible in BC's API for draft entries, and resolve to a GL payable account when posted. Send `ledger_account: {}` alongside the `employee` field to satisfy schema validation.
 
-            Journal entries are created in the general journal batch configured in the required `journal_entries_journal_batch_name` connection setting — a different journal/batch cannot be selected per entry or per request.
+            Journal entries are created in the general journal batch that `journal_symbol` names (the batch code, as `GET /accounting/journals` lists it). Without `journal_symbol`, the batch in the `journal_entries_journal_batch_name` connection setting is used; with neither, a create returns 400. The batch code is matched exactly, including case. Update and delete find the entry by its `id` (the document number) in all batches, so they do not need `journal_symbol`; if the same document number is in more than one batch, the setting's batch wins. If the setting names none of those batches, the request returns 400: an update can send `journal_symbol`, and a delete needs the setting changed to the batch that holds the entry. An update cannot move an entry to another batch.
 
             `currency` and `currency_rate` are not supported: Business Central's API (the v2.0 `journalLine` entity) has no currency fields on journal lines and rejects unknown properties, so amounts are always posted in the company's local currency.
         - connector: acumatica

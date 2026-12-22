@@ -1,3 +1,13 @@
+## v10.112.0 - (2026-12-22)
+
+### Webhook API
+
+- Webhook events now have an optional `entity` property: a partial record of the entity that triggered the event, in the unified format. It is present only for the events and connectors that support it, and absent otherwise, so existing events and subscribers are not affected. A field that an event does not list is absent. Subscribers that validate the payload strictly must accept this property. For now, only the Salesforce events in the CRM API below set it.
+
+### CRM API
+
+- [Salesforce](connectors/salesforce) `crm.opportunity.created` and `crm.opportunity.updated` [virtual webhook](guides/webhooks#virtual-webhooks) events now carry `entity` with `id`, `status`, `stage_last_changed_at` and `stage_history`: the stages the opportunity entered since the previous sync, oldest first, each with `stage` and `entered_at`. Stages that the opportunity entered between two syncs are included. `stage_history_complete` is `false` when the history can be partial, and `stage_history_incomplete_reason` tells why: `no_previous_sync` (the first sync), `truncated` (the history was cut to keep the event small, up to 50 entries) or `unavailable` (the event could not get the history, for example when the connected user cannot read it or the data scope does not allow `status`). When it is `false`, read the opportunity to reconcile. An entry can appear in two consecutive events: identify an entry by its `stage` and `entered_at`. A stage change made while a sync runs gets an event only when the opportunity changes again, and that event does not list the stages entered before the previous sync started, even with `stage_history_complete: true`. If you must have every stage, read the opportunity history from Salesforce. With data scopes turned on, `entity` has only the allowed fields, and `stage_history` needs `status` to be allowed. To read the history, the sync makes one more Salesforce API call for each 15 changed opportunities (up to 14 for each page of 200). Each of these calls counts as one Apideck API request, as each sync page does. The [Opportunities](apis/crm/reference/opportunities) responses do not change.
+
 ## v10.111.11 - (2026-12-21)
 
 ### Accounting API

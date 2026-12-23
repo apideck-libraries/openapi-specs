@@ -1,3 +1,9 @@
+## v10.113.3 - (2026-12-23)
+
+### HRIS API
+
+- [HiBob](connectors/hibob) and [HiBob (OAuth)](connectors/hibob-oauth) [Employees](apis/hris/reference#tag/Employees) list (`GET /hris/employees`): when HiBob does not return the company's list of employee fields (for example when it limits the request rate), the list now returns `200` with the employees and an entry in `meta.warnings` (`operation: companyFieldsAll`, and a `status_code` when HiBob returned a status). The standard fields have their values. `custom_fields` have no value on that page, and a Custom Mapping has a value only when it reads a HiBob field that the standard fields also use. If the failure is temporary (429 or 5xx), send the request again to get the missing values. Since v10.111.9 the list returned an error (429 or 502) in this case. `GET /hris/employees/{id}` already returned a warning. Virtual webhooks do not change: a sync that cannot read the field list is tried again, so no `hris.employee.updated` event is sent for the values that are missing.
+
 ## v10.113.2 - (2026-12-22)
 
 ### Accounting API

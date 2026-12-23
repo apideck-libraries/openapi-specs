@@ -1,3 +1,14 @@
+## v10.113.4 - (2026-12-23)
+
+### Accounting API
+
+- [Microsoft Dynamics 365 Business Central](connectors/microsoft-dynamics-365-business-central): `po_number` on [Invoices](apis/accounting/reference/invoices) now returns the customer's purchase order reference (`customerPurchaseOrderReference`). Before, it returned the seller's own sales order number. Creating or updating an invoice now writes `po_number` to the same field, so the value comes back on read. Before, a create or update with `po_number` failed with `400`, because Business Central does not let a client write the sales order number. Business Central accepts at most 35 characters, and refuses a longer value with `400`.
+- [QuickBooks](connectors/quickbooks) and [Intuit Enterprise Suite](connectors/intuit-enterprise-suite): `po_number` on [Bills](apis/accounting/reference/bills) now returns the number of the purchase order that the bill lines link to (the first one when the lines link more than one). Before, it returned the bill number. A bill with no linked purchase order returns no `po_number`. A request that returns bills with linked purchase orders makes one more QuickBooks query (3 at most), and each query counts as one more Apideck API request. To avoid it, send `fields` without `po_number`. Writes are unchanged: a `po_number` sent without `bill_number` is still written as the QuickBooks bill number.
+- [QuickBooks](connectors/quickbooks) and [Intuit Enterprise Suite](connectors/intuit-enterprise-suite): `line_items[].item.code` on [Invoices](apis/accounting/reference/invoices) now returns the SKU of the item, when the item has one. A request that returns invoices with item lines makes one more QuickBooks query (3 at most), and each query counts as one more Apideck API request. To avoid it, send `fields` without `line_items`.
+- [Xero](connectors/xero): `po_number` on [Bills](apis/accounting/reference/bills) is no longer returned. It returned the supplier's invoice number, which `bill_number` still returns.
+- [Fortnox](connectors/fortnox): `po_number` on [Bills](apis/accounting/reference/bills) is no longer returned. It returned the OCR payment reference.
+- [Zoho Books](connectors/zoho-books): `po_number` on [Invoices](apis/accounting/reference/invoices) (get one) now returns the Order Number of the invoice, which Zoho Books prints as the P.O. number. Before, it returned the number of the seller's sales order. An invoice made from a sales order returns no `po_number`, because Zoho Books fills its Order Number from the sales order, and that value can be the number of your sales order or quote. `reference` still returns the Order Number as it is in Zoho Books. The list does not return `po_number`, as before.
+
 ## v10.113.3 - (2026-12-23)
 
 ### HRIS API

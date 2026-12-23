@@ -1,3 +1,9 @@
+## v10.113.1 - (2026-12-22)
+
+### Proxy API
+
+- The [Proxy API](apis/proxy/reference) reference now documents the `x-apideck-billed-count` response header. Proxy has returned it since v10.110.0, on success and error responses, including errors from the downstream API. A Proxy request counts as 1 call. A request that was not billed returns `0`. A request that cannot be mapped to a Proxy operation gets a `405` response without the header. `OPTIONS` responses come from API Gateway and do not include it, and API Gateway-generated failures may omit it.
+
 ## v10.113.0 - (2026-12-22)
 
 ### Accounting API

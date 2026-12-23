@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  version: 10.113.4
+  version: 10.114.0
   title: Accounting API
   description: "Welcome to the Accounting API.\n\nYou can use this API to access all Accounting API endpoints.\n\n## Base URL\n\nThe base URL for all API requests is `https://unify.apideck.com`\n\n## Headers\n\nCustom headers that are expected as part of the request. Note that [RFC7230](https://tools.ietf.org/html/rfc7230) states header names are case insensitive.\n\n| Name                  | Type    | Required | Description                                                                                                                                                    |\n| --------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| x-apideck-consumer-id | String  | Yes      | The id of the customer stored inside Apideck Vault. This can be a user id, account id, device id or whatever entity that can have integration within your app. |\n| x-apideck-service-id  | String  | No       | Describe the service you want to call (e.g., pipedrive). Only needed when a customer has activated multiple integrations for the same Unified API.             |\n| x-apideck-app-id      | String  | Yes      | The application id of your Unify application. Available at https://app.apideck.com/unify/api-keys.                                                             |\n| Authorization         | String  | Yes      | Bearer <token> KEY                                                                                                                                                 |\n\n## Authorization\n\nYou can interact with the API through the authorization methods below.\n\n<!-- ReDoc-Inject: <security-definitions> -->\n\n## Pagination\n\nAll API resources have support for bulk retrieval via list APIs.  Apideck uses cursor-based pagination via the optional `cursor` and `limit` parameters.\n\nTo fetch the first page of results, call the list API without a `cursor` parameter. Afterwards you can fetch subsequent pages by providing a cursor parameter. You will find the next cursor in the response body in `meta.cursors.next`. If `meta.cursors.next` is `null` you're at the end of the list.\n\nIn the REST API you can also use the `links` from the response for added convenience. Simply call the URL in `links.next` to get the next page of results.\n\n### Query Parameters\n\n| Name   | Type   | Required | Description                                                                                                        |\n| ------ | ------ | -------- | ------------------------------------------------------------------------------------------------------------------ |\n| cursor | String | No       | Cursor to start from. You can find cursors for next & previous pages in the meta.cursors property of the response. |\n| limit  | Number | No       | Number of results to return. Minimum 1, Maximum 200, Default 20                                                    |\n\n### Response Body\n\n| Name                  | Type   | Description                                                        |\n| --------------------- | ------ | ------------------------------------------------------------------ |\n| meta.cursors.previous | String | Cursor to navigate to the previous page of results through the API |\n| meta.cursors.current  | String | Cursor to navigate to the current page of results through the API  |\n| meta.cursors.next     | String | Cursor to navigate to the next page of results through the API     |\n| meta.items_on_page    | Number | Number of items returned in the data property of the response      |\n| links.previous        | String | Link to navigate to the previous page of results through the API   |\n| links.current         | String | Link to navigate to the current page of results through the API    |\n| links.next            | String | Link to navigate to the next page of results through the API       |\n\n⚠️ `meta.cursors.previous`/`links.previous` is not available for all connectors.\n\n## SDKs and API Clients\n\nWe currently offer a [Node.js](https://developers.apideck.com/sdks/node), [PHP](https://developers.apideck.com/sdks/php), [Python](https://developers.apideck.com/sdks/python) and [.NET](https://developers.apideck.com/sdks/dot-net) SDK.\nNeed another SDK? [Request the SDK of your choice](https://requests.apideck.io/request).\n\n## Debugging\n\nBecause of the nature of the abstraction we do in Apideck Unify we still provide the option to the receive raw requests and responses being handled underlying. By including the raw flag `?raw=true` in your requests you can still receive the full request. Please note that this increases the response size and can introduce extra latency.\n\n## Errors\n\nThe API returns standard HTTP response codes to indicate success or failure of the API requests. For errors, we also return a customized error message inside the JSON response. You can see the returned HTTP status codes below.\n\n| Code | Title                | Description                                                                                                                                                                                              |\n| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| 200  | OK                   | The request message has been successfully processed, and it has produced a response. The response message varies, depending on the request method and the requested data.                                |\n| 201  | Created              | The request has been fulfilled and has resulted in one or more new resources being created.                                                                                                              |\n| 204  | No Content           | The server has successfully fulfilled the request and that there is no additional content to send in the response payload body.                                                                          |\n| 400  | Bad Request          | The receiving server cannot understand the request because of malformed syntax. Do not repeat the request without first modifying it; check the request for errors, fix them and then retry the request. |\n| 401  | Unauthorized         | The request has not been applied because it lacks valid authentication credentials for the target resource.                                                                                              |\n| 402  | Payment Required     | Subscription data is incomplete or out of date. You'll need to provide payment details to continue.                                                                                                      |\n| 403  | Forbidden            | You do not have the appropriate user rights to access the request. Do not repeat the request.                                                                                                            |\n| 404  | Not Found            | The origin server did not find a current representation for the target resource or is not willing to disclose that one exists.                                                                           |\n| 405  | Method Not Allowed   | The connector does not support this operation, so no request was sent to it. Do not retry. The `Allow` header lists the methods the connector does support on the same URL.                              |\n| 409  | Conflict             | The request could not be completed due to a conflict with the current state of the target resource.                                                                                                      |\n| 422  | Unprocessable Entity | The server understands the content type of the request entity, and the syntax of the request entity is correct but was unable to process the contained instructions.                                     |\n| 429  | Too Many Requests    | You sent too many requests in a given amount of time (\"rate limit\"). Try again later                                                                                                                     |\n| 5xx  | Server Errors        | Something went wrong with the Unify API. These errors are logged on our side. You can contact our team to resolve the issue.                                                                             |\n\n### Handling errors\n\nThe Unify API and SDKs can produce errors for many reasons, such as a failed requests due to misconfigured integrations, invalid parameters, authentication errors, and network unavailability.\n\n### Error Types\n\n#### RequestValidationError\n\nRequest is not valid for the current endpoint. The response body will include details on the validation error. Check the spelling and types of your attributes, and ensure you are not passing data that is outside of the specification.\n\n#### UnsupportedFiltersError\n\nFilters in the request are valid, but not supported by the connector. Remove the unsupported filter(s) to get a successful response.\n\n#### UnsupportedSortFieldError\n\nSort field (`sort[by]`) in the request is valid, but not supported by the connector. Replace or remove the sort field to get a successful response.\n\n#### InvalidCursorError\n\nPagination cursor in the request is not valid for the current connector. Make sure to use a cursor returned from the API, for the same connector.\n\n#### ConnectorExecutionError\n\nA Unified API request made via one of our downstream connectors returned an unexpected error. The `status_code` returned is proxied through to error response along with their original response via the error detail. An operation the connector does not support returns `ConnectorOperationUnsupportedError` instead.\n\n#### UnauthorizedError\n\nWe were unable to authorize the request as made. This can happen for a number of reasons, from missing header params to passing an incorrect authorization token. Verify your Api Key is being set correctly in the authorization header. ie: `Authorization: 'Bearer <API KEY>'`\n\n#### ConnectorCredentialsError\n\nA request using a given connector has not been authorized. Ensure the connector you are trying to use has been configured correctly and been authorized for use.\n\n#### ConnectorDisabledError\n\nA request has been made to a connector that has since been disabled. This may be temporary - You can contact our team to resolve the issue.\n\n#### ConnectorRateLimitError\n\nYou sent too many request to a connector. These rate limits vary from connector to connector. You will need to try again later.\n\n#### RequestLimitError\n\nYou have reached the number of requests included in your Free Tier Subscription. You will not be able to make further requests until you upgrade your subscription. Please reach out to sales@apideck.com to continue making requests.\n\n#### EntityNotFoundError\n\nYou've made a request for a resource or route that does not exist. Verify your path parameters or any identifiers used to fetch this resource.\n\n#### OAuthCredentialsNotFoundError\n\nWhen adding a connector integration that implements OAuth, both a `client_id` and `client_secret` must be provided before any authorizations can be performed. Verify the integration has been configured properly before continuing.\n\n#### IntegrationNotFoundError\n\nThe requested connector integration could not be found associated to your `application_id`. Verify your `application_id` is correct, and that this connector has been added and configured for your application.\n\n#### ConnectionNotFoundError\n\nA valid connection could not be found associated to your `application_id`. Something _may_ have interrupted the authorization flow. You may need to start the connector authorization process again.\n\n#### ConnectionSettingsError\n\nThe connector has required settings that were not supplied. Verify `connection.settings` contains all required settings for the connector to be callable.\n\n#### ConnectorNotFoundError\n\nA request was made for an unknown connector. Verify your `service_id` is spelled correctly, and that this connector is enabled for your provided `unified_api`.\n\n#### OAuthRedirectUriError\n\nA request was made either in a connector authorization flow, or attempting to revoke connector access without a valid `redirect_uri`. This is the url the user should be returned to on completion of process.\n\n#### OAuthInvalidStateError\n\nThe state param is required and is used to ensure the outgoing authorization state has not been altered before the user is redirected back. It also contains required params needed to identify the connector being used. If this has been altered, the authorization will not succeed.\n\n#### OAuthCodeExchangeError\n\nWhen attempting to exchange the authorization code for an `access_token` during an OAuth flow, an error occurred. This may be temporary. You can reattempt authorization or contact our team to resolve the issue.\n\n#### OAuthConnectorError\n\nIt seems something went wrong on the connector side. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### MappingError\n\nThere was an error attempting to retrieve the mapping for a given attribute. We've been notified and are working to fix this issue.\n\n#### ConnectorMappingNotFoundError\n\nIt seems the implementation for this connector is incomplete. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorResponseMappingNotFoundError\n\nWe were unable to retrieve the response mapping for this connector. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorOperationMappingNotFoundError\n\nConnector mapping has not been implemented for the requested operation. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorWorkflowMappingError\n\nThe composite api calls required for this operation have not been mapped entirely. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorOperationUnsupportedError\n\nYou're attempting a call that is not supported by the connector. It's likely this operation is supported by another connector, but we're unable to implement for this one. No request is sent to the connector, so retrying will not help.\n\nReturned with status `405 Method Not Allowed`. The `Allow` header lists the methods the connector does support on the same URL, and is empty when no other method is known to be served.\n\n#### PaginationNotSupportedError\n\nPagination is not yet supported for this connector, try removing limit and/or cursor from the query. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n## API Design\n\n### API Styles and data formats\n\n#### REST API\n\nThe API is organized around [REST](https://restfulapi.net/), providing simple and predictable URIs to access and modify objects. Requests support standard HTTP methods like GET, PUT, POST, and DELETE and standard status codes. JSON is returned by all API responses, including errors. In all API requests, you must set the content-type HTTP header to application/json. All API requests must be made over HTTPS. Calls made over HTTP will fail.\n\n##### Available HTTP methods\n\nThe Apideck API uses HTTP verbs to understand if you want to read (GET), delete (DELETE) or create (POST) an object. When your web application cannot do a POST or DELETE, we provide the ability to set the method through the query parameter \\_method.\n\n```\nPOST /messages\nGET /messages\nGET /messages/{messageId}\nPATCH /messages/{messageId}\nDELETE /messages/{messageId}\n```\n\nResponse bodies are always UTF-8 encoded JSON objects, unless explicitly documented otherwise. For some endpoints and use cases we divert from REST to provide a better developer experience.\n\n### Schema\n\nAll API requests and response bodies adhere to a common JSON format representing individual items, collections of items, links to related items and additional meta data.\n\n### Meta\n\nMeta data can be represented as a top level member named “meta”. Any information may be provided in the meta data. It’s most common use is to return the total number of records when requesting a collection of resources.\n\n### Request IDs\n\nApplication responses include the parent Apideck request identifier in the `x-apideck-request-id` response header, on both success and error responses. This value matches the parent request log ID in your Dashboard; it does not identify a child request to a downstream service. Include it when contacting support about a request. Errors generated by API Gateway before application code runs may omit this header.\n\n### Billed calls\n\nApplication responses include the number of calls the request was billed in the `x-apideck-billed-count` response header, on both success and error responses. A request counts as 1 call. Each additional billed call that Apideck makes on its behalf adds 1, for example a workflow step, a lookup of a related record, or a page fetched after the first. A request that was not billed returns `0`. Use this header to see why your usage grows faster than your request count. Errors generated by API Gateway before application code runs may omit this header.\n\n### Fixed field types\n\n#### Dates\n\nThe dates returned by the API are all represented in UTC (ISO8601 format).\n\nThis example\_`2019-11-14T00:55:31.820Z`\_is defined by the\_ISO 8601\_standard. The\_T\_in the middle separates the year-month-day portion from the hour-minute-second portion. The\_Z\_on the end means UTC, that is, an offset-from-UTC of zero hours-minutes-seconds. The\_Z\_is pronounced \"Zulu\" per military/aviation tradition.\n\nThe ISO 8601 standard is more modern. The formats are wisely designed to be easy to parse by machine as well as easy to read by humans across cultures.\n\n#### Currencies\n\nAll currency codes conform to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217).\n\n## Support\n\nIf you have problems or need help with your case, you can always reach out to our Support.\n\n## Static IP\n\nSome of the APIs you want to use can require a static IP. Apideck's static IP feature allows you to use Apideck with a fixed IP avoiding the need for you to set up your own infrastructure. This feature is currently available to all Apideck customers.\nTo use this feature, the API Vendor will need to whitelist the associated static IP addresses.\nThe provided static IP addresses are fixed to their specified region and shared by all customers who use this feature.\n\n- EU Central 1: **18.197.244.247**, **18.156.9.3**, **3.65.139.215**\n- Other: upcoming\n\n  More info about our data security can be found at [https://compliance.apideck.com/](https://compliance.apideck.com/)\n\n"
   contact:
@@ -3249,6 +3249,58 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DeleteTimeEntryResponse'
+    GetBillPaymentRunsResponse:
+      headers:
+        x-apideck-request-id:
+          schema:
+            $ref: '#/components/schemas/RequestId'
+        x-apideck-billed-count:
+          schema:
+            $ref: '#/components/schemas/BilledCount'
+      description: Bill Payment Runs
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GetBillPaymentRunsResponse'
+    GetBillPaymentRunResponse:
+      headers:
+        x-apideck-request-id:
+          schema:
+            $ref: '#/components/schemas/RequestId'
+        x-apideck-billed-count:
+          schema:
+            $ref: '#/components/schemas/BilledCount'
+      description: Bill Payment Runs
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GetBillPaymentRunResponse'
+    CreateBillPaymentRunResponse:
+      headers:
+        x-apideck-request-id:
+          schema:
+            $ref: '#/components/schemas/RequestId'
+        x-apideck-billed-count:
+          schema:
+            $ref: '#/components/schemas/BilledCount'
+      description: Bill Payment Runs
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateBillPaymentRunResponse'
+    DeleteBillPaymentRunResponse:
+      headers:
+        x-apideck-request-id:
+          schema:
+            $ref: '#/components/schemas/RequestId'
+        x-apideck-billed-count:
+          schema:
+            $ref: '#/components/schemas/BilledCount'
+      description: Bill Payment Runs
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DeleteBillPaymentRunResponse'
   schemas:
     RequestId:
       description: Identifier of the parent Apideck request, matching its request log ID. Included on application responses, including errors. Errors generated by API Gateway before application code runs may omit this header.
@@ -27719,6 +27771,316 @@ components:
           $ref: '#/components/schemas/UnifiedId'
         _raw:
           $ref: '#/components/schemas/Raw'
+    BillPaymentRun:
+      type: object
+      title: Bill Payment Run
+      x-apideck-schema-id: BillPaymentRun
+      description: One payment from one bank account that settles many bills, possibly of different suppliers. It shows as one transaction on the bank statement.
+      additionalProperties: false
+      required:
+        - id
+      x-apideck-strict-required:
+        - id
+        - account
+        - transaction_date
+        - payments
+      x-apideck-weights:
+        id: critical
+        account: critical
+        transaction_date: critical
+        total_amount: critical
+        currency: high
+        reference: medium
+        status: high
+        reconciled: high
+        payments: critical
+        updated_at: medium
+        custom_mappings: low
+        pass_through: low
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        account:
+          $ref: '#/components/schemas/LinkedLedgerAccount'
+        transaction_date:
+          $ref: '#/components/schemas/TransactionDate'
+        total_amount:
+          type: number
+          title: Total Amount
+          description: The sum of the payments in the run.
+          example: 149.5
+          readOnly: true
+          nullable: true
+        currency:
+          allOf:
+            - $ref: '#/components/schemas/Currency'
+          readOnly: true
+        reference:
+          $ref: '#/components/schemas/TransactionReference'
+        status:
+          allOf:
+            - $ref: '#/components/schemas/PaymentStatus'
+          readOnly: true
+        reconciled:
+          allOf:
+            - $ref: '#/components/schemas/IsReconciled'
+          readOnly: true
+        payments:
+          type: array
+          title: Payments
+          description: The bills that the run pays, one entry per bill. Absent on a deleted run when the accounting system no longer returns its payments.
+          items:
+            type: object
+            title: Bill Payment Run payment
+            x-apideck-schema-id: BillPaymentRunPayment
+            additionalProperties: false
+            required:
+              - bill_id
+              - amount
+            x-apideck-weights:
+              id: medium
+              bill_id: critical
+              amount: critical
+            properties:
+              id:
+                type: string
+                title: Bill Payment ID
+                description: ID of the bill payment that the run made for this bill. Read it with the Bill Payments resource.
+                example: '123456'
+                readOnly: true
+              bill_id:
+                type: string
+                title: Bill ID
+                description: ID of the bill that is paid.
+                example: 53a7ab6e-2f1c-4bd2-9d0a-4a6f0f3c2b11
+              amount:
+                type: number
+                title: Amount
+                description: Amount paid on the bill.
+                example: 49.99
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        custom_mappings:
+          $ref: '#/components/schemas/CustomMappings'
+        pass_through:
+          $ref: '#/components/schemas/PassThroughBody'
+    BillPaymentRunCreateInput:
+      type: object
+      title: Bill Payment Run Create Input
+      x-apideck-schema-id: BillPaymentRunCreateInput
+      description: 'The body for creating a bill payment run: the writable fields of the model. It requires at least one payment, while a run that is read back can have none after it is deleted.'
+      additionalProperties: false
+      required:
+        - account
+        - transaction_date
+        - payments
+      x-apideck-strict-required:
+        - account
+        - transaction_date
+        - payments
+      x-apideck-weights:
+        account: critical
+        transaction_date: critical
+        reference: medium
+        payments: critical
+        pass_through: low
+      properties:
+        account:
+          type: object
+          title: Bank account
+          description: The bank account that pays the bills.
+          required:
+            - id
+          properties:
+            id:
+              type: string
+              title: Account ID
+              description: The unique identifier for the bank account.
+              example: '123456'
+              minLength: 1
+        transaction_date:
+          type: string
+          title: Transaction Date
+          description: The date of the payment - YYYY-MM-DDThh:mm:ss.sTZD
+          format: date-time
+          example: '2021-05-01T12:00:00.000Z'
+        reference:
+          $ref: '#/components/schemas/TransactionReference'
+        payments:
+          type: array
+          title: Payments
+          description: The bills that the run pays, one entry per bill.
+          minItems: 1
+          items:
+            type: object
+            title: Bill Payment Run payment create input
+            x-apideck-schema-id: BillPaymentRunPaymentCreateInput
+            additionalProperties: false
+            required:
+              - bill_id
+              - amount
+            x-apideck-weights:
+              bill_id: critical
+              amount: critical
+            properties:
+              bill_id:
+                type: string
+                title: Bill ID
+                description: ID of the bill that is paid.
+                example: 53a7ab6e-2f1c-4bd2-9d0a-4a6f0f3c2b11
+              amount:
+                type: number
+                title: Amount
+                description: Amount paid on the bill.
+                example: 49.99
+        pass_through:
+          $ref: '#/components/schemas/PassThroughBody'
+    GetBillPaymentRunsResponse:
+      type: object
+      x-apideck-schema-id: GetBillPaymentRunsResponse
+      required:
+        - status_code
+        - status
+        - service
+        - resource
+        - operation
+        - data
+      properties:
+        status_code:
+          type: integer
+          description: HTTP Response Status Code
+          example: 200
+        status:
+          type: string
+          description: HTTP Response Status
+          example: OK
+        service:
+          type: string
+          description: Apideck ID of service provider
+          example: xero
+        resource:
+          type: string
+          description: Unified API resource name
+          example: BillPaymentRuns
+        operation:
+          type: string
+          description: Operation performed
+          example: all
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillPaymentRun'
+        meta:
+          $ref: '#/components/schemas/Meta'
+        links:
+          $ref: '#/components/schemas/Links'
+        _raw:
+          $ref: '#/components/schemas/Raw'
+    GetBillPaymentRunResponse:
+      type: object
+      x-apideck-schema-id: GetBillPaymentRunResponse
+      required:
+        - status_code
+        - status
+        - service
+        - resource
+        - operation
+        - data
+      properties:
+        status_code:
+          type: integer
+          description: HTTP Response Status Code
+          example: 200
+        status:
+          type: string
+          description: HTTP Response Status
+          example: OK
+        service:
+          type: string
+          description: Apideck ID of service provider
+          example: xero
+        resource:
+          type: string
+          description: Unified API resource name
+          example: BillPaymentRuns
+        operation:
+          type: string
+          description: Operation performed
+          example: one
+        data:
+          $ref: '#/components/schemas/BillPaymentRun'
+        meta:
+          $ref: '#/components/schemas/Meta'
+        _raw:
+          $ref: '#/components/schemas/Raw'
+    CreateBillPaymentRunResponse:
+      type: object
+      required:
+        - status_code
+        - status
+        - service
+        - resource
+        - operation
+        - data
+      properties:
+        status_code:
+          type: integer
+          description: HTTP Response Status Code
+          example: 201
+        status:
+          type: string
+          description: HTTP Response Status
+          example: Created
+        service:
+          type: string
+          description: Apideck ID of service provider
+          example: xero
+        resource:
+          type: string
+          description: Unified API resource name
+          example: BillPaymentRuns
+        operation:
+          type: string
+          description: Operation performed
+          example: add
+        data:
+          $ref: '#/components/schemas/UnifiedId'
+        _raw:
+          $ref: '#/components/schemas/Raw'
+    DeleteBillPaymentRunResponse:
+      type: object
+      required:
+        - status_code
+        - status
+        - service
+        - resource
+        - operation
+        - data
+      properties:
+        status_code:
+          type: integer
+          description: HTTP Response Status Code
+          example: 200
+        status:
+          type: string
+          description: HTTP Response Status
+          example: OK
+        service:
+          type: string
+          description: Apideck ID of service provider
+          example: xero
+        resource:
+          type: string
+          description: Unified API resource name
+          example: BillPaymentRuns
+        operation:
+          type: string
+          description: Operation performed
+          example: delete
+        data:
+          $ref: '#/components/schemas/UnifiedId'
+        _raw:
+          $ref: '#/components/schemas/Raw'
   securitySchemes:
     apiKey:
       type: apiKey
@@ -27888,10 +28250,21 @@ tags:
     x-apideck-model:
       $ref: '#/components/schemas/TrackingCategory'
   - name: Bill Payments
-    description: A Bill Payment represents money paid to a supplier, including amount, date, payment method, and allocation to one or more bills.
+    description: |-
+      A Bill Payment represents money paid to a supplier, including amount, date, payment method, and allocation to one or more bills.
+
+      Use a bill payment for one payment to one supplier. Use [Bill Payment Runs](https://developers.apideck.com/apis/accounting/reference#tag/Bill-Payment-Runs) when many bills are paid as one bank transaction and you read the reconciled state of that one transaction. Use the [batch create](https://developers.apideck.com/apis/accounting/reference#tag/Bill-Payments/operation/billPaymentsBatchAdd) to create many bill payments in one request that are recorded separately, not as one bank transaction.
     x-apideck-resource-id: bill-payments
     x-apideck-model:
       $ref: '#/components/schemas/BillPayment'
+  - name: Bill Payment Runs
+    description: |-
+      A Bill Payment Run is one payment from one bank account that settles many bills, possibly of different suppliers. It shows as one transaction on the bank statement. The API records the payment in the accounting system and does not start a bank transfer. A run cannot be changed after it is created, only deleted.
+
+      Use a bill payment run when many bills are paid as one bank transaction and you read the reconciled state of that one transaction. Use [Bill Payments](https://developers.apideck.com/apis/accounting/reference#tag/Bill-Payments) for one payment to one supplier. Use the [Bill Payments batch create](https://developers.apideck.com/apis/accounting/reference#tag/Bill-Payments/operation/billPaymentsBatchAdd) to create many bill payments in one request that are recorded separately, not as one bank transaction.
+    x-apideck-resource-id: bill-payment-runs
+    x-apideck-model:
+      $ref: '#/components/schemas/BillPaymentRun'
   - name: Expenses
     description: An Expense represents a business expenditure, including amount, date, category, payment method, merchant, and account allocation.
     x-apideck-resource-id: expenses
@@ -50284,7 +50657,7 @@ paths:
         - Bill Payments
       operationId: billPaymentsBatchAdd
       summary: Create Bill Payments in batch
-      description: Create multiple bill payments in a single request. Each item is processed independently, so some may be created while others fail; the response returns `200` with one result per item, in the order the items were sent. The maximum number of items accepted per request depends on the connector.
+      description: Create multiple bill payments in a single request. Each item is processed independently, so some may be created while others fail; the response returns `200` with one result per item, in the order the items were sent. The maximum number of items accepted per request depends on the connector. Each item is recorded separately from the others, and the accounting system can record one item as more than one payment. Use a [bill payment](https://developers.apideck.com/apis/accounting/reference#tag/Bill-Payments) for one payment to one supplier. When many bills are paid as one bank transaction and you read the reconciled state of that one transaction, use [Bill Payment Runs](https://developers.apideck.com/apis/accounting/reference#tag/Bill-Payment-Runs).
       parameters:
         - $ref: '#/components/parameters/raw'
         - $ref: '#/components/parameters/consumerId'
@@ -50471,6 +50844,221 @@ paths:
                         extend_paths:
                           - path: $.nested.property
                             value: *ref_0
+  /accounting/bill-payment-runs:
+    get:
+      tags:
+        - Bill Payment Runs
+      operationId: billPaymentRunsAll
+      summary: List Bill Payment Runs
+      description: List Bill Payment Runs
+      parameters:
+        - $ref: '#/components/parameters/raw'
+        - $ref: '#/components/parameters/consumerId'
+        - $ref: '#/components/parameters/applicationId'
+        - $ref: '#/components/parameters/serviceId'
+        - $ref: '#/components/parameters/companyId'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/passThrough'
+        - $ref: '#/components/parameters/fields'
+      security:
+        - apiKey: []
+      x-apideck-gotchas:
+        - connector: xero
+          description: |
+            A bill payment run is a Xero batch payment of bills. Batch deposits of customer receipts
+            are not returned. A deleted run stays in the list with `status: deleted`; Xero returns it
+            without its `payments`. Xero has no paging for batch payments, so each page reads the full
+            list from Xero. `currency` is the currency of the bank account that pays. `reference` is the
+            Xero Details field, or Reference for New Zealand organisations. `payments[].id` is the id
+            of the bill payment in the Bill Payments resource.
+      responses:
+        '200':
+          $ref: '#/components/responses/GetBillPaymentRunsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '402':
+          $ref: '#/components/responses/PaymentRequiredResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowedResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableResponse'
+        default:
+          $ref: '#/components/responses/UnexpectedErrorResponse'
+      x-apideck-api: accounting
+      x-codeSamples:
+        - lang: TypeScript
+          label: Node
+          source: {}
+    post:
+      tags:
+        - Bill Payment Runs
+      operationId: billPaymentRunsAdd
+      summary: Create Bill Payment Run
+      description: Record one payment from one bank account that settles many bills, possibly of different suppliers. The API records the payment in the accounting system and does not start a bank transfer. A run cannot be changed after it is created, only deleted.
+      parameters:
+        - $ref: '#/components/parameters/raw'
+        - $ref: '#/components/parameters/consumerId'
+        - $ref: '#/components/parameters/applicationId'
+        - $ref: '#/components/parameters/serviceId'
+        - $ref: '#/components/parameters/companyId'
+      security:
+        - apiKey: []
+      x-apideck-gotchas:
+        - connector: xero
+          description: |
+            Creates one Xero batch payment. `account.id` must be a bank account in the organisation's
+            base currency, and each bill must be an approved bill in that currency. Xero checks all
+            bills before it creates anything: if it rejects one, the request returns `400` and no batch
+            payment is created. The Xero message does not always name the bill. The bills are read
+            first, with one Xero call for each 50 bills: the id of a sales invoice returns `400` and
+            nothing is created.
+
+            `reference` is written to the Xero Details field, which holds at most 18 characters; a
+            longer value returns `400` and nothing is created. For a New Zealand organisation it is
+            written to the Xero Reference field instead. A request with a `reference` reads the
+            organisation first to choose the field. A value that you send with `pass_through` for the
+            same Xero field wins. Send other Xero fields, such as `Particulars`, `Code` or
+            `Narrative`, with `pass_through`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BillPaymentRunCreateInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/CreateBillPaymentRunResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '402':
+          $ref: '#/components/responses/PaymentRequiredResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowedResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableResponse'
+        default:
+          $ref: '#/components/responses/UnexpectedErrorResponse'
+      x-apideck-api: accounting
+      x-codeSamples:
+        - lang: TypeScript
+          label: Node
+          source:
+            billPaymentRun:
+              account:
+                id: '123456'
+              transaction_date: '2021-05-01T12:00:00.000Z'
+              reference: '123456'
+              payments:
+                - bill_id: 53a7ab6e-2f1c-4bd2-9d0a-4a6f0f3c2b11
+                  amount: 49.99
+              pass_through:
+                - service_id: string
+                  operation_id: string
+                  extend_object: {}
+                  extend_paths:
+                    - path: $.nested.property
+                      value: *ref_0
+  /accounting/bill-payment-runs/{id}:
+    get:
+      tags:
+        - Bill Payment Runs
+      operationId: billPaymentRunsOne
+      summary: Get Bill Payment Run
+      description: Get Bill Payment Run
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/consumerId'
+        - $ref: '#/components/parameters/applicationId'
+        - $ref: '#/components/parameters/serviceId'
+        - $ref: '#/components/parameters/companyId'
+        - $ref: '#/components/parameters/raw'
+        - $ref: '#/components/parameters/fields'
+      security:
+        - apiKey: []
+      x-apideck-gotchas:
+        - connector: xero
+          description: |
+            `reconciled` changes to `true` after a person reconciles the batch payment in Xero. A
+            deleted run is returned with `status: deleted` and without its `payments`. The id of a
+            Xero batch deposit returns `404`.
+      responses:
+        '200':
+          $ref: '#/components/responses/GetBillPaymentRunResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '402':
+          $ref: '#/components/responses/PaymentRequiredResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowedResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableResponse'
+        default:
+          $ref: '#/components/responses/UnexpectedErrorResponse'
+      x-apideck-api: accounting
+      x-codeSamples:
+        - lang: TypeScript
+          label: Node
+          source:
+            id: id_example
+    delete:
+      tags:
+        - Bill Payment Runs
+      operationId: billPaymentRunsDelete
+      summary: Delete Bill Payment Run
+      description: Delete Bill Payment Run
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/consumerId'
+        - $ref: '#/components/parameters/applicationId'
+        - $ref: '#/components/parameters/serviceId'
+        - $ref: '#/components/parameters/companyId'
+        - $ref: '#/components/parameters/raw'
+      security:
+        - apiKey: []
+      x-apideck-gotchas:
+        - connector: xero
+          description: |
+            Sets the Xero batch payment to deleted and removes its payments from the bills. Xero also
+            deletes a run that is reconciled, and `reconciled` then returns to `false`. To keep
+            reconciled runs, read `reconciled` before you delete. Xero refuses to delete a run that is
+            already deleted, and the request returns `400` with the Xero message. The id of a Xero
+            batch deposit returns `404` and nothing is deleted.
+      responses:
+        '200':
+          $ref: '#/components/responses/DeleteBillPaymentRunResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '402':
+          $ref: '#/components/responses/PaymentRequiredResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowedResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableResponse'
+        default:
+          $ref: '#/components/responses/UnexpectedErrorResponse'
+      x-apideck-api: accounting
+      x-codeSamples:
+        - lang: TypeScript
+          label: Node
+          source:
+            id: id_example
   /accounting/expenses:
     get:
       tags:

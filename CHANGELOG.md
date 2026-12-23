@@ -1,3 +1,9 @@
+## v10.114.0 - (2026-12-23)
+
+### Accounting API
+
+- New [Bill Payment Runs](apis/accounting/reference/bill-payment-runs) resource (beta): pay many bills from one bank account as one run, then read the run back with its total, status and reconciled state, or delete it. A run can hold bills of different suppliers. Operations: list, create, get and delete; there is no update. [Xero](connectors/xero) is the first connector, where a run is a batch payment on bills. Use `bill-payment-runs` when the payments belong together and match one bank statement line. Use [Bill Payments](apis/accounting/reference/bill-payments) or its batch create for payments that stand on their own. The API records the payment in the ledger; it does not start a bank transfer.
+
 ## v10.113.4 - (2026-12-23)
 
 ### Accounting API

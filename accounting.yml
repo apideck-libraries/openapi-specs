@@ -42807,6 +42807,24 @@ paths:
         - connector: odoo
           description: |
             Odoo does not include a total record count in list responses. `meta.total_count` will not appear. Surfacing the true total requires a separate `search_count` call to the Odoo XML-RPC API — an extra API call that is not currently implemented.
+
+            `line_items` are the lines of the journal entry in Odoo. `type` is the side of a line. `total_amount` is its
+            amount in the currency of the entry (`currency`), without a sign. `ledger_account.id` is the id of the account
+            at `/accounting/ledger-accounts`. `ledger_account.code` and `nominal_code` (the same value) are returned when
+            the Odoo database has the account code on its journal items, and `name` when it has the account name. A value
+            that the database does not have is left out, and `id` is always returned. The check for these fields is one
+            extra Odoo request, whose answer is reused for ten minutes. An entry without lines has no `line_items`. When
+            the request for the lines fails, `line_items` is also left out and `meta.warnings` has an entry with
+            `operation: invoiceLinesAll`.
+
+            For an entry in another currency than the company currency, `base_currency_amount` is the amount of a line in
+            the company currency. In Odoo, a line can have a currency that is not the currency of its entry. Such a line
+            of an entry in the company currency returns the company amount in `total_amount`. Such a line of an entry in
+            another currency has no amount in the currency of the entry: it returns `base_currency_amount` and no
+            `total_amount`.
+
+            `title` is the reference of the entry and `posted_at` its accounting date. `memo` is the internal note as Odoo
+            keeps it, which is HTML.
         - connector: microsoft-dynamics
           description: |
             Microsoft Dynamics 365 does not include a total record count in default list responses. `meta.total_count` will not appear. Surfacing the total requires adding `$count=true` to the OData query or calling a separate `$count` endpoint — not currently implemented.
@@ -43390,6 +43408,26 @@ paths:
 
             Get Journal Entry and List Journal Entries return the contact of a line in `line_items[].customer`,
             also when the contact is a supplier.
+        - connector: odoo
+          description: |
+            Each line needs `ledger_account.id` (the id of an account at `/accounting/ledger-accounts`) and an amount:
+            `total_amount`, or `sub_total` when the line has no `total_amount`. `type` names the side of the line. The sign
+            of the amount is not used, so a credit can be sent as a positive or a negative amount. A line without the
+            account id or without an amount returns `400`, and nothing is written. `description` is the label of the line.
+
+            Odoo refuses an entry whose debits and credits are not equal (`400`, "The entry is not balanced"), and nothing
+            is written.
+
+            `posted_at` is the accounting date, `title` the reference and `memo` the internal note. The entry is created as
+            a draft, in the journal that Odoo uses by default for a journal entry (Miscellaneous Operations).
+
+            A create writes only the fields named above. The request returns `201` and does not write the other fields,
+            for example:
+
+            - of the entry: `currency` (the amounts are in the company currency), `currency_rate`, `status`, `number`,
+              `journal_symbol`, `company_id`, `tracking_categories`, `tax_type` and `tax_code`
+            - of a line: `customer`, `supplier`, `employee`, `tax_rate`, `tax_amount`, `tracking_categories`,
+              `department_id`, `location_id` and `date`
       requestBody:
         required: true
         content:
@@ -43656,6 +43694,25 @@ paths:
             returned in `line_items[].customer`, also when the contact is a supplier. To see the type of the
             contact, send `raw=true`: each Zoho Books line has `contact_type_formatted`, which is `Customer` or
             `Vendor`.
+        - connector: odoo
+          description: |
+            `line_items` are the lines of the journal entry in Odoo. `type` is the side of a line. `total_amount` is its
+            amount in the currency of the entry (`currency`), without a sign. `ledger_account.id` is the id of the account
+            at `/accounting/ledger-accounts`. `ledger_account.code` and `nominal_code` (the same value) are returned when
+            the Odoo database has the account code on its journal items, and `name` when it has the account name. A value
+            that the database does not have is left out, and `id` is always returned. The check for these fields is one
+            extra Odoo request, whose answer is reused for ten minutes. An entry without lines has no `line_items`. When
+            the request for the lines fails, `line_items` is also left out and `meta.warnings` has an entry with
+            `operation: invoiceLinesAll`.
+
+            For an entry in another currency than the company currency, `base_currency_amount` is the amount of a line in
+            the company currency. In Odoo, a line can have a currency that is not the currency of its entry. Such a line
+            of an entry in the company currency returns the company amount in `total_amount`. Such a line of an entry in
+            another currency has no amount in the currency of the entry: it returns `base_currency_amount` and no
+            `total_amount`.
+
+            `title` is the reference of the entry and `posted_at` its accounting date. `memo` is the internal note as Odoo
+            keeps it, which is HTML.
       responses:
         '200':
           $ref: '#/components/responses/GetJournalEntryResponse'

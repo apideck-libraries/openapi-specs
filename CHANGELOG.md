@@ -1,3 +1,10 @@
+## v10.114.2 - (2026-12-24)
+
+### HRIS API
+
+- [HiBob](connectors/hibob) and [HiBob (OAuth)](connectors/hibob-oauth) [Employees](apis/hris/reference#tag/Employees) list (`GET /hris/employees`): when HiBob returns the company's list of employee fields without fields, the list now reads the employees with their standard fields, and `meta.warnings` has an entry with `operation: companyFieldsAll` and no `status_code`. `custom_fields` have no value on that page, as when the field list fails (v10.113.3). Before, the response was `200` without a warning, and most fields of each employee were empty. `GET /hris/employees/{id}` already returned the standard fields in this case, and now also returns the warning.
+- [HiBob](connectors/hibob) and [HiBob (OAuth)](connectors/hibob-oauth) virtual webhooks for [Employees](apis/hris/reference#tag/Employees): when HiBob refuses the list of employee fields with a `401`, the sync now stops with that status and a message that names the cause (the credentials of the connection). Since v10.111.9 the sync got a `502` and was tried again, but a new attempt cannot read the list with those credentials. A `403` on the field list is still a `502` and is tried again, so the sync continues when the connection gets the permission to read the employee fields in HiBob. Its message now names that cause. A sync that gets a `429` or another failure on the field list is tried again, as before. When HiBob returns the field list without fields, the sync now also fails with a `502` and is tried again, and no `hris.employee.updated` event is sent for the values that are missing. Before, that sync completed with only the default fields of HiBob. If the `403` continues, or the field list stays without fields, the sync is disabled after repeated failures.
+
 ## v10.114.1 - (2026-12-24)
 
 ### Accounting API

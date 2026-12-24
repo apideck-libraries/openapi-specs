@@ -6141,6 +6141,8 @@ paths:
             The fields returned by the Get Employee endpoint differ from those returned by List Employees, as they use different upstream API endpoints with different data structures.
 
             On Get Employee, `first_name`, `last_name` and `display_name` come from a separate lookup and are omitted if it fails. Use List Employees to read them in that case.
+
+            `department_id` and `department_name` are returned on Get Employee only, not on List Employees. Get Employee uses one contract: the contract that includes today (date in Belgium), the one with the latest start date if more than one does, or, when none includes today, the next contract to start, so the two fields can show the department of an upcoming contract; a contract that Liantis marks as not valid (`valid: false`) is not used. Get Employee returns one department, also when the employee belongs to more than one: from the internal department memberships of that contract that are valid today, the one with the highest percentage, then the lowest department id (text order). When no membership is valid today, the next membership to start is used. When there is none, both fields are `null`. When Liantis cannot return the department data, both fields are `null`, the rest of the employee is unaffected, and the response carries a `meta.warnings` entry of type `downstream_request_failed`.
         - connector: workday
           description: |
             Job Level (e.g., Junior, Intermediate, Senior, Principal) is exposed as a custom field `Job_Level_ID` on the Get Employee response only — not on List Employees. It is sourced from a separate `Get_Job_Profiles` SOAP call against Workday's Human_Resources service and merged into the response.

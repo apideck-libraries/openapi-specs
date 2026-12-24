@@ -29050,6 +29050,8 @@ paths:
             `balance` is the amount due that Odoo reports. From Odoo 18, Odoo lowers it only when a payment is matched with a bank transaction, so a bill with a registered payment can have the `status` `paid` and still its full `balance`. In that case `status` is `paid` when the registered payments cover `balance` and `partially_paid` when they do not. A payment registered for several bills counts in full for each of them. One payment for a bill and a bill credit note is their net amount: it covers `balance` together with the amount due of the bill credit note. A payment of the discounted amount, made in the period of an early payment discount, also covers `balance`. This takes at most two extra Odoo requests for a page that has such a bill. `status` stays `paid` when the amounts cannot be compared (a payment in another currency) or when a request fails; a failed request adds an entry with `operation: invoiceLinesAll` to `meta.warnings`.
 
             `line_items[].item` (`id`, `name`) is returned for a line with a product. `item.name` is the product name without its internal reference, and `item.code` is not returned. A line without a label has the product name as its `description`.
+
+            `line_items[].ledger_account` is the Odoo account of the line. `id` is the account id that the ledger-accounts resource returns. `code` and `nominal_code` (the same value) are returned when the Odoo database has the account code on its journal items, and `name` when it has the account name. A value that the database does not have is left out, and `id` is always returned. A section or a note has no account. The check for these fields is one extra Odoo request, whose answer is reused for ten minutes.
         - connector: microsoft-dynamics
           description: |
             Microsoft Dynamics 365 does not include a total record count in default list responses. `meta.total_count` will not appear. Surfacing the total requires adding `$count=true` to the OData query or calling a separate `$count` endpoint — not currently implemented.
@@ -29689,6 +29691,8 @@ paths:
             `status` `authorised` (or `posted`) posts the bill after it is created. `draft` or no `status` leaves it in draft. A draft has no `bill_number` until it is posted: the response leaves the field out (Odoo 17 and earlier return `/`). Any other `status` returns `400` and nothing is created. Odoo sets `paid` and `partially_paid` from payments: create the bill with `authorised`, then register a payment with `allocations` on the bill-payments resource. When Odoo refuses to post the bill (for example a bill without lines or without a supplier), the call returns the Odoo error and the connector removes the new draft. When Odoo does not remove it, the draft stays in Odoo, and the error message says so and gives its id. Posting takes one extra Odoo request; a post that fails takes up to three more (to read the state, to remove the draft, and to read the state again when the removal fails).
 
             `line_items[].item.id` is the Odoo product id (from the invoice-items resource) and is written as the product of the line. Odoo fills in from the product what the line does not send: the label (`description`), the price (`unit_price`, else `total_amount`; the cost of the product), the taxes (`tax_rate.id`; the vendor taxes of the product) and the account. A line with a product and no `tax_rate.id` therefore gets the taxes of the product; a line without a product gets the default taxes of its account. To put another tax on the line, send `tax_rate.id`: for a line without tax, the id of a 0% tax from the tax-rates resource. On a line with a product, a `unit_price` of `0` is written as a zero price, also when `total_amount` is sent with it. An id that is not a positive integer returns `400`.
+
+            `line_items[].ledger_account.id` is the Odoo account id (from the ledger-accounts resource) and is written as the account of the line. Without it Odoo selects the account: the account of the product, else the default account of the journal. `ledger_account.code`, `nominal_code` and `name` do not select an account. An id that is not a positive integer returns `400` and nothing is written. An id that Odoo does not have, or an account that Odoo does not accept on the line, returns the Odoo error.
       requestBody:
         required: true
         content:
@@ -30012,6 +30016,8 @@ paths:
             `balance` is the amount due that Odoo reports. From Odoo 18, Odoo lowers it only when a payment is matched with a bank transaction, so a bill with a registered payment can have the `status` `paid` and still its full `balance`. In that case `status` is `paid` when the registered payments cover `balance` and `partially_paid` when they do not. A payment registered for several bills counts in full for each of them. One payment for a bill and a bill credit note is their net amount: it covers `balance` together with the amount due of the bill credit note. A payment of the discounted amount, made in the period of an early payment discount, also covers `balance`. This takes at most two extra Odoo requests. `status` stays `paid` when the amounts cannot be compared (a payment in another currency) or when a request fails; a failed request adds an entry with `operation: invoiceLinesAll` to `meta.warnings`.
 
             `line_items[].item` (`id`, `name`) is returned for a line with a product. `item.name` is the product name without its internal reference, and `item.code` is not returned. A line without a label has the product name as its `description`.
+
+            `line_items[].ledger_account` is the Odoo account of the line. `id` is the account id that the ledger-accounts resource returns. `code` and `nominal_code` (the same value) are returned when the Odoo database has the account code on its journal items, and `name` when it has the account name. A value that the database does not have is left out, and `id` is always returned. A section or a note has no account. The check for these fields is one extra Odoo request, whose answer is reused for ten minutes.
         - connector: zoho-books
           description: |
             Bill line items return `purchase_order` (`id`, `line_id`) when the line was created from a purchase
@@ -30247,6 +30253,8 @@ paths:
             `status` `authorised` (or `posted`) posts a draft bill after the other fields are written. A `status` that the bill already has is accepted and changes nothing; `authorised` is also accepted for a posted bill that reads `paid` or `partially_paid`. Any other change returns `400` and nothing is written: this connector does not reset a bill to draft and does not cancel it. Odoo sets `paid` and `partially_paid` from payments (the bill-payments resource with `allocations`). A request with `status` takes one extra Odoo request to read the current status, one or two more for `paid` or `partially_paid` when Odoo has payments that it has not matched with a bank transaction yet (from Odoo 18), and one more to post a draft. A post that fails takes one more, to read the state again. When Odoo refuses to post, the call returns the Odoo error, the other fields of the request are saved and the bill stays in draft.
 
             `line_items[].item.id` is the Odoo product id (from the invoice-items resource) and is written as the product of the line. Odoo fills in from the product what the line does not send: the label (`description`), the price (`unit_price`, else `total_amount`; the cost of the product), the taxes (`tax_rate.id`; the vendor taxes of the product) and the account. A line with a product and no `tax_rate.id` therefore gets the taxes of the product; a line without a product gets the default taxes of its account. To put another tax on the line, send `tax_rate.id`: for a line without tax, the id of a 0% tax from the tax-rates resource. On a line with a product, a `unit_price` of `0` is written as a zero price, also when `total_amount` is sent with it. An id that is not a positive integer returns `400`.
+
+            `line_items[].ledger_account.id` is the Odoo account id (from the ledger-accounts resource) and is written as the account of the line. Without it Odoo selects the account: the account of the product, else the default account of the journal. `ledger_account.code`, `nominal_code` and `name` do not select an account. An id that is not a positive integer returns `400` and nothing is written. An id that Odoo does not have, or an account that Odoo does not accept on the line, returns the Odoo error.
       requestBody:
         required: true
         content:
@@ -31181,6 +31189,8 @@ paths:
             `balance` is the amount due that Odoo reports. From Odoo 18, Odoo lowers it only when a payment is matched with a bank transaction, so an invoice with a registered payment can have the `status` `paid` and still its full `balance`. In that case `status` is `paid` when the registered payments cover `balance` and `partially_paid` when they do not. A payment registered for several invoices counts in full for each of them. One payment for an invoice and a credit note is their net amount: it covers `balance` together with the amount due of the credit note. A payment of the discounted amount, made in the period of an early payment discount, also covers `balance`. This takes at most two extra Odoo requests for a page that has such an invoice. `status` stays `paid` when the amounts cannot be compared (a payment in another currency) or when a request fails; a failed request adds an entry with `operation: invoiceLinesAll` to `meta.warnings`.
 
             `line_items[].item` (`id`, `name`) is returned for a line with a product. `item.name` is the product name without its internal reference, and `item.code` is not returned. A line without a label has the product name as its `description`.
+
+            `line_items[].ledger_account` is the Odoo account of the line. `id` is the account id that the ledger-accounts resource returns. `code` and `nominal_code` (the same value) are returned when the Odoo database has the account code on its journal items, and `name` when it has the account name. A value that the database does not have is left out, and `id` is always returned. A section or a note has no account. The check for these fields is one extra Odoo request, whose answer is reused for ten minutes.
         - connector: microsoft-dynamics
           description: |
             Microsoft Dynamics 365 does not include a total record count in default list responses. `meta.total_count` will not appear. Surfacing the total requires adding `$count=true` to the OData query or calling a separate `$count` endpoint — not currently implemented.
@@ -31985,6 +31995,8 @@ paths:
             `status` `authorised` (or `posted`) posts the invoice after it is created. `draft` or no `status` leaves it in draft. A draft has no `number` until it is posted: the response leaves the field out (Odoo 17 and earlier return `/`). Any other `status` returns `400` and nothing is created. Odoo sets `paid` and `partially_paid` from payments: create the invoice with `authorised`, then register a payment with `allocations` on the payments resource. When Odoo refuses to post the invoice (for example an invoice without lines or without a customer), the call returns the Odoo error and the connector removes the new draft. When Odoo does not remove it, the draft stays in Odoo, and the error message says so and gives its id. Posting takes one extra Odoo request; a post that fails takes up to three more (to read the state, to remove the draft, and to read the state again when the removal fails).
 
             `line_items[].item.id` is the Odoo product id (from the invoice-items resource) and is written as the product of the line. Odoo fills in from the product what the line does not send: the label (`description`), the price (`unit_price`, else `total_amount`; the sales price of the product), the taxes (`tax_rate.id`; the customer taxes of the product) and the account. A line with a product and no `tax_rate.id` therefore gets the taxes of the product; a line without a product gets the default taxes of its account. To put another tax on the line, send `tax_rate.id`: for a line without tax, the id of a 0% tax from the tax-rates resource. On a line with a product, a `unit_price` of `0` is written as a zero price, also when `total_amount` is sent with it. An id that is not a positive integer returns `400`.
+
+            `line_items[].ledger_account.id` is the Odoo account id (from the ledger-accounts resource) and is written as the account of the line. Without it Odoo selects the account: the account of the product, else the default account of the journal. `ledger_account.code`, `nominal_code` and `name` do not select an account. An id that is not a positive integer returns `400` and nothing is written. An id that Odoo does not have, or an account that Odoo does not accept on the line, returns the Odoo error.
       requestBody:
         required: true
         content:
@@ -32369,6 +32381,8 @@ paths:
             `balance` is the amount due that Odoo reports. From Odoo 18, Odoo lowers it only when a payment is matched with a bank transaction, so an invoice with a registered payment can have the `status` `paid` and still its full `balance`. In that case `status` is `paid` when the registered payments cover `balance` and `partially_paid` when they do not. A payment registered for several invoices counts in full for each of them. One payment for an invoice and a credit note is their net amount: it covers `balance` together with the amount due of the credit note. A payment of the discounted amount, made in the period of an early payment discount, also covers `balance`. This takes at most two extra Odoo requests. `status` stays `paid` when the amounts cannot be compared (a payment in another currency) or when a request fails; a failed request adds an entry with `operation: invoiceLinesAll` to `meta.warnings`.
 
             `line_items[].item` (`id`, `name`) is returned for a line with a product. `item.name` is the product name without its internal reference, and `item.code` is not returned. A line without a label has the product name as its `description`.
+
+            `line_items[].ledger_account` is the Odoo account of the line. `id` is the account id that the ledger-accounts resource returns. `code` and `nominal_code` (the same value) are returned when the Odoo database has the account code on its journal items, and `name` when it has the account name. A value that the database does not have is left out, and `id` is always returned. A section or a note has no account. The check for these fields is one extra Odoo request, whose answer is reused for ten minutes.
       responses:
         '200':
           $ref: '#/components/responses/GetInvoiceResponse'
@@ -32569,6 +32583,8 @@ paths:
             `status` `authorised` (or `posted`) posts a draft invoice after the other fields are written. A `status` that the invoice already has is accepted and changes nothing; `authorised` is also accepted for a posted invoice that reads `paid` or `partially_paid`. Any other change returns `400` and nothing is written: this connector does not reset an invoice to draft and does not cancel it. Odoo sets `paid` and `partially_paid` from payments (the payments resource with `allocations`). A request with `status` takes one extra Odoo request to read the current status, one or two more for `paid` or `partially_paid` when Odoo has payments that it has not matched with a bank transaction yet (from Odoo 18), and one more to post a draft. A post that fails takes one more, to read the state again. When Odoo refuses to post, the call returns the Odoo error, the other fields of the request are saved and the invoice stays in draft.
 
             `line_items[].item.id` is the Odoo product id (from the invoice-items resource) and is written as the product of the line. Odoo fills in from the product what the line does not send: the label (`description`), the price (`unit_price`, else `total_amount`; the sales price of the product), the taxes (`tax_rate.id`; the customer taxes of the product) and the account. A line with a product and no `tax_rate.id` therefore gets the taxes of the product; a line without a product gets the default taxes of its account. To put another tax on the line, send `tax_rate.id`: for a line without tax, the id of a 0% tax from the tax-rates resource. On a line with a product, a `unit_price` of `0` is written as a zero price, also when `total_amount` is sent with it. An id that is not a positive integer returns `400`.
+
+            `line_items[].ledger_account.id` is the Odoo account id (from the ledger-accounts resource) and is written as the account of the line. Without it Odoo selects the account: the account of the product, else the default account of the journal. `ledger_account.code`, `nominal_code` and `name` do not select an account. An id that is not a positive integer returns `400` and nothing is written. An id that Odoo does not have, or an account that Odoo does not accept on the line, returns the Odoo error.
       requestBody:
         required: true
         content:
@@ -34902,6 +34918,8 @@ paths:
             `balance` is the amount due that Odoo reports. From Odoo 18, Odoo lowers it only when a payment is matched with a bank transaction, so a credit note with a registered payment can have the `status` `paid` and still its full `balance`. In that case `status` is `paid` when the registered payments cover `balance` and `partially_paid` when they do not. A payment registered for several credit notes counts in full for each of them. One payment for a credit note and an invoice is their net amount: it covers `balance` together with the amount due of the invoice. This takes at most two extra Odoo requests for a page that has such a credit note. `status` stays `paid` when the amounts cannot be compared (a payment in another currency) or when a request fails; a failed request adds an entry with `operation: invoiceLinesAll` to `meta.warnings`.
 
             `line_items[].item` (`id`, `name`) is returned for a line with a product. `item.name` is the product name without its internal reference, and `item.code` is not returned. A line without a label has the product name as its `description`.
+
+            `line_items[].ledger_account` is the Odoo account of the line. `id` is the account id that the ledger-accounts resource returns. `code` and `nominal_code` (the same value) are returned when the Odoo database has the account code on its journal items, and `name` when it has the account name. A value that the database does not have is left out, and `id` is always returned. A section or a note has no account. The check for these fields is one extra Odoo request, whose answer is reused for ten minutes.
         - connector: microsoft-dynamics
           description: |
             Microsoft Dynamics 365 does not include a total record count in default list responses. `meta.total_count` will not appear. Surfacing the total requires adding `$count=true` to the OData query or calling a separate `$count` endpoint — not currently implemented.
@@ -35273,6 +35291,8 @@ paths:
             `status` `authorised` (or `posted`) posts the credit note after it is created. `draft` or no `status` leaves it in draft. A draft has no `number` until it is posted: the response leaves the field out (Odoo 17 and earlier return `/`). Any other `status` returns `400` and nothing is created. Odoo sets `paid` and `partially_paid` from payments. When Odoo refuses to post the credit note (for example a credit note without lines or without a customer), the call returns the Odoo error and the connector removes the new draft. When Odoo does not remove it, the draft stays in Odoo, and the error message says so and gives its id. Posting takes one extra Odoo request; a post that fails takes up to three more (to read the state, to remove the draft, and to read the state again when the removal fails).
 
             `line_items[].item.id` is the Odoo product id (from the invoice-items resource) and is written as the product of the line. Odoo fills in from the product what the line does not send: the label (`description`), the price (`unit_price`, else `total_amount`; the sales price of the product), the taxes (`tax_rate.id`; the customer taxes of the product) and the account. A line with a product and no `tax_rate.id` therefore gets the taxes of the product; a line without a product gets the default taxes of its account. To put another tax on the line, send `tax_rate.id`: for a line without tax, the id of a 0% tax from the tax-rates resource. On a line with a product, a `unit_price` of `0` is written as a zero price, also when `total_amount` is sent with it. An id that is not a positive integer returns `400`.
+
+            `line_items[].ledger_account.id` is the Odoo account id (from the ledger-accounts resource) and is written as the account of the line. Without it Odoo selects the account: the account of the product, else the default account of the journal. `ledger_account.code`, `nominal_code` and `name` do not select an account. An id that is not a positive integer returns `400` and nothing is written. An id that Odoo does not have, or an account that Odoo does not accept on the line, returns the Odoo error.
       requestBody:
         required: true
         content:
@@ -35519,6 +35539,8 @@ paths:
             `balance` is the amount due that Odoo reports. From Odoo 18, Odoo lowers it only when a payment is matched with a bank transaction, so a credit note with a registered payment can have the `status` `paid` and still its full `balance`. In that case `status` is `paid` when the registered payments cover `balance` and `partially_paid` when they do not. A payment registered for several credit notes counts in full for each of them. One payment for a credit note and an invoice is their net amount: it covers `balance` together with the amount due of the invoice. This takes at most two extra Odoo requests. `status` stays `paid` when the amounts cannot be compared (a payment in another currency) or when a request fails; a failed request adds an entry with `operation: invoiceLinesAll` to `meta.warnings`.
 
             `line_items[].item` (`id`, `name`) is returned for a line with a product. `item.name` is the product name without its internal reference, and `item.code` is not returned. A line without a label has the product name as its `description`.
+
+            `line_items[].ledger_account` is the Odoo account of the line. `id` is the account id that the ledger-accounts resource returns. `code` and `nominal_code` (the same value) are returned when the Odoo database has the account code on its journal items, and `name` when it has the account name. A value that the database does not have is left out, and `id` is always returned. A section or a note has no account. The check for these fields is one extra Odoo request, whose answer is reused for ten minutes.
       responses:
         '200':
           $ref: '#/components/responses/GetCreditNoteResponse'
@@ -35654,6 +35676,8 @@ paths:
             `status` `authorised` (or `posted`) posts a draft credit note after the other fields are written. A `status` that the credit note already has is accepted and changes nothing; `authorised` is also accepted for a posted credit note that reads `paid` or `partially_paid`. Any other change returns `400` and nothing is written: this connector does not reset a credit note to draft and does not cancel it. Odoo sets `paid` and `partially_paid` from payments. A request with `status` takes one extra Odoo request to read the current status, one or two more for `paid` or `partially_paid` when Odoo has payments that it has not matched with a bank transaction yet (from Odoo 18), and one more to post a draft. A post that fails takes one more, to read the state again. When Odoo refuses to post, the call returns the Odoo error, the other fields of the request are saved and the credit note stays in draft.
 
             `line_items[].item.id` is the Odoo product id (from the invoice-items resource) and is written as the product of the line. Odoo fills in from the product what the line does not send: the label (`description`), the price (`unit_price`, else `total_amount`; the sales price of the product), the taxes (`tax_rate.id`; the customer taxes of the product) and the account. A line with a product and no `tax_rate.id` therefore gets the taxes of the product; a line without a product gets the default taxes of its account. To put another tax on the line, send `tax_rate.id`: for a line without tax, the id of a 0% tax from the tax-rates resource. On a line with a product, a `unit_price` of `0` is written as a zero price, also when `total_amount` is sent with it. An id that is not a positive integer returns `400`.
+
+            `line_items[].ledger_account.id` is the Odoo account id (from the ledger-accounts resource) and is written as the account of the line. Without it Odoo selects the account: the account of the product, else the default account of the journal. `ledger_account.code`, `nominal_code` and `name` do not select an account. An id that is not a positive integer returns `400` and nothing is written. An id that Odoo does not have, or an account that Odoo does not accept on the line, returns the Odoo error.
       requestBody:
         required: true
         content:
@@ -36354,6 +36378,8 @@ paths:
             `balance` is the amount due that Odoo reports. From Odoo 18, Odoo lowers it only when a payment is matched with a bank transaction, so a bill credit note with a registered payment can have the `status` `paid` and still its full `balance`. In that case `status` is `paid` when the registered payments cover `balance` and `partially_paid` when they do not. A payment registered for several bill credit notes counts in full for each of them. One payment for a bill credit note and a bill is their net amount: it covers `balance` together with the amount due of the bill. This takes at most two extra Odoo requests for a page that has such a bill credit note. `status` stays `paid` when the amounts cannot be compared (a payment in another currency) or when a request fails; a failed request adds an entry with `operation: invoiceLinesAll` to `meta.warnings`.
 
             `line_items[].item` (`id`, `name`) is returned for a line with a product. `item.name` is the product name without its internal reference, and `item.code` is not returned. A line without a label has the product name as its `description`.
+
+            `line_items[].ledger_account` is the Odoo account of the line. `id` is the account id that the ledger-accounts resource returns. `code` and `nominal_code` (the same value) are returned when the Odoo database has the account code on its journal items, and `name` when it has the account name. A value that the database does not have is left out, and `id` is always returned. A section or a note has no account. The check for these fields is one extra Odoo request, whose answer is reused for ten minutes.
       responses:
         '200':
           $ref: '#/components/responses/GetBillCreditNotesResponse'
@@ -36499,6 +36525,8 @@ paths:
             Updating `line_items` replaces the whole collection: a PATCH carrying `line_items` deletes the existing lines and recreates the sent set (line `id` is ignored, omitted lines are removed), so send the full set of lines on every update that touches them.
             `status` `authorised` (or `posted`) posts the bill credit note after it is created. `draft` or no `status` leaves it in draft, and its `number` is `null` until it is posted. Any other `status` returns `400` and nothing is created. Odoo sets `paid` and `partially_paid` from payments. When Odoo refuses to post the bill credit note (for example a bill credit note without lines or without a supplier), the call returns the Odoo error and the connector removes the new draft. When Odoo does not remove it, the draft stays in Odoo, and the error message says so and gives its id. Posting takes one extra Odoo request; a post that fails takes up to three more (to read the state, to remove the draft, and to read the state again when the removal fails).
             `line_items[].item.id` is the Odoo product id (from the invoice-items resource) and is written as the product of the line. Odoo fills in from the product what the line does not send: the label (`description`), the price (`unit_price`, else `total_amount`; the cost of the product), the taxes (`tax_rate.id`; the vendor taxes of the product) and the account. A line with a product and no `tax_rate.id` therefore gets the taxes of the product; a line without a product gets the default taxes of its account. To put another tax on the line, send `tax_rate.id`: for a line without tax, the id of a 0% tax from the tax-rates resource. On a line with a product, a `unit_price` of `0` is written as a zero price, also when `total_amount` is sent with it. An id that is not a positive integer returns `400`.
+
+            `line_items[].ledger_account.id` is the Odoo account id (from the ledger-accounts resource) and is written as the account of the line. Without it Odoo selects the account: the account of the product, else the default account of the journal. `ledger_account.code`, `nominal_code` and `name` do not select an account. An id that is not a positive integer returns `400` and nothing is written. An id that Odoo does not have, or an account that Odoo does not accept on the line, returns the Odoo error.
         - connector: sap-s4hana-cloud
           description: |
             `reference` is required on create (SAP rejects a supplier credit note without a document
@@ -36784,6 +36812,8 @@ paths:
             `balance` is the amount due that Odoo reports. From Odoo 18, Odoo lowers it only when a payment is matched with a bank transaction, so a bill credit note with a registered payment can have the `status` `paid` and still its full `balance`. In that case `status` is `paid` when the registered payments cover `balance` and `partially_paid` when they do not. A payment registered for several bill credit notes counts in full for each of them. One payment for a bill credit note and a bill is their net amount: it covers `balance` together with the amount due of the bill. This takes at most two extra Odoo requests. `status` stays `paid` when the amounts cannot be compared (a payment in another currency) or when a request fails; a failed request adds an entry with `operation: invoiceLinesAll` to `meta.warnings`.
 
             `line_items[].item` (`id`, `name`) is returned for a line with a product. `item.name` is the product name without its internal reference, and `item.code` is not returned. A line without a label has the product name as its `description`.
+
+            `line_items[].ledger_account` is the Odoo account of the line. `id` is the account id that the ledger-accounts resource returns. `code` and `nominal_code` (the same value) are returned when the Odoo database has the account code on its journal items, and `name` when it has the account name. A value that the database does not have is left out, and `id` is always returned. A section or a note has no account. The check for these fields is one extra Odoo request, whose answer is reused for ten minutes.
       responses:
         '200':
           $ref: '#/components/responses/GetBillCreditNoteResponse'
@@ -36854,6 +36884,8 @@ paths:
             `status` `authorised` (or `posted`) posts a draft bill credit note after the other fields are written. A `status` that the bill credit note already has is accepted and changes nothing; `authorised` is also accepted for a posted bill credit note that reads `paid` or `partially_paid`. Any other change returns `400` and nothing is written: this connector does not reset a bill credit note to draft and does not cancel it. Odoo sets `paid` and `partially_paid` from payments. A request with `status` takes one extra Odoo request to read the current status, one or two more for `paid` or `partially_paid` when Odoo has payments that it has not matched with a bank transaction yet (from Odoo 18), and one more to post a draft. A post that fails takes one more, to read the state again. When Odoo refuses to post, the call returns the Odoo error, the other fields of the request are saved and the bill credit note stays in draft.
 
             `line_items[].item.id` is the Odoo product id (from the invoice-items resource) and is written as the product of the line. Odoo fills in from the product what the line does not send: the label (`description`), the price (`unit_price`, else `total_amount`; the cost of the product), the taxes (`tax_rate.id`; the vendor taxes of the product) and the account. A line with a product and no `tax_rate.id` therefore gets the taxes of the product; a line without a product gets the default taxes of its account. To put another tax on the line, send `tax_rate.id`: for a line without tax, the id of a 0% tax from the tax-rates resource. On a line with a product, a `unit_price` of `0` is written as a zero price, also when `total_amount` is sent with it. An id that is not a positive integer returns `400`.
+
+            `line_items[].ledger_account.id` is the Odoo account id (from the ledger-accounts resource) and is written as the account of the line. Without it Odoo selects the account: the account of the product, else the default account of the journal. `ledger_account.code`, `nominal_code` and `name` do not select an account. An id that is not a positive integer returns `400` and nothing is written. An id that Odoo does not have, or an account that Odoo does not accept on the line, returns the Odoo error.
       requestBody:
         required: true
         content:
@@ -37552,6 +37584,9 @@ paths:
         - connector: fiken
           description: |
             Countries are returned as ISO 3166-1 alpha-2 codes. Fiken stores a country as free text, normally its Norwegian name; a stored value that is not a recognised country name is returned as stored.
+        - connector: odoo
+          description: |
+            `addresses[].country` is the ISO 3166-1 alpha-2 code of the Odoo country of the customer. An Odoo database that does not have the country code on its partners (the `country_code` field) returns the country name. `addresses[].state` is the name of the Odoo state, without the country code that Odoo adds to it (`Madrid`, not `Madrid (ES)`). The check for the `country_code` field is one extra Odoo request, whose answer is reused for ten minutes.
       responses:
         '200':
           $ref: '#/components/responses/GetCustomersResponse'
@@ -37815,6 +37850,13 @@ paths:
             empty, `company_name` is used, and without either, `first_name` and `last_name`. When both `display_name` and
             `company_name` are set, `company_name` is dropped. Reads return that name in both `display_name` and
             `company_name`.
+        - connector: odoo
+          description: |
+            `addresses[0].country` is written as the Odoo country of the customer. Send the ISO 3166-1 alpha-2 code; the country name as Odoo has it is accepted too. A country that Odoo does not have is not written: the customer is written without it, `meta.warnings` has an `address_country_not_written` entry, and a `state` of the same address is not written. Odoo can refuse a country for a customer: it checks the tax number against the country. When Odoo refuses the create, the connector sends it again without the country and the state. If Odoo accepts that request, the customer is written without the country and the state, and `meta.warnings` has an `address_country_not_written` entry with the reason of Odoo.
+
+            `addresses[0].state` is written as the Odoo state. Send the state code (`M`), the ISO 3166-2 code (`ES-M`) or the state name as Odoo has it (`Madrid`). The state is looked up in the country of the address. Odoo has the states of some countries only. When Odoo does not have the state, or the address has no country, the customer is written without the state and `meta.warnings` has an `address_state_not_written` entry.
+
+            An empty or absent `country` or `state` is not written. Only the first address is written. The country and the state take one extra Odoo request each.
       requestBody:
         required: true
         content:
@@ -38009,6 +38051,9 @@ paths:
         - connector: fiken
           description: |
             Customers and suppliers are both Fiken contacts. A contact that is a supplier but not a customer returns `404` here. Countries are returned as ISO 3166-1 alpha-2 codes. Fiken stores a country as free text, normally its Norwegian name; a stored value that is not a recognised country name is returned as stored.
+        - connector: odoo
+          description: |
+            `addresses[].country` is the ISO 3166-1 alpha-2 code of the Odoo country of the customer. An Odoo database that does not have the country code on its partners (the `country_code` field) returns the country name. `addresses[].state` is the name of the Odoo state, without the country code that Odoo adds to it (`Madrid`, not `Madrid (ES)`). The check for the `country_code` field is one extra Odoo request, whose answer is reused for ten minutes.
       responses:
         '200':
           $ref: '#/components/responses/GetCustomerResponse'
@@ -38176,6 +38221,13 @@ paths:
             Wave keeps one name per customer. `display_name` is written to it. `company_name` is used only when
             `display_name` is missing, null or empty; when both are set, `company_name` is dropped. Reads return that
             name in both `display_name` and `company_name`.
+        - connector: odoo
+          description: |
+            `addresses[0].country` is written as the Odoo country of the customer. Send the ISO 3166-1 alpha-2 code; the country name as Odoo has it is accepted too. A country that Odoo does not have is not written, and a `state` of the same address is not written: the customer keeps the country and the state that it has in Odoo, and `meta.warnings` has an `address_country_not_written` entry. Odoo can refuse a country for a customer: it checks the tax number against the country. When `tax_number` and the country change together, send them in one request. When Odoo refuses the update, the connector sends it again without the country and the state. If Odoo accepts that request, the other values are written, the customer keeps the country and the state that it has in Odoo, and `meta.warnings` has an `address_country_not_written` entry with the reason of Odoo.
+
+            `addresses[0].state` is written as the Odoo state. Send the state code (`M`), the ISO 3166-2 code (`ES-M`) or the state name as Odoo has it (`Madrid`). The state is looked up in the country of the address: an update that sends a state and no country uses the country that the customer has in Odoo. Odoo has the states of some countries only. When Odoo does not have the state, or the address has no country, the state is not written, the customer keeps the state that it has in Odoo and `meta.warnings` has an `address_state_not_written` entry. An update that writes a country and no state (no state was sent, or Odoo does not have it) removes a state of another country from the customer, and `meta.warnings` has an `address_state_removed` entry.
+
+            An empty or absent `country` or `state` leaves the value in Odoo as it is, but an update of the country removes a state of another country. Only the first address is written. The country and the state take one extra Odoo request each, and an update that does not write both takes one more to read the customer.
       requestBody:
         required: true
         content:
@@ -38803,6 +38855,9 @@ paths:
             edited after it was created is left out once `filter[updated_since]` is later than its creation, even when its
             `updated_at` is later than the filter. To pick up supplier changes, list suppliers without
             `filter[updated_since]` and compare `updated_at` with your copy.
+        - connector: odoo
+          description: |
+            `addresses[].country` is the ISO 3166-1 alpha-2 code of the Odoo country of the supplier. An Odoo database that does not have the country code on its partners (the `country_code` field) returns the country name. `addresses[].state` is the name of the Odoo state, without the country code that Odoo adds to it (`Madrid`, not `Madrid (ES)`). The check for the `country_code` field is one extra Odoo request, whose answer is reused for ten minutes.
       responses:
         '200':
           $ref: '#/components/responses/GetSuppliersResponse'
@@ -39143,6 +39198,13 @@ paths:
             time. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.
             Before you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is
             refreshed every few minutes, so a record that is not in a list is not proof that the create failed.
+        - connector: odoo
+          description: |
+            `addresses[0].country` is written as the Odoo country of the supplier. Send the ISO 3166-1 alpha-2 code; the country name as Odoo has it is accepted too. A country that Odoo does not have is not written: the supplier is written without it, `meta.warnings` has an `address_country_not_written` entry, and a `state` of the same address is not written. Odoo can refuse a country for a supplier: it checks the tax number against the country. When Odoo refuses the create, the connector sends it again without the country and the state. If Odoo accepts that request, the supplier is written without the country and the state, and `meta.warnings` has an `address_country_not_written` entry with the reason of Odoo.
+
+            `addresses[0].state` is written as the Odoo state. Send the state code (`M`), the ISO 3166-2 code (`ES-M`) or the state name as Odoo has it (`Madrid`). The state is looked up in the country of the address. Odoo has the states of some countries only. When Odoo does not have the state, or the address has no country, the supplier is written without the state and `meta.warnings` has an `address_state_not_written` entry.
+
+            An empty or absent `country` or `state` is not written. Only the first address is written. The country and the state take one extra Odoo request each.
       responses:
         '201':
           $ref: '#/components/responses/CreateSupplierResponse'
@@ -39335,6 +39397,9 @@ paths:
         - connector: workday
           description: |
             Address lines on supplier reads: when Workday's address format for the country splits the street into components, `addresses[].line1` is built from them in this order: the street type when there is one (for example Spanish `Calle` or `Carrer`), then the street name, then the house number; so a Spanish address reads `Calle Montesa 16` and the house number is also returned as `street_number`. `line1` always places the house number after the street name, even where Workday's own formatted address in `string` puts it first, as for France and South Africa (`Rue Juliette Lamber 13`). When the format has a house number but no labelled street name, the lowest-numbered other component is used as the street name. The remaining typed components (building, unit, floor and similar) fill `line2` to `line5` in Workday's line order. For formats without a street-type or street-name component and without a house-number component (for example the US), `line1` is the lowest-numbered address line as Workday returns it, the others follow in `line2` to `line5`, and `street_number` is omitted.
+        - connector: odoo
+          description: |
+            `addresses[].country` is the ISO 3166-1 alpha-2 code of the Odoo country of the supplier. An Odoo database that does not have the country code on its partners (the `country_code` field) returns the country name. `addresses[].state` is the name of the Odoo state, without the country code that Odoo adds to it (`Madrid`, not `Madrid (ES)`). The check for the `country_code` field is one extra Odoo request, whose answer is reused for ten minutes.
       responses:
         '200':
           $ref: '#/components/responses/GetSupplierResponse'
@@ -39560,6 +39625,13 @@ paths:
             An update can change `company_name` (or `display_name`), `tax_number` and `status` (`active` or
             `inactive`). `addresses`, `first_name`, `middle_name`, `last_name` and `individual` return a `400`,
             and so does an update that contains none of the supported fields.
+        - connector: odoo
+          description: |
+            `addresses[0].country` is written as the Odoo country of the supplier. Send the ISO 3166-1 alpha-2 code; the country name as Odoo has it is accepted too. A country that Odoo does not have is not written, and a `state` of the same address is not written: the supplier keeps the country and the state that it has in Odoo, and `meta.warnings` has an `address_country_not_written` entry. Odoo can refuse a country for a supplier: it checks the tax number against the country. When `tax_number` and the country change together, send them in one request. When Odoo refuses the update, the connector sends it again without the country and the state. If Odoo accepts that request, the other values are written, the supplier keeps the country and the state that it has in Odoo, and `meta.warnings` has an `address_country_not_written` entry with the reason of Odoo.
+
+            `addresses[0].state` is written as the Odoo state. Send the state code (`M`), the ISO 3166-2 code (`ES-M`) or the state name as Odoo has it (`Madrid`). The state is looked up in the country of the address: an update that sends a state and no country uses the country that the supplier has in Odoo. Odoo has the states of some countries only. When Odoo does not have the state, or the address has no country, the state is not written, the supplier keeps the state that it has in Odoo and `meta.warnings` has an `address_state_not_written` entry. An update that writes a country and no state (no state was sent, or Odoo does not have it) removes a state of another country from the supplier, and `meta.warnings` has an `address_state_removed` entry.
+
+            An empty or absent `country` or `state` leaves the value in Odoo as it is, but an update of the country removes a state of another country. Only the first address is written. The country and the state take one extra Odoo request each, and an update that does not write both takes one more to read the supplier.
       requestBody:
         required: true
         content:

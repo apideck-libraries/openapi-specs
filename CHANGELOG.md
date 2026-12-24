@@ -1,3 +1,10 @@
+## v10.114.1 - (2026-12-24)
+
+### Accounting API
+
+- **Expenses for [SAP S/4HANA Cloud](connectors/sap-s4hana-cloud).** You can list, get, create and delete [Expenses](apis/accounting/reference/expenses). A delete reverses the accounting document in SAP, and the expense then reads `voided`. Before the first call, set the `Expense document type` setting on the connection to an SAP document type that holds expenses only. Connections that do not use expenses need no change. Update is not supported. On Public Edition, reads use the communication scenario `SAP_COM_0303`. On On-Premise and Private Cloud, create and delete are not available, and reads are not yet confirmed: SAP returns an error if the release does not have the `IsReversed` and `JournalEntryLastChangeDateTime` properties of `API_OPLACCTGDOCITEMCUBE_SRV`.
+- **Behaviour change for SAP S/4HANA Cloud [Payments](apis/accounting/reference/payments) and [Bill Payments](apis/accounting/reference/bill-payments).** A payment or bill payment that was reversed in SAP, and the document that reverses it, now have `status: voided`. Before, both had `status: paid`. `filter[updated_since]` now also returns a payment or bill payment that was reversed on or after the given day, and its `updated_at` is the time of the reversal. On On-Premise and Private Cloud systems, only the `status` changes.
+
 ## v10.114.0 - (2026-12-23)
 
 ### Accounting API

@@ -1,3 +1,9 @@
+## v10.115.1 - (2026-12-24)
+
+### Webhook API
+
+- [Virtual webhooks](guides/webhooks#virtual-webhooks) that detect changes by timestamp now send an event for a record that changes while a sync runs. Before, such a change got no event unless the record changed again, so connections with long syncs could miss events. The event comes from the next sync. If the record changes again before that sync reads it, the event comes from a later sync. `hris.employee.terminated` events use the same period: an end date that falls while a sync runs now gets its event from the next sync. After this release, the first sync of a connection also sends events for the changes made while its last successful sync ran. Events missed before that are not sent again.
+
 ## v10.115.0 - (2026-12-23)
 
 ### Accounting API

@@ -1,3 +1,11 @@
+## v10.116.1 - (2026-12-28)
+
+### Vault API
+
+- Creating a connection (`POST /vault/connections/{unified_api}/{service_id}`) now returns `400` `ConnectionSettingsError` when a setting value does not match the format that the connector expects. Before, the request returned `201`, stored the value, and `authorize_url` was `null`. The `message` names the setting and, when the connector gives one, an example of the format, for example `DATEV Client (Mandant) has an invalid format, for example 455148-1.`, and the `detail` lists the setting ids after `Invalid format:`. This is the same answer that updating the connection settings gives. A refused request does not create the connection. Empty values are not checked.
+- Importing a connection (`POST /vault/connections/{unified_api}/{service_id}/import`) now names each refused setting one time in the `ConnectionSettingsError` `detail`. A value that does not match the expected format is listed after `Invalid format:`, not as a missing setting. When that is the only problem, the `message` is the readable sentence above instead of `Missing Required Settings`. The import refuses the same requests as before.
+- The [errors](errors#connectionsettingserror) page now describes both cases of `ConnectionSettingsError`.
+
 ## v10.116.0 - (2026-12-28)
 
 ### Accounting API

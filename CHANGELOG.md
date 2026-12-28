@@ -1,3 +1,9 @@
+## v10.116.0 - (2026-12-28)
+
+### Accounting API
+
+- [Xero](connectors/xero) [Ledger Accounts](apis/accounting/reference/ledger-accounts) can now be filtered by account type with `filter[type]`. Xero applies the filter, so only accounts of that type are fetched. Xero keeps a credit card as a bank account, and it still reads back as `type: bank` with `bank_account.account_type: credit_card`. `filter[type]=bank` returns bank accounts and credit cards, and `filter[type]=credit_card` returns only the credit cards. Xero never reads back an account as `balancesheet`, `other_asset` or `other_expense`, so these three values return an empty list. Before, `filter[type]` was rejected with a `400`.
+
 ## v10.115.2 - (2026-12-28)
 
 ### Accounting API

@@ -1,3 +1,12 @@
+## v10.115.2 - (2026-12-28)
+
+### Accounting API
+
+- **Behaviour change for [Sage Intacct](connectors/sage-intacct) [Aged Debtors](apis/accounting/reference/aged-debtors).** The report now gives the same amounts as the Customer aging report in Sage with "Based on: Due date". Items are aged by due date: invoices by due date (the invoice date when there is none), adjustments by their date and payments by the date they were received. Before, items were aged by invoice date, so an item that is not due yet was in the 1-30 period. Now it is in period 0. Some customers can move to another period: 4 of 44 on our test company. Totals by customer for today's date do not change (checked on the same company).
+- [Sage Intacct](connectors/sage-intacct) [Aged Debtors](apis/accounting/reference/aged-debtors) now gives `customer_name` and `currency`, and for each item `transaction_id`, `transaction_type` and `original_amount`, and `due_date` for invoices. The report adds open invoices and credit memos, AR adjustments and the part of complete payments that is not applied yet (a negative `outstanding_balance`). Drafts and documents in an approval state (submitted, partially approved or declined) are left out. `transaction_type` names the resource where `transaction_id` opens the item: `invoice` for invoices and credit memos, `credit_note` for AR adjustments, `payment` for unapplied payments (with the [Payments](apis/accounting/reference/payments) id).
+- [Sage Intacct](connectors/sage-intacct) [Aged Debtors](apis/accounting/reference/aged-debtors) with a past `filter[report_as_of_date]` now gives the balance on that date: amounts paid or credited since then are added back. A payment counts from the date it was received, not from the date it was entered in Sage, until the date it was voided. Before, documents paid since that date were missing. Payments dated after the date (for example a future-dated receipt) are added back for today too.
+- [Sage Intacct](connectors/sage-intacct) [Aged Debtors](apis/accounting/reference/aged-debtors) now applies `x-apideck-company-id`: the report has the items of that entity. It reads AR invoices, adjustments, payments and the payment applications made after the report date, instead of the Sage AR aging function (`get_araging`). Each request reads at most 4,000 items of each kind; a request that reaches that limit fails with a `422`. A query that fails in Sage makes the request fail with a `502` and Sage's message, never a partial report.
+
 ## v10.115.1 - (2026-12-24)
 
 ### Webhook API

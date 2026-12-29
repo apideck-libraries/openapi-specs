@@ -52776,6 +52776,21 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: sevdesk
+          description: |
+            Creates a payment account for imported transactions in sevDesk. `target_account_name` is
+            required, and the account is always in EUR: another `currency` returns a `422`.
+            `target_account_number`, or else `source_account_number`, is stored when it is an IBAN. Other
+            fields are not sent to sevDesk.
+
+            The customer's default account in sevDesk does not change when you create one account at a time.
+            If it could not be kept, the response has an entry in `meta.warnings`. With two requests for the
+            same customer at the same time, a new account can become the default without a warning. If there
+            was no default account, the new account becomes the default.
+
+            sevDesk accepts two accounts with the same name or IBAN, so list the accounts before you send a
+            request again. After a `504`, the new account can exist and can be the default account: check both
+            in sevDesk.
         - connector: campfire
           description: |
             Creates a new bank account in Campfire. The Campfire entity that owns the account is required: select
@@ -53445,6 +53460,39 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: sevdesk
+          description: |
+            `bank_feed_account_id` is the id of a bank feed account. Use an account made for imported
+            transactions, not one that sevDesk already fills through its own bank connection, or the customer
+            sees each transaction twice.
+
+            A statement has 1 to 200 transactions. Each one needs a `posted_date`, `amount`,
+            `credit_or_debit` and a `source_transaction_id` that is unique on the account. The id can have at
+            most 255 characters, without `<`, `>`, control characters, emoji or other characters above U+FFFF.
+            A negative `amount` with `credit` returns a `422`.
+
+            sevDesk imports the transactions one by one. If a request fails, some of them can already be in
+            sevDesk. Send the same statement again: transactions with a known `source_transaction_id` are
+            skipped. The same `source_transaction_id` with another amount or date returns a `409` and nothing
+            is imported. Known ids are found from 30 days before to 30 days after the dates in the statement;
+            an id outside that period is imported again. Do not send the same statement twice at the same time.
+
+            On an account with many transactions, a request can run out of time and return a `408`. The
+            message says what is in sevDesk and what to do. When it asks you to send the statement again, wait
+            a moment first. If the check for known transactions took too long, the request imported nothing:
+            when a second try gives the same answer, split the statement into statements with a shorter date
+            range.
+
+            A `504` with `outcome: uncertain` means that the last transaction got no answer in time and can be
+            in sevDesk or not. Here you can wait a moment and send the same statement again, also when
+            `retriable` is `false`, because known ids are skipped.
+
+            When the account has more than 20,000 transactions in the period that is searched for known ids,
+            the request returns a `422` and nothing is imported.
+
+            `description` and `reference` are both shown as the payment purpose. Emoji and other characters
+            above U+FFFF are removed from text, a space is added after `<`, and `counterparty` is cut at 255
+            characters. Balances, `transaction_type`, `merchant_category_code` and `pass_through` are not supported.
         - connector: campfire
           description: |
             `bank_feed_account_id` is the id of an existing Campfire bank feed account; create it
@@ -53847,6 +53895,12 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: sevdesk
+          description: |
+            sevDesk keeps no bank statements. The id is `<bank_feed_account_id>:<first date>:<last date>`, and
+            the response has every transaction of that account between the two dates, also those from other
+            statements or entered in sevDesk. A period without transactions returns a `404`. `reference` is
+            returned as part of `description`.
         - connector: tripletex
           description: |
             `bank_feed_account_id` is read from the statement's transactions, and `status` is always

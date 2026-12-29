@@ -1,3 +1,11 @@
+## v10.117.2 - (2026-12-29)
+
+### Accounting API
+
+- **Behaviour change for [Sage Intacct](connectors/sage-intacct) [Aged Creditors](apis/accounting/reference/aged-creditors).** The report now gives the same amounts as the Vendor aging report in Sage with "Based on: Due date" and "Exclude credit card transactions from report". Before, it had open bills only. Now it also has AP adjustments (type `credit_note`, with the [Bill Credit Notes](apis/accounting/reference/bill-credit-notes) id) and the part of each paid advance that is not used yet (type `bill_payment`, a negative `outstanding_balance`). Totals change for suppliers that have open adjustments or advances. No unified resource returns advances, so the `transaction_id` of an advance is only the Sage record number.
+- [Sage Intacct](connectors/sage-intacct) [Aged Creditors](apis/accounting/reference/aged-creditors) with a past `filter[report_as_of_date]` now gives the balance on that date: amounts paid or credited since then are added back. A payment counts from its payment date until the date it was voided. Before, bills paid since that date were missing. Payments dated after the date (for example a future-dated payment) are added back for today too.
+- [Sage Intacct](connectors/sage-intacct) [Aged Creditors](apis/accounting/reference/aged-creditors) now reads AP adjustments, advances and posted payments. The Sage user needs List and View permission on **Adjustments**, **Posted Payments** and **AP advances**, in addition to **Bills**. If Sage refuses a query, the request fails with a `502` and Sage's message, never a partial report. Each request reads at most 4,000 items of each kind; a request that reaches that limit fails with a `422`.
+
 ## v10.117.1 - (2026-12-29)
 
 ### Accounting API

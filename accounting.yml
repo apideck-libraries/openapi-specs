@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  version: 10.116.1
+  version: 10.117.0
   title: Accounting API
   description: "Welcome to the Accounting API.\n\nYou can use this API to access all Accounting API endpoints.\n\n## Base URL\n\nThe base URL for all API requests is `https://unify.apideck.com`\n\n## Headers\n\nCustom headers that are expected as part of the request. Note that [RFC7230](https://tools.ietf.org/html/rfc7230) states header names are case insensitive.\n\n| Name                  | Type    | Required | Description                                                                                                                                                    |\n| --------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| x-apideck-consumer-id | String  | Yes      | The id of the customer stored inside Apideck Vault. This can be a user id, account id, device id or whatever entity that can have integration within your app. |\n| x-apideck-service-id  | String  | No       | Describe the service you want to call (e.g., pipedrive). Only needed when a customer has activated multiple integrations for the same Unified API.             |\n| x-apideck-app-id      | String  | Yes      | The application id of your Unify application. Available at https://app.apideck.com/unify/api-keys.                                                             |\n| Authorization         | String  | Yes      | Bearer <token> KEY                                                                                                                                                 |\n\n## Authorization\n\nYou can interact with the API through the authorization methods below.\n\n<!-- ReDoc-Inject: <security-definitions> -->\n\n## Pagination\n\nAll API resources have support for bulk retrieval via list APIs.  Apideck uses cursor-based pagination via the optional `cursor` and `limit` parameters.\n\nTo fetch the first page of results, call the list API without a `cursor` parameter. Afterwards you can fetch subsequent pages by providing a cursor parameter. You will find the next cursor in the response body in `meta.cursors.next`. If `meta.cursors.next` is `null` you're at the end of the list.\n\nIn the REST API you can also use the `links` from the response for added convenience. Simply call the URL in `links.next` to get the next page of results.\n\n### Query Parameters\n\n| Name   | Type   | Required | Description                                                                                                        |\n| ------ | ------ | -------- | ------------------------------------------------------------------------------------------------------------------ |\n| cursor | String | No       | Cursor to start from. You can find cursors for next & previous pages in the meta.cursors property of the response. |\n| limit  | Number | No       | Number of results to return. Minimum 1, Maximum 200, Default 20                                                    |\n\n### Response Body\n\n| Name                  | Type   | Description                                                        |\n| --------------------- | ------ | ------------------------------------------------------------------ |\n| meta.cursors.previous | String | Cursor to navigate to the previous page of results through the API |\n| meta.cursors.current  | String | Cursor to navigate to the current page of results through the API  |\n| meta.cursors.next     | String | Cursor to navigate to the next page of results through the API     |\n| meta.items_on_page    | Number | Number of items returned in the data property of the response      |\n| links.previous        | String | Link to navigate to the previous page of results through the API   |\n| links.current         | String | Link to navigate to the current page of results through the API    |\n| links.next            | String | Link to navigate to the next page of results through the API       |\n\n⚠️ `meta.cursors.previous`/`links.previous` is not available for all connectors.\n\n## SDKs and API Clients\n\nWe currently offer a [Node.js](https://developers.apideck.com/sdks/node), [PHP](https://developers.apideck.com/sdks/php), [Python](https://developers.apideck.com/sdks/python) and [.NET](https://developers.apideck.com/sdks/dot-net) SDK.\nNeed another SDK? [Request the SDK of your choice](https://requests.apideck.io/request).\n\n## Debugging\n\nBecause of the nature of the abstraction we do in Apideck Unify we still provide the option to the receive raw requests and responses being handled underlying. By including the raw flag `?raw=true` in your requests you can still receive the full request. Please note that this increases the response size and can introduce extra latency.\n\n## Errors\n\nThe API returns standard HTTP response codes to indicate success or failure of the API requests. For errors, we also return a customized error message inside the JSON response. You can see the returned HTTP status codes below.\n\n| Code | Title                | Description                                                                                                                                                                                              |\n| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| 200  | OK                   | The request message has been successfully processed, and it has produced a response. The response message varies, depending on the request method and the requested data.                                |\n| 201  | Created              | The request has been fulfilled and has resulted in one or more new resources being created.                                                                                                              |\n| 204  | No Content           | The server has successfully fulfilled the request and that there is no additional content to send in the response payload body.                                                                          |\n| 400  | Bad Request          | The receiving server cannot understand the request because of malformed syntax. Do not repeat the request without first modifying it; check the request for errors, fix them and then retry the request. |\n| 401  | Unauthorized         | The request has not been applied because it lacks valid authentication credentials for the target resource.                                                                                              |\n| 402  | Payment Required     | Subscription data is incomplete or out of date. You'll need to provide payment details to continue.                                                                                                      |\n| 403  | Forbidden            | You do not have the appropriate user rights to access the request. Do not repeat the request.                                                                                                            |\n| 404  | Not Found            | The origin server did not find a current representation for the target resource or is not willing to disclose that one exists.                                                                           |\n| 405  | Method Not Allowed   | The connector does not support this operation, so no request was sent to it. Do not retry. The `Allow` header lists the methods the connector does support on the same URL.                              |\n| 409  | Conflict             | The request could not be completed due to a conflict with the current state of the target resource.                                                                                                      |\n| 422  | Unprocessable Entity | The server understands the content type of the request entity, and the syntax of the request entity is correct but was unable to process the contained instructions.                                     |\n| 429  | Too Many Requests    | You sent too many requests in a given amount of time (\"rate limit\"). Try again later                                                                                                                     |\n| 5xx  | Server Errors        | Something went wrong with the Unify API. These errors are logged on our side. You can contact our team to resolve the issue.                                                                             |\n\n### Handling errors\n\nThe Unify API and SDKs can produce errors for many reasons, such as a failed requests due to misconfigured integrations, invalid parameters, authentication errors, and network unavailability.\n\n### Error Types\n\n#### RequestValidationError\n\nRequest is not valid for the current endpoint. The response body will include details on the validation error. Check the spelling and types of your attributes, and ensure you are not passing data that is outside of the specification.\n\n#### UnsupportedFiltersError\n\nFilters in the request are valid, but not supported by the connector. Remove the unsupported filter(s) to get a successful response.\n\n#### UnsupportedSortFieldError\n\nSort field (`sort[by]`) in the request is valid, but not supported by the connector. Replace or remove the sort field to get a successful response.\n\n#### InvalidCursorError\n\nPagination cursor in the request is not valid for the current connector. Make sure to use a cursor returned from the API, for the same connector.\n\n#### ConnectorExecutionError\n\nA Unified API request made via one of our downstream connectors returned an unexpected error. The `status_code` returned is proxied through to error response along with their original response via the error detail. An operation the connector does not support returns `ConnectorOperationUnsupportedError` instead.\n\n#### UnauthorizedError\n\nWe were unable to authorize the request as made. This can happen for a number of reasons, from missing header params to passing an incorrect authorization token. Verify your Api Key is being set correctly in the authorization header. ie: `Authorization: 'Bearer <API KEY>'`\n\n#### ConnectorCredentialsError\n\nA request using a given connector has not been authorized. Ensure the connector you are trying to use has been configured correctly and been authorized for use.\n\n#### ConnectorDisabledError\n\nA request has been made to a connector that has since been disabled. This may be temporary - You can contact our team to resolve the issue.\n\n#### ConnectorRateLimitError\n\nYou sent too many request to a connector. These rate limits vary from connector to connector. You will need to try again later.\n\n#### RequestLimitError\n\nYou have reached the number of requests included in your Free Tier Subscription. You will not be able to make further requests until you upgrade your subscription. Please reach out to sales@apideck.com to continue making requests.\n\n#### EntityNotFoundError\n\nYou've made a request for a resource or route that does not exist. Verify your path parameters or any identifiers used to fetch this resource.\n\n#### OAuthCredentialsNotFoundError\n\nWhen adding a connector integration that implements OAuth, both a `client_id` and `client_secret` must be provided before any authorizations can be performed. Verify the integration has been configured properly before continuing.\n\n#### IntegrationNotFoundError\n\nThe requested connector integration could not be found associated to your `application_id`. Verify your `application_id` is correct, and that this connector has been added and configured for your application.\n\n#### ConnectionNotFoundError\n\nA valid connection could not be found associated to your `application_id`. Something _may_ have interrupted the authorization flow. You may need to start the connector authorization process again.\n\n#### ConnectionSettingsError\n\nA connection setting is missing or has an invalid format. The Vault connection endpoints return it: create and update when a setting value has an invalid format, import and migrate when a required setting is missing or has an invalid format.\n\n- A required setting is missing: the `message` is `Missing Required Settings` and the `detail` lists the ids of the missing settings.\n- A non-empty setting value does not match the format that the connector expects: the `message` names the setting and, when the connector gives one, an example of the format, for example `DATEV Client (Mandant) has an invalid format, for example 455148-1.` The `detail` lists the ids of these settings after `Invalid format:`. Empty and null values are not checked for format: a required setting with an empty value counts as missing.\n- Both occur: the `message` is `Missing Required Settings` and the `detail` has both lists.\n\nVerify `connection.settings` contains all required settings, in the expected format, for the connector to be callable.\n\n#### ConnectorNotFoundError\n\nA request was made for an unknown connector. Verify your `service_id` is spelled correctly, and that this connector is enabled for your provided `unified_api`.\n\n#### OAuthRedirectUriError\n\nA request was made either in a connector authorization flow, or attempting to revoke connector access without a valid `redirect_uri`. This is the url the user should be returned to on completion of process.\n\n#### OAuthInvalidStateError\n\nThe state param is required and is used to ensure the outgoing authorization state has not been altered before the user is redirected back. It also contains required params needed to identify the connector being used. If this has been altered, the authorization will not succeed.\n\n#### OAuthCodeExchangeError\n\nWhen attempting to exchange the authorization code for an `access_token` during an OAuth flow, an error occurred. This may be temporary. You can reattempt authorization or contact our team to resolve the issue.\n\n#### OAuthConnectorError\n\nIt seems something went wrong on the connector side. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### MappingError\n\nThere was an error attempting to retrieve the mapping for a given attribute. We've been notified and are working to fix this issue.\n\n#### ConnectorMappingNotFoundError\n\nIt seems the implementation for this connector is incomplete. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorResponseMappingNotFoundError\n\nWe were unable to retrieve the response mapping for this connector. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorOperationMappingNotFoundError\n\nConnector mapping has not been implemented for the requested operation. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorWorkflowMappingError\n\nThe composite api calls required for this operation have not been mapped entirely. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n#### ConnectorOperationUnsupportedError\n\nYou're attempting a call that is not supported by the connector. It's likely this operation is supported by another connector, but we're unable to implement for this one. No request is sent to the connector, so retrying will not help.\n\nReturned with status `405 Method Not Allowed`. The `Allow` header lists the methods the connector does support on the same URL, and is empty when no other method is known to be served.\n\n#### PaginationNotSupportedError\n\nPagination is not yet supported for this connector, try removing limit and/or cursor from the query. It's possible this connector is in `beta` or still under development. We've been notified and are working to fix this issue.\n\n## API Design\n\n### API Styles and data formats\n\n#### REST API\n\nThe API is organized around [REST](https://restfulapi.net/), providing simple and predictable URIs to access and modify objects. Requests support standard HTTP methods like GET, PUT, POST, and DELETE and standard status codes. JSON is returned by all API responses, including errors. In all API requests, you must set the content-type HTTP header to application/json. All API requests must be made over HTTPS. Calls made over HTTP will fail.\n\n##### Available HTTP methods\n\nThe Apideck API uses HTTP verbs to understand if you want to read (GET), delete (DELETE) or create (POST) an object. When your web application cannot do a POST or DELETE, we provide the ability to set the method through the query parameter \\_method.\n\n```\nPOST /messages\nGET /messages\nGET /messages/{messageId}\nPATCH /messages/{messageId}\nDELETE /messages/{messageId}\n```\n\nResponse bodies are always UTF-8 encoded JSON objects, unless explicitly documented otherwise. For some endpoints and use cases we divert from REST to provide a better developer experience.\n\n### Schema\n\nAll API requests and response bodies adhere to a common JSON format representing individual items, collections of items, links to related items and additional meta data.\n\n### Meta\n\nMeta data can be represented as a top level member named “meta”. Any information may be provided in the meta data. It’s most common use is to return the total number of records when requesting a collection of resources.\n\n### Request IDs\n\nApplication responses include the parent Apideck request identifier in the `x-apideck-request-id` response header, on both success and error responses. This value matches the parent request log ID in your Dashboard; it does not identify a child request to a downstream service. Include it when contacting support about a request. Errors generated by API Gateway before application code runs may omit this header.\n\n### Billed calls\n\nApplication responses include the number of calls the request was billed in the `x-apideck-billed-count` response header, on both success and error responses. A request counts as 1 call. Each additional billed call that Apideck makes on its behalf adds 1, for example a workflow step, a lookup of a related record, or a page fetched after the first. A request that was not billed returns `0`. Use this header to see why your usage grows faster than your request count. Errors generated by API Gateway before application code runs may omit this header.\n\n### Fixed field types\n\n#### Dates\n\nThe dates returned by the API are all represented in UTC (ISO8601 format).\n\nThis example\_`2019-11-14T00:55:31.820Z`\_is defined by the\_ISO 8601\_standard. The\_T\_in the middle separates the year-month-day portion from the hour-minute-second portion. The\_Z\_on the end means UTC, that is, an offset-from-UTC of zero hours-minutes-seconds. The\_Z\_is pronounced \"Zulu\" per military/aviation tradition.\n\nThe ISO 8601 standard is more modern. The formats are wisely designed to be easy to parse by machine as well as easy to read by humans across cultures.\n\n#### Currencies\n\nAll currency codes conform to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217).\n\n## Support\n\nIf you have problems or need help with your case, you can always reach out to our Support.\n\n## Static IP\n\nSome of the APIs you want to use can require a static IP. Apideck's static IP feature allows you to use Apideck with a fixed IP avoiding the need for you to set up your own infrastructure. This feature is currently available to all Apideck customers.\nTo use this feature, the API Vendor will need to whitelist the associated static IP addresses.\nThe provided static IP addresses are fixed to their specified region and shared by all customers who use this feature.\n\n- EU Central 1: **18.197.244.247**, **18.156.9.3**, **3.65.139.215**\n- Other: upcoming\n\n  More info about our data security can be found at [https://compliance.apideck.com/](https://compliance.apideck.com/)\n\n"
   contact:
@@ -28947,8 +28947,16 @@ paths:
             truncated page is never mistaken for a page of unpaid bills. Reduce the page size
             (`limit`) if you have unusually large bills or bills with many applied payments.
 
-            Bills return `payment_hold` but not `purchase_order` on line items or `custom_fields` on the
-            bill or its lines, on bills.list and bills.get alike.
+            bills.list returns `payment_hold`, but no `purchase_order` on line items and no
+            `custom_fields`. Both are returned on bills.get only. If you poll with `updated_since`, read
+            each changed bill with bills.get to get its purchase order lines and dispute fields.
+
+            `line_items[].purchase_order.line_id` and `line_number` match `line_items[].id` and
+            `line_number` on Purchase Orders, where `line_number` starts at 0.
+
+            A `custom_fields` entry has an `id` and a `value`, but no `name`. A field that links to
+            another record is not returned. For a supplier with a 1099 form type, Sage Intacct can
+            refuse to return the full bill; the bill is then returned without `custom_fields`.
         - connector: sage-intacct
           description: |
             bills.list returns `payment_hold` but no line items, so no `purchase_order` link, and no
@@ -29377,6 +29385,11 @@ paths:
             returned by Invoice Items is rejected by Sage with "Item 'N' specified is not valid"
             (BL01001973). No automatic translation is applied: Sage item codes may themselves be
             numeric, so a record number cannot be told apart from a code.
+
+            `status: draft` creates a draft bill. Without `status`, or with another `status`, the bill is
+            posted, and a posted bill cannot go back to draft. A draft for one entity
+            (`x-apideck-company-id` or `subsidiary.id`) is rejected with a `502`, and no bill is created,
+            when Sage Intacct does not open that entity.
         - connector: restaurant365
           description: |
             `location_id` is optional in the unified schema but effectively required by R365 —
@@ -29588,6 +29601,11 @@ paths:
             `source_document_url` is not supported. A caller-supplied value has no field to write to, and the read side previously returned Sage's own `webURL` (a link to view the record in Sage's own UI) in its place — a different thing from the caller's source document, and indistinguishable from a real value without checking the URL's domain. Removed rather than left silently misleading.
 
             `line_items[].location_id` is required on every line, not optional, in a multi-entity tenant — omitting it fails with `422 REST-7001 / SL-0401 / SL-0592 "Location is empty. A valid Multi-entity location must be specified"`. There is no header-level location field or default; each line needs its own. This is a tenant-setup fact to surface up front, not a mapping bug — it also applies to `expenses` (verified live) and likely every other transaction type on a multi-entity tenant.
+
+            `status: draft` creates a draft bill. Without `status`, or with another `status`, the bill is posted, and a posted
+            bill cannot go back to draft. bills.update cannot post a draft bill: post it in Sage Intacct.
+
+            `custom_fields` on the bill and on its lines are not saved.
         - connector: snelstart
           description: |
             Only `Laag`, `Hoog` and `Overig` are recognized `line_items[].tax_rate.code` values on
@@ -30015,7 +30033,12 @@ paths:
           description: |
             `payment_allocations` is populated on both bills.get and bills.list via an extra batched query against `accounts-payable/payment-detail`, filtered by the bill's own key — this is a permanent added query on every bill read, not something only bills with payments pay for, since a bill with none still needs the lookup to know that. Live-verified: a bill with an applied payment returns `payment_allocations: [{id: "<payment id>", allocated_amount, date}]`; one with none returns `payment_allocations: null`.
 
-            Bills return `payment_hold` but not `purchase_order` on line items or `custom_fields` on the bill or its lines.
+            `payment_allocations` has one entry per payment. `allocated_amount` is the total that the payment put on this
+            bill, over all its lines, and includes an amount paid with a bill credit note.
+
+            bills.get returns `purchase_order` on line items that were created from a purchase order, and `custom_fields` on the
+            bill and its lines. bills.list returns neither. `purchase_order.line_number` is a string that starts at `"0"`.
+            `custom_fields` are read-only: a value sent on create or update is not saved.
         - connector: odoo
           description: |
             `payment_hold` is `true` when the bill's payment status is Blocked. That status exists from Odoo 18;
@@ -30160,6 +30183,18 @@ paths:
             returned by Invoice Items is rejected by Sage with "Item 'N' specified is not valid"
             (BL01001973). No automatic translation is applied: Sage item codes may themselves be
             numeric, so a record number cannot be told apart from a code.
+
+            An update without `status`, or with `status: draft`, keeps a draft bill a draft. An update
+            with another `status` posts the bill, `void` included, and a posted bill cannot go back to
+            draft: `status: draft` on a posted bill is rejected with a `400`. If Sage Intacct does not
+            return the current state of the bill, an update without `status` can post a draft, so send
+            `status: draft` when the bill must stay a draft.
+
+            When `line_items` is sent, it replaces all lines: a line that is not in the request is
+            deleted, and the lines get new ids. `custom_fields` are not saved on update.
+
+            An update for one entity (`x-apideck-company-id` or `subsidiary.id`) is rejected with a
+            `502`, and the bill is not changed, when Sage Intacct does not open that entity.
         - connector: restaurant365
           description: |
             Bills cannot be updated through this connector at all — the update operation is
@@ -30249,6 +30284,12 @@ paths:
         - connector: sage-intacct-rest
           description: |
             `line_items[].tax_rate`, `line_items[].unit_price` and `line_items[].type` are not supported — Sage's bill-line object is a flat GL-distribution line with no per-line tax, quantity/unit-price, or type field. `po_number` is not supported either, on read or write — Sage exposes only a linked purchasing-document reference, not a plain PO-number string.
+
+            `status` is not supported on update. A draft bill stays a draft, and cannot be posted with bills.update: a `status`
+            next to other fields is ignored, and a request with only `status` is rejected with a `400`. Post the draft in
+            Sage Intacct.
+
+            `custom_fields` on the bill and on its lines are not saved on update.
         - connector: sevdesk
           description: |
             `line_items` cannot be changed on update — sevDesk's update endpoint only accepts header
@@ -36303,6 +36344,14 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: sage-intacct-rest
+          description: |
+            Bill credit notes are Sage Intacct accounts payable adjustments that lower what you owe the supplier.
+            Adjustments that raise it (debit memos) and reversals are not in the list. If you get one of those by
+            its `id`, its amounts are negative and it has no `type`, and an update or delete is refused with a `400`.
+
+            `total_amount`, `balance` and `remaining_credit` are positive. `number` is assigned by Sage Intacct: a
+            `number` you send is ignored. Use `reference` for the document number of the supplier.
         - connector: tripletex
           description: |
             Bill credit notes are Tripletex supplier credit notes as booked in the ledger. An `id` is the id
@@ -36477,6 +36526,32 @@ paths:
       security:
         - apiKey: []
       x-apideck-gotchas:
+        - connector: sage-intacct-rest
+          description: |
+            Bill credit notes are Sage Intacct accounts payable adjustments that lower what you owe the supplier.
+            Adjustments that raise it (debit memos) and reversals are not in the list. If you get one of those by
+            its `id`, its amounts are negative and it has no `type`, and an update or delete is refused with a `400`.
+
+            `total_amount`, `balance` and `remaining_credit` are positive. `number` is assigned by Sage Intacct: a
+            `number` you send is ignored. Use `reference` for the document number of the supplier.
+
+            Send every `line_items[].total_amount` as a positive number. Sage Intacct refuses a credit that has
+            positive and negative lines, and a credit of 0 is refused. In a company with more than one entity, each
+            line needs `location.id`, unless the request is for one entity (`x-apideck-company-id`). A credit that
+            is created in one entity is only returned with that same header.
+
+            The total is the sum of the lines. These fields are ignored: `total_amount`, `sub_total`, `total_tax`,
+            `tax_inclusive`, `tax_code`, `terms`, `date_paid`, `account`, `subsidiary` and `custom_fields`, and on a
+            line `line_number`, `quantity`, `unit_price`, `tax_rate` and `tax_amount`. Only the first entry of
+            `tracking_categories` with an `id` is saved on a line.
+
+            `status: draft` creates a draft. Any other `status` posts the credit. A draft cannot be applied to a
+            bill, and an update cannot post it: post it in Sage Intacct. An update changes the lines that have an
+            `id`, adds a line without one, and keeps the lines that you leave out. It ignores `currency`. To clear
+            `note` or `reference`, send an empty string: `null` is ignored. Values on a line cannot be cleared. A credit that is applied to a bill cannot be deleted.
+
+            To apply a credit to a bill, create a bill payment with a `credit_memo` allocation. A request with
+            `allocations` on the credit itself is refused with a `400`.
         - connector: campfire
           description: |
             The bill credit note is made in the entity of `subsidiary.id`, else `x-apideck-company-id`, else the entity
@@ -40566,9 +40641,10 @@ paths:
         - connector: sage-intacct-rest
           description: |
             Sage Intacct applies a payment to individual invoice LINES, while unified `allocations`
-            reference an invoice. Apideck resolves the invoice to its lines automatically, and applies
-            the allocation to the FIRST line of each invoice. For a multi-line invoice that means the
-            whole allocated amount lands on line 1 rather than being spread across lines.
+            reference an invoice. Apideck resolves the invoice to its lines automatically, and spreads
+            the allocation over the open lines in line order. A partial payment fills the first open
+            line before it goes to the next one. When you read the payment back, `allocations` has one
+            entry per invoice line that received an amount, each with the id of the invoice.
 
             An allocation whose invoice cannot be resolved fails the request rather than posting a
             payment that applies to nothing.
@@ -40583,6 +40659,12 @@ paths:
             most one `credit_memo` allocation is supported per request; it is applied across every
             invoice allocation in the same request, so splitting one invoice's balance across more
             than one credit memo needs separate calls.
+            Only the first line of a credit memo can be applied. A request for more than the credit memo
+            has left, or for more than its first line, is rejected with a `400` and nothing is applied.
+            Exception: when a credit memo with several lines is partly used, Sage Intacct can still apply
+            less than the amount you send, so read the invoice balance back. With two or more invoices, the
+            invoice amounts are used and the `credit_memo` amount is ignored. A credit-only payment reads
+            back with an `allocations` amount of `0`.
         - connector: sap-s4hana-cloud
           description: |
             SAP S/4HANA Cloud creates the payment as a financial accounting posting. It is not a bank statement import
@@ -50326,13 +50408,33 @@ paths:
         - connector: sage-intacct-rest
           description: |
             Sage Intacct applies a bill payment to individual bill LINES, while unified `allocations`
-            reference a bill. Apideck resolves the bill to its lines automatically, and applies the
-            allocation to the FIRST line of each bill. For a bill split across GL accounts or
-            departments that means the whole allocated amount lands on line 1 rather than being spread
-            across lines.
+            reference a bill. Apideck resolves the bill to its lines automatically, and spreads the
+            allocation over the open lines in line order. A partial payment fills the first open line
+            before it goes to the next one. When you read the payment back, `allocations` has one
+            entry per bill line that received an amount, each with the id of the bill.
+
+            To pay a bill in parts, send `payment_method` (for example `Cash` or `EFT`). Without it the payment is a
+            `Printed Check`, and Sage Intacct can refuse the next payment with a `422` until that check is complete.
 
             An allocation whose bill cannot be resolved fails the request rather than posting a payment
             that applies to nothing.
+
+            To apply a bill credit note, add one allocation with `type: credit_memo` and the `id` of the credit
+            next to the `bill` allocations, all with positive amounts. The credit pays the full amount of those
+            bill allocations and no cash moves, so `total_amount` must be 0 or equal to the amount applied. Pay
+            the rest of a bill with a separate bill payment. The request returns `400`, and nothing is applied,
+            when the credit has less left than the amount. When you read this payment back, `total_amount` and
+            the `amount` of its allocations are 0, and the credit is not in `allocations`. Read the bill or the
+            credit to see the new balance. `account` is not needed for this payment.
+
+            Send payments that use the same credit one at a time. When two are sent together, the credit can run out
+            between them: the second one still returns `201`, but applies only what was left. The response then has a
+            `credit_partially_applied` warning in `meta.warnings` with the amount applied. A
+            `credit_application_not_verified` warning means that the amount could not be checked: read the bill.
+
+            In a company with more than one entity, a credit line can only pay bill lines of the same entity, and
+            the request is refused when they do not match. Use one credit per entity. A bill
+            payment that applied a credit cannot be deleted through the API.
         - connector: sage-intacct-rest
           description: |
             Sage has one caller-settable identifier on an AP payment, and it is the payment number, so `number` is
@@ -50410,7 +50512,7 @@ paths:
         - connector: sage-intacct
           description: |
             `payment_method` is required. A bill payment created without one is rejected with the generic downstream error `BL34000094`, which does not name the missing field. The value must match one of Sage Intacct's system AP payment methods — e.g. `Cash`, `Printed Check`, `EFT`, `Charge Card`, or `Record Transfer`. These methods are company-wide (not per-vendor or per-invoice), so a single value can be reused across all bill payments. There is no endpoint that lists payment methods; the values configured on a company can be discovered by reading existing bill payments or payments and inspecting `payment_method`. Recording an `EFT` payment does not require ACH/EFT bank setup on the vendor or account.
-            `account` (the bank/GL account the payment is drawn from) is also required — a bill payment without it is rejected with the generic code `BL01001973` ("Enter a valid bank account"). Like `BL34000094`, `BL01001973` is a *generic* Sage business-logic code that does not name the cause (it is also returned for closed periods, invalid dates, etc.); always read the specific reason in the error `detail` (`description2`) rather than the code alone. When routing a payment to a specific entity (`x-apideck-company-id` / `subsidiary.id`), the `account` must be one that is valid in that entity.
+            `account` (the account the payment is drawn from) is also required. Send the `id` or `code` of the ledger account that is linked to the bank account, as returned in `ledger_account` on `GET /accounting/bank-accounts`, not the id of the bank account. A bill payment without a valid `account` is rejected with the generic code `BL01001973` ("Enter a valid bank account"). Like `BL34000094`, `BL01001973` is a *generic* Sage business-logic code that does not name the cause (it is also returned for closed periods, invalid dates, etc.); always read the specific reason in the error `detail` (`description2`) rather than the code alone. When routing a payment to a specific entity (`x-apideck-company-id` / `subsidiary.id`), the `account` must be one that is valid in that entity.
         - connector: netsuite
           description: |
             In order to read or write the `status` field, you must enable Approval Routing for Vendor Payments in Netsuite. Navigate to Setup > Accounting Preferences > Approval Routing > Vendor Payments > Approval Routing.

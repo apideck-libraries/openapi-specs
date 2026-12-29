@@ -1,3 +1,11 @@
+## v10.117.1 - (2026-12-29)
+
+### Accounting API
+
+- **Behaviour change for [Zoho Books](connectors/zoho-books) [Aged Debtors](apis/accounting/reference/aged-debtors) and [Aged Creditors](apis/accounting/reference/aged-creditors).** The balances now agree with the aging reports in Zoho Books, by due date. The reports add documents that are not due, open credits (a negative `outstanding_balance`) and journal entries, and leave out draft and void documents. With a past `filter[report_as_of_date]`, each item has the balance that it had on that date; before, it had the balance of today.
+- **New scope for these two [Zoho Books](connectors/zoho-books) reports.** An OAuth app with separate scopes must add `ZohoBooks.reports.READ`, and each connection must be authorized again. Without it, the reports return a `401`. The default scope `ZohoBooks.fullaccess.all` includes it.
+- [Zoho Books](connectors/zoho-books) [Aged Debtors](apis/accounting/reference/aged-debtors) and [Aged Creditors](apis/accounting/reference/aged-creditors) now return a `400` for a `filter[report_as_of_date]` that is not a date or a date-time (before, they gave the report of today), and for `pass_through` parameters that replace a parameter of the report. A report with more than 40,000 open items returns a `422`: filter by customer or supplier. If a page of the report cannot be read, the request fails; the report is never partial.
+
 ## v10.117.0 - (2026-12-29)
 
 ### Accounting API

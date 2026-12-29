@@ -1,3 +1,10 @@
+## v10.117.3 - (2026-12-29)
+
+### Accounting API
+
+- **Behaviour change for [Sage Intacct](connectors/sage-intacct) [Balance Sheet](apis/accounting/reference/balance-sheet).** With a past `filter[end_date]`, the report now gives the balances at that date. Before, a request without `filter[start_date]` returned the balances of today under the requested date. Equity now includes all the income up to `filter[end_date]`. Total assets, liabilities and equity agree with the balance sheet report in Sage.
+- [Sage Intacct](connectors/sage-intacct) [Balance Sheet](apis/accounting/reference/balance-sheet) now ignores the deprecated `filter[start_date]`, and always returns one report. Before, a request with `filter[start_date]` returned two reports: the first one at the start date, the second one at the end date. If you read the report by its position, read the first one. `filter[end_date]` is a `YYYY-MM-DD` date or an ISO 8601 timestamp, of which only the date is used. Any other value now fails with a `400`. Before, a date that does not exist returned the balances of today.
+
 ## v10.117.2 - (2026-12-29)
 
 ### Accounting API

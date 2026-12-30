@@ -1,3 +1,10 @@
+## v10.119.0 - (2026-12-30)
+
+### Accounting API
+
+- Added `filter[department_id]` to [Profit and Loss](apis/accounting/reference/profit-and-loss) and [Balance Sheet](apis/accounting/reference/balance-sheet), supported on [Sage Intacct](connectors/sage-intacct). Use the `id` from [Departments](apis/accounting/reference/departments), alone or with `filter[location_id]`. A department includes its child departments. Entries without a department are not in any department report, so the sum of the departments can differ from the company total.
+- [Sage Intacct](connectors/sage-intacct) [Profit and Loss](apis/accounting/reference/profit-and-loss) and [Balance Sheet](apis/accounting/reference/balance-sheet) now send `filter[location_id]` to Sage as you write it. Before, an ID such as `100.10` was sent as `100.1`, and Profit and Loss ignored the ID `0`.
+
 ## v10.118.0 - (2026-12-30)
 
 ### CRM API

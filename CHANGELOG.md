@@ -1,3 +1,9 @@
+## v10.118.0 - (2026-12-30)
+
+### CRM API
+
+- The [Contacts](apis/crm/reference/contacts), [Companies](apis/crm/reference/companies) and [Opportunities](apis/crm/reference/opportunities) lists now have the optional `filter[ids]` filter: a comma-separated list of record ids. [HubSpot](connectors/hubspot) supports it. It reads up to 100 records in one request, with at most 4 HubSpot calls for opportunities, 3 for contacts and 2 for companies. Spaces around the ids and repeated ids are removed. A list with more than 100 unique ids, or an empty list, is refused with `400`. All matches come back on one page with no cursor, whatever `limit` is, and a `cursor` sent with `filter[ids]` is ignored. The order is not guaranteed, so match records by `id`. A record that does not exist, is archived or is not accessible is left out of the response without an error. On HubSpot, `filter[ids]` cannot be combined with another filter or a sort (`400`). A connector that does not support the filter answers with the unsupported-filter error.
+
 ## v10.117.3 - (2026-12-29)
 
 ### Accounting API

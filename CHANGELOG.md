@@ -1,3 +1,10 @@
+## v10.119.1 - (2026-12-30)
+
+### Accounting API
+
+- [Sage Intacct](connectors/sage-intacct) [Aged Debtors](apis/accounting/reference/aged-debtors) and [Aged Creditors](apis/accounting/reference/aged-creditors) now return a `422` when the follow-up requests to Sage that complete the report take too long. Before, the request ended with a gateway timeout. When the request can be made smaller, the message says how: a later `filter[report_as_of_date]`, or one customer (`filter[customer_id]`) or supplier (`filter[supplier_id]`) at a time. If the first request to Sage takes too long, the request can still end with a timeout.
+- **Behaviour change for [Sage Intacct](connectors/sage-intacct) [Aged Debtors](apis/accounting/reference/aged-debtors) and [Aged Creditors](apis/accounting/reference/aged-creditors) errors.** When Sage refuses a part of the report with a `401`, `403` or `429`, the request now returns that status. Before, it returned a `502`. When Sage reports that it limits the number of requests, the status is `429`, so the caller can try again later.
+
 ## v10.119.0 - (2026-12-30)
 
 ### Accounting API

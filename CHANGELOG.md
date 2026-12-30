@@ -1,3 +1,9 @@
+## v10.119.3 - (2026-12-30)
+
+### Vault API
+
+- **Behaviour change for [Validate Connection State](apis/vault/reference/connections) (`POST /vault/connections/{unified_api}/{service_id}/validate`).** When the token refresh needs a refresh token and the connection has none, the operation does not start the refresh and returns `200` with the connection `state`, for example `invalid` after the user disconnects the app in Xero. Before, each request returned a `500` `UnexpectedError` until the user authorized the connection again. When the connection still needs OAuth authorization, the operation returns the stored state and saves nothing. In other cases, the usual conditions for the validation request apply. The user must still authorize the connection again to make it `callable`.
+
 ## v10.119.2 - (2026-12-30)
 
 ### Ecommerce API

@@ -3181,7 +3181,15 @@ paths:
           $ref: '#/components/responses/UnexpectedErrorResponse'
       x-apideck-gotchas:
         - connector: google-drive
-          description: Google drive does not provide `previous` cursor information, so the cursors for the previous pages will be empty.
+          description: |
+            Google drive does not provide `previous` cursor information, so the cursors for the previous pages will be empty.
+
+            `pass_through[q]` sends a Google Drive search query. It replaces the whole query that Apideck builds, so
+            `filter[folder_id]` and `filter[shared]` have no effect and files in the trash can be returned. Put the
+            folder, shared and trash conditions in `q`. `filter[drive_id]` is not part of `q` and still applies.
+            For example, to list the files (not folders) in one folder, use
+            `pass_through[q]='FOLDER_ID' in parents and mimeType != 'application/vnd.google-apps.folder' and trashed = false`.
+            URL-encode the value.
         - connector: sharepoint
           description: |
             SharePoint does not include a total record count in default list responses. `meta.total_count` will not appear. Surfacing the total requires adding `$count=true` to the OData query — not currently implemented.

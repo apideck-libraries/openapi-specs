@@ -29027,6 +29027,11 @@ paths:
             `paid` when `balance` is zero or below, `partially_paid` when `balance` is below `total`,
             and `posted` otherwise. No status is returned when `balance` or `total` is missing, or
             when `total` is zero. `draft` and `void` are never returned.
+
+            `balance` is reduced by a vendor credit only after the credit is applied to the bill in QuickBooks.
+            `total` is the amount of the bill and does not change. To find what is still owed, use `balance`. An
+            unapplied vendor credit leaves `balance` at the full amount; list vendor credits with the bill
+            credit notes resource, where `remaining_credit` is the unapplied amount.
         - connector: intuit-enterprise-suite
           description: |
             On bill line items, Intuit Enterprise Suite returns `ClassRef.name` as the `FullyQualifiedName`
@@ -29039,6 +29044,11 @@ paths:
             `paid` when `balance` is zero or below, `partially_paid` when `balance` is below `total`,
             and `posted` otherwise. No status is returned when `balance` or `total` is missing, or
             when `total` is zero. `draft` and `void` are never returned.
+
+            `balance` is reduced by a vendor credit only after the credit is applied to the bill in Intuit Enterprise Suite.
+            `total` is the amount of the bill and does not change. To find what is still owed, use `balance`. An
+            unapplied vendor credit leaves `balance` at the full amount; list vendor credits with the bill
+            credit notes resource, where `remaining_credit` is the unapplied amount.
         - connector: visma-eaccounting
           description: |
             Visma eAccounting does not expose per-payment detail on the bill response. To check whether a bill is paid, use the `balance` and `total` fields:
@@ -30013,6 +30023,11 @@ paths:
 
             Bill line items return `purchase_order` (`id`, `line_id`) only on lines QuickBooks links to a
             purchase order. `line_number` is not returned; use `line_id` to match the purchase order line.
+
+            `balance` is reduced by a vendor credit only after the credit is applied to the bill in QuickBooks.
+            `total` is the amount of the bill and does not change. To find what is still owed, use `balance`. An
+            unapplied vendor credit leaves `balance` at the full amount; list vendor credits with the bill
+            credit notes resource, where `remaining_credit` is the unapplied amount.
         - connector: intuit-enterprise-suite
           description: |
             On bill line items, Intuit Enterprise Suite returns `ClassRef.name` as the `FullyQualifiedName`
@@ -30023,6 +30038,11 @@ paths:
 
             Bill line items return `purchase_order` (`id`, `line_id`) only on lines Intuit Enterprise Suite links
             to a purchase order. `line_number` is not returned; use `line_id` to match the purchase order line.
+
+            `balance` is reduced by a vendor credit only after the credit is applied to the bill in Intuit Enterprise Suite.
+            `total` is the amount of the bill and does not change. To find what is still owed, use `balance`. An
+            unapplied vendor credit leaves `balance` at the full amount; list vendor credits with the bill
+            credit notes resource, where `remaining_credit` is the unapplied amount.
         - connector: sage-intacct
           description: |
             For a bill created from a purchasing transaction (for example a vendor invoice converted from a
@@ -50169,9 +50189,13 @@ paths:
         - connector: quickbooks
           description: |
             QuickBooks Online does not expose a reliable cross-page total record count. The `QueryResponse.totalCount` field in list responses reflects the count for that page only, not the full dataset. `meta.total_count` will not appear in list responses. Surfacing the true total requires a separate `SELECT COUNT(*) FROM {Entity}` query — an extra API call that is not currently implemented.
+
+            An entry in `allocations` with `type: credit_memo` is a QuickBooks vendor credit that the payment applied to a bill. Its `id` is the id of the bill credit note. When a payment only applies a credit, `total_amount` is `0`.
         - connector: intuit-enterprise-suite
           description: |
             Intuit Enterprise Suite uses the same underlying QuickBooks API. The `QueryResponse.totalCount` field in list responses reflects the per-page count only. `meta.total_count` will not appear. Surfacing the true total requires a separate `SELECT COUNT(*) FROM {Entity}` query — an extra API call that is not currently implemented.
+
+            An entry in `allocations` with `type: credit_memo` is an Intuit Enterprise Suite vendor credit that the payment applied to a bill. Its `id` is the id of the bill credit note. When a payment only applies a credit, `total_amount` is `0`.
         - connector: zoho-books
           description: |
             Zoho Books does not expose a total record count in list responses. `meta.total_count` will not appear.
@@ -50762,6 +50786,12 @@ paths:
             In order to read or write the `status` field, you must enable Approval Routing for Vendor Payments in Netsuite. Navigate to Setup > Accounting Preferences > Approval Routing > Vendor Payments > Approval Routing.
         - connector: e-conomic
           description: Reads a bill payment while it is a draft voucher in e-conomic's daybook; once it is booked it is no longer returned. `allocations` carry the paid bill's `bill_number` as `code` (not the bill `id`), with the amount paid on it. `status` is always `draft`.
+        - connector: quickbooks
+          description: |
+            An entry in `allocations` with `type: credit_memo` is a QuickBooks vendor credit that the payment applied to a bill. Its `id` is the id of the bill credit note. When a payment only applies a credit, `total_amount` is `0`.
+        - connector: intuit-enterprise-suite
+          description: |
+            An entry in `allocations` with `type: credit_memo` is an Intuit Enterprise Suite vendor credit that the payment applied to a bill. Its `id` is the id of the bill credit note. When a payment only applies a credit, `total_amount` is `0`.
         - connector: odoo
           description: |
             `status` follows the Odoo payment status: `draft`, `authorised` (In Process; Posted before Odoo 18), `paid` (Paid or Reconciled), `voided` (Cancelled) and `rejected`. In Odoo 20 a confirmed payment is Paid before it is matched with a bank transaction; in Odoo 18 and 19 it is In Process until then.

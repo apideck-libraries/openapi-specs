@@ -1,3 +1,9 @@
+## v10.119.2 - (2026-12-30)
+
+### Ecommerce API
+
+- [Magento](connectors/magento) now returns `tracking` when you get a single [order](apis/ecommerce/reference/orders): the carrier (`provider`), the tracking `number` and `updated_at`, for each tracking number in the first 20 shipments. Before, `tracking` was missing also when Magento had the data. Magento does not provide a tracking link, so `url` is not returned. The list of orders does not return `tracking`.
+
 ## v10.119.1 - (2026-12-30)
 
 ### Accounting API

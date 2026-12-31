@@ -1,3 +1,11 @@
+## v10.119.6 - (2026-12-31)
+
+### Ecommerce API
+
+- **Behaviour change for [Magento](connectors/magento) when an extra call to Magento fails.** A single [order](apis/ecommerce/reference/orders), [customer](apis/ecommerce/reference/customers) or [product](apis/ecommerce/reference/products) now returns `200` when only its shipments, orders or categories cannot be read. The response has no `tracking`, or an empty `orders` or `categories` list, and `meta.warnings` names the call that failed. Before, the request ended with a `400`, or a `429` when Magento limited the number of requests. If you try again after a `429`, also read `meta.warnings`.
+- A configurable [Magento](connectors/magento) product no longer returns its customizable options as `variants` when its child products cannot be read. `variants` is empty and `meta.warnings` names the call that failed. When the product has no child products, `variants` is also empty, without a warning.
+- **Behaviour change for [Magento](connectors/magento) errors on a single [product](apis/ecommerce/reference/products).** The response now has the status that Magento returned, for example `404` when the product does not exist, or `403`. Before, it was a `400`. A `429` on the read of the product does not change. When the parent product of a variant cannot be read, a `401`, `403` or `429` from Magento keeps its status, and each other failure gives a `502`. Before, it was a `400`.
+
 ## v10.119.5 - (2026-12-31)
 
 ### Ecommerce API

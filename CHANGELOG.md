@@ -1,3 +1,9 @@
+## v10.119.5 - (2026-12-31)
+
+### Ecommerce API
+
+- **Behaviour change for [Magento](connectors/magento) [orders](apis/ecommerce/reference/orders).** `payment_status` is now `pending` when nothing is paid, or `voided` when the order is cancelled and nothing is paid. Before, it was `partial`, the same as for an order that is partially paid. When only a part of the paid amount is refunded, `payment_status` is now `partially_refunded`. Before, it was `refunded`. This applies to a single order and to the list of orders.
+
 ## v10.119.4 - (2026-12-31)
 
 ### Accounting API

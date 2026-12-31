@@ -1,3 +1,9 @@
+## v10.119.4 - (2026-12-31)
+
+### Accounting API
+
+- **Behaviour change for [Xero](connectors/xero) [Invoices](apis/accounting/reference/invoices) update (`PATCH /accounting/invoices/{id}`) and [Bills](apis/accounting/reference/bills) update (`PATCH /accounting/bills/{id}`).** Unify reads the record before an update, because Xero can otherwise change a different record. When Xero does not confirm the id, the update is now not sent. The response has the status of the failed check: `429` (with the `retry-after` header when Xero sends it), the `5xx` of Xero, or a `4xx` of Xero such as `401` or `403`. When Xero gives no answer, the status is `504` for a timeout and `502` otherwise. The message says that the check failed and that no update was sent. It tells you to send the request again only for a `408`, a `429`, a `5xx` or no answer. An application that uses data scopes must have read consent on the resource to update it; without it, the update returns a `403`. Before, an invoice update was sent without the check, and a bill update returned a `400` that did not give the cause. An id that Xero does not have still returns the same `400`.
+
 ## v10.119.3 - (2026-12-30)
 
 ### Vault API
